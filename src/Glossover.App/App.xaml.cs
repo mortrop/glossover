@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Glossover.App.Live;
 using Glossover.App.Preferences;
+using Glossover.App.Reply;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
@@ -28,11 +29,13 @@ public partial class App : Application
     private readonly EventWaitHandle _openPanel = new(false, EventResetMode.AutoReset, "Glossover.OpenPanel");
     private Settings _settings = new();
     private TranslationService _translation = null!;
+    private ReplyTranslator _replies = null!;
     private UpdateService _updates = null!;
     private NotifyIcon _icon = null!;
     private HwndSource _messages = null!;
     private Hotkey? _snapshotKey;
     private Hotkey? _liveKey;
+    private Hotkey? _replyKey;
     private ForegroundWatcher? _foreground;
     private AppProfiles _profiles = null!;
     private readonly GlossaryStore _glossaries = new();
@@ -51,6 +54,7 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private GlossaryWindow? _glossaryWindow;
     private HistoryWindow? _historyWindow;
+    private ReplyWindow? _replyWindow;
     private string _status = Strings.Loading;
 
     /// <summary>Do not open the panel, because the app was not started by the user.</summary>
@@ -72,6 +76,7 @@ public partial class App : Application
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
         _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries) { IsAccurate = _settings.IsAccurate };
+        _replies = new ReplyTranslator(_settings.ModelsFolder, IdleTime, _glossaries);
         _translation.StatusChanged += status => Dispatcher.BeginInvoke(() => ShowStatus(status));
 
         using var stream = GetResourceStream(new Uri("Glossover.ico", UriKind.Relative)).Stream;
@@ -111,6 +116,7 @@ public partial class App : Application
         _messages?.Dispose();
         _icon?.Dispose();
         _translation?.Dispose();
+        _replies?.Dispose();
         _updates?.Dispose();
         _instance.Dispose();
         _openPanel.Dispose();
@@ -129,6 +135,11 @@ public partial class App : Application
             handled = true;
             ToggleLive();
         }
+        else if (_replyKey?.Matches(message, wParam) == true)
+        {
+            handled = true;
+            OpenReply();
+        }
 
         return 0;
     }
@@ -141,22 +152,27 @@ public partial class App : Application
         ReleaseShortcuts();
         _snapshotKey = Register(_settings.AreaShortcut);
         _liveKey = Register(_settings.LiveShortcut);
+        _replyKey = Register(_settings.ReplyShortcut);
     }
 
     private void ReleaseShortcuts()
     {
         _snapshotKey?.Dispose();
         _liveKey?.Dispose();
-        _snapshotKey = _liveKey = null;
+        _replyKey?.Dispose();
+        _snapshotKey = _liveKey = _replyKey = null;
     }
+
+    private (string From, string To) LanguagesInFront() =>
+        _live is null && _profiles.Find(DesktopWindow.Foreground()?.Program) is { } profile
+            ? (profile.From, profile.To)
+            : Languages;
 
     private void TakeSnapshot(bool isForLive)
     {
         if (_snapshot is not null) return;
 
-        var (from, to) = Languages;
-        if (_live is null && _profiles.Find(DesktopWindow.Foreground()?.Program) is { } profile)
-            (from, to) = (profile.From, profile.To);
+        var (from, to) = LanguagesInFront();
 
         // Load the models while the user is still selecting
         Prepare(from, to);
@@ -225,7 +241,11 @@ public partial class App : Application
             },
             token));
         _live.ShowShortcut(_settings.LiveShortcut?.ToString());
-        _live.Translated += Remember;
+        _live.Translated += blocks =>
+        {
+            Remember(blocks);
+            _replyWindow?.BringToFront();
+        };
         _live.RememberChanged += isRemembered =>
         {
             if (isRemembered) Remember(target);
@@ -286,6 +306,7 @@ public partial class App : Application
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.SettingsRequested += OpenSettings;
+        _panel.ReplyRequested += OpenReply;
         _panel.HistoryRequested += OpenHistory;
         _panel.GlossaryRequested += () => OpenGlossary(Languages.From, Languages.To);
         _panel.UpdateRequested += () =>
@@ -346,6 +367,23 @@ public partial class App : Application
         }
 
         _glossaryWindow.Activate();
+    }
+
+    private void OpenReply()
+    {
+        if (_replyWindow is not null)
+        {
+            _replyWindow.Activate();
+            return;
+        }
+
+        // From the language of the user to the language of the program in front
+        var (to, from) = LanguagesInFront();
+        _replyWindow = new ReplyWindow(
+            $"{from} → {to}".ToUpperInvariant(),
+            (text, download, token) => _replies.TranslateAsync(text, from, to, download, token));
+        _replyWindow.Closed += (_, _) => _replyWindow = null;
+        _replyWindow.Show();
     }
 
     private void OpenHistory()
@@ -455,6 +493,7 @@ public partial class App : Application
     {
         var taken = _snapshotKey is null ? _settings.AreaShortcut : null;
         taken ??= _liveKey is null ? _settings.LiveShortcut : null;
+        taken ??= _replyKey is null ? _settings.ReplyShortcut : null;
         _status = taken is not null && status == Strings.Ready ? Strings.ShortcutTaken(taken.ToString()) : status;
         _panel?.ShowStatus(_status);
     }

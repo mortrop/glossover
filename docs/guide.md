@@ -4,6 +4,7 @@
 - [Translating a place once](#translating-a-place-once)
 - [Translating live](#translating-live)
 - [Glossary](#glossary)
+- [Writing a reply](#writing-a-reply)
 - [History](#history)
 - [Settings](#settings)
 - [Languages](#languages)
@@ -97,6 +98,16 @@ Kapliczki".
 **Import** and **Export** use CSV files, which open in Excel and other
 spreadsheets: the original in the first column and the translation in the second.
 Imported entries are added to the ones you have.
+
+## Writing a reply
+
+Press **Alt+E** to answer someone in a game or a chat. Write in your own language,
+the one you translate **to**. The translation appears while you write. **Enter**
+copies it and closes the window, so you can paste it with **Ctrl+V**. **Esc**
+closes the window without copying.
+
+The first time, the app downloads a model for the opposite direction, usually 30 to
+70 MB. Entries of your glossary work here too.
 
 ## History
 

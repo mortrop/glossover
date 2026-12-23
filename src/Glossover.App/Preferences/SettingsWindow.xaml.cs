@@ -32,20 +32,9 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => _profiles.Changed -= ShowApps;
         ShowApps();
 
-        AreaBox.Shortcut = settings.AreaShortcut;
-        AreaBox.RecordingChanged += OnRecordingChanged;
-        AreaBox.Entered += shortcut =>
-        {
-            if (Accept(shortcut, _settings.LiveShortcut))
-                Change(_settings with { AreaShortcut = AreaBox.Shortcut = shortcut });
-        };
-        LiveBox.Shortcut = settings.LiveShortcut;
-        LiveBox.RecordingChanged += OnRecordingChanged;
-        LiveBox.Entered += shortcut =>
-        {
-            if (Accept(shortcut, _settings.AreaShortcut))
-                Change(_settings with { LiveShortcut = LiveBox.Shortcut = shortcut });
-        };
+        SetUp(AreaBox, settings.AreaShortcut, shortcut => _settings with { AreaShortcut = shortcut });
+        SetUp(LiveBox, settings.LiveShortcut, shortcut => _settings with { LiveShortcut = shortcut });
+        SetUp(ReplyBox, settings.ReplyShortcut, shortcut => _settings with { ReplyShortcut = shortcut });
 
         AccurateSwitch.IsChecked = settings.IsAccurate;
         AccurateSwitch.Click += (_, _) => Change(_settings with { IsAccurate = AccurateSwitch.IsChecked == true });
@@ -111,13 +100,26 @@ public partial class SettingsWindow : Window
         Changed?.Invoke(settings);
     }
 
+    private void SetUp(ShortcutBox box, Shortcut? current, Func<Shortcut?, Settings> change)
+    {
+        box.Shortcut = current;
+        box.RecordingChanged += OnRecordingChanged;
+        box.Entered += shortcut =>
+        {
+            var others = new[] { AreaBox, LiveBox, ReplyBox }.Where(other => other != box);
+            if (!Accept(shortcut, others.Select(other => other.Shortcut))) return;
+            box.Shortcut = shortcut;
+            Change(change(shortcut));
+        };
+    }
+
     private void OnRecordingChanged(bool isRecording)
     {
         if (isRecording) ShowMessage(Strings.ShortcutHelp, isProblem: false);
         RecordingChanged?.Invoke(isRecording);
     }
 
-    private bool Accept(Shortcut? shortcut, Shortcut? other)
+    private bool Accept(Shortcut? shortcut, IEnumerable<Shortcut?> others)
     {
         var problem = shortcut?.Problem switch
         {
@@ -125,7 +127,7 @@ public partial class SettingsWindow : Window
             ShortcutProblem.NeedsModifier => Strings.NeedsModifier,
             ShortcutProblem.TypesLetters => Strings.TypesLetters,
             ShortcutProblem.Reserved => Strings.Reserved,
-            _ when shortcut == other => Strings.UsedTwice,
+            _ when others.Contains(shortcut) => Strings.UsedTwice,
             _ when !_isFree(shortcut) => Strings.Taken,
             _ => null,
         };

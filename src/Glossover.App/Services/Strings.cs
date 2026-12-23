@@ -72,6 +72,9 @@ public static class Strings
     public static string NotFound => Polish ? "Nic nie znaleziono" : "Nothing found";
     public static string Search => Polish ? "Szukaj" : "Search";
     public static string Clear => Polish ? "Wyczyść" : "Clear";
+    public static string Reply => Polish ? "Napisz odpowiedź" : "Write a reply";
+    public static string ReplyHint => Polish ? "Napisz coś po swojemu" : "Write in your own language";
+    public static string CopyAndClose => Polish ? "Kopiuj (Enter)" : "Copy (Enter)";
     public static string Remember => Polish ? "Zapamiętaj" : "Remember";
     public static string Remembered => Polish ? "Zapamiętano" : "Remembered";
     public static string Apps => Polish ? "Zapamiętane programy" : "Remembered apps";
