@@ -27,3 +27,7 @@ program you are translating.
 - [ ] Signed installer and Microsoft Store release (1.0)
 
 See [docs/architecture.md](docs/architecture.md) for the planned design.
+
+## License
+
+[MIT](LICENSE)
