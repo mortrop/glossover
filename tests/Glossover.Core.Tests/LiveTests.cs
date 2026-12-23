@@ -96,6 +96,22 @@ public class LiveTests
     }
 
     [Fact]
+    public void Unchanged_letters_are_not_judged_again()
+    {
+        _reader.Show(Top, "Load game");
+        Settle(Screen(top: 1));
+        var shown = _live.Visible;
+
+        // Something moves nearby and the words are found separately
+        _reader.Clear();
+        _reader.Show(Top with { Width = 90 }, "Load");
+        _reader.Show(Top with { X = 120, Width = 100 }, "game");
+        Settle(Screen(top: 1, nearby: true));
+
+        Assert.Same(shown, _live.Visible);
+    }
+
+    [Fact]
     public void Rests_longer_after_expensive_readings()
     {
         _reader.Show(Top, "Hello there");
@@ -105,7 +121,7 @@ public class LiveTests
 
         _clock.Advance(500);
         Assert.False(_live.Glance(Screen(top: 1, noise: 2)));
-        _clock.Advance(1000);
+        _clock.Advance(500);
         Assert.True(_live.Glance(Screen(top: 1, noise: 2)));
     }
 
@@ -148,7 +164,7 @@ public class LiveTests
     }
 
     // Light bars stand for letters. The number decides where they are, 0 means none.
-    private static ImageFrame Screen(int top = 0, int bottom = 0, int noise = 0)
+    private static ImageFrame Screen(int top = 0, int bottom = 0, int noise = 0, bool nearby = false)
     {
         const int width = 320, height = 320;
         var frame = new ImageFrame(new byte[width * height * 4], width, height, width * 4);
@@ -170,6 +186,8 @@ public class LiveTests
 
         Draw(Top, top);
         Draw(Bottom, bottom);
+
+        if (nearby) Array.Fill(frame.Pixels, (byte)200, 80 * frame.Stride + 100, 400);
 
         // The unused fourth byte holds the position, so that the reader knows which part it was given
         for (var i = 0; i < width * height; i++)

@@ -12,7 +12,7 @@ namespace Glossover.Core.Live;
 public sealed class LiveTranslator(TimeProvider clock)
 {
     private const int ReadingMargin = 32;
-    private static readonly TimeSpan LongestRest = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan LongestRest = TimeSpan.FromSeconds(1.5);
 
     private readonly List<TrackedText> _texts = [];
 
@@ -50,7 +50,7 @@ public sealed class LiveTranslator(TimeProvider clock)
         }
 
         UpdateVisible();
-        var rest = _cost * (isUrgent ? 1 : Visible.Count == 0 ? 4 : 12);
+        var rest = _cost * (isUrgent ? 1 : Visible.Count == 0 ? 4 : 8);
         return clock.GetElapsedTime(_readAt) >= (rest < LongestRest ? rest : LongestRest);
     }
 
@@ -131,6 +131,21 @@ public sealed class LiveTranslator(TimeProvider clock)
     private void Match(List<TextBlock> blocks, PixelRect area, ImageFrame frame)
     {
         var expected = _texts.Where(text => !text.Block.Bounds.Intersect(area).IsEmpty).ToList();
+
+        // Two readings of the same letters can differ a little when something moves next to
+        // them. A text whose pixels are the same stays, unless more of it has appeared.
+        foreach (var text in expected.Where(text => text.IsUnchanged(_known!, frame)).ToList())
+        {
+            var margin = (int)(text.Block.LineHeight / 2);
+            var place = text.Block.Bounds.Inflate(margin, margin);
+            var overlapping = blocks.Where(block => !block.Bounds.Intersect(text.Block.Bounds).IsEmpty).ToList();
+            if (overlapping.Exists(block => block.Bounds.Intersect(place) != block.Bounds)) continue;
+
+            text.Found();
+            expected.Remove(text);
+            blocks.RemoveAll(overlapping.Contains);
+        }
+
         foreach (var block in blocks)
         {
             if (expected.Find(text => TextSimilarity.AreSame(text.Block, block)) is { } known)

@@ -79,6 +79,13 @@ internal sealed class TrackedText
     public void Doubt() => _seen = 0;
 
     /// <summary>
+    /// True for a settled text on one colour with the same pixels as before. Over a moving
+    /// picture letters can disappear without a clear trace, so there it is never certain.
+    /// </summary>
+    public bool IsUnchanged(ImageFrame before, ImageFrame after) =>
+        IsConfirmed && IsPlain && !HasChanged(before, after);
+
+    /// <summary>
     /// Compares only the pixels in the colour of the letters, because behind subtitles
     /// the picture changes all the time.
     /// </summary>
