@@ -57,10 +57,17 @@ public static class Strings
     public static string General => Polish ? "Ogólne" : "General";
     public static string InterfaceLanguage => Polish ? "Język aplikacji" : "App language";
     public static string SameAsWindows => Polish ? "Jak w Windows" : "Same as Windows";
+    public static string Remember => Polish ? "Zapamiętaj" : "Remember";
+    public static string Remembered => Polish ? "Zapamiętano" : "Remembered";
+    public static string Apps => Polish ? "Zapamiętane programy" : "Remembered apps";
+    public static string AppsHelp => Polish ? "Tłumaczenie na żywo włącza się w nich samo." : "Live translation starts in them by itself.";
+    public static string Remove => Polish ? "Usuń" : "Remove";
     public static string Autostart => Polish ? "Uruchamiaj razem z Windows" : "Start with Windows";
 
     public static string AutoUpdate => Polish ? "Automatyczne aktualizacje" : "Automatic updates";
     public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
+
+    public static string RememberHelp(string app) => Polish ? $"Włączaj samo w programie {app}" : $"Start by itself in {app}";
 
     public static string InstallUpdate(string version) => Polish ? $"Zainstaluj wersję {version}" : $"Install version {version}";
 

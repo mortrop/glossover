@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Windows.Input;
 using Glossover.Engines.Translation;
 using Glossover.Windows;
@@ -9,12 +8,11 @@ namespace Glossover.App.Services;
 /// <summary>What the user chose, kept in a JSON file.</summary>
 public sealed record Settings
 {
-    private static readonly string DefaultFolder = Path.Combine(
+    internal static readonly string DefaultFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Glossover");
 
     private static readonly string DefaultPath = Path.Combine(DefaultFolder, "settings.json");
     private static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public string From { get; init; } = "en";
 
@@ -35,27 +33,9 @@ public sealed record Settings
 
     public string ModelsFolder { get; init; } = DefaultModelsFolder;
 
-    public static Settings Load(string? path = null)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize<Settings>(File.ReadAllText(path ?? DefaultPath)) ?? new Settings();
-        }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
-        {
-            return new Settings();
-        }
-    }
+    public static Settings Load(string? path = null) => JsonFile.Load<Settings>(path ?? DefaultPath) ?? new Settings();
 
-    public void Save(string? path = null)
-    {
-        path ??= DefaultPath;
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-
-        // Never leaves a half-written file, even if the computer is turned off now
-        File.WriteAllText(path + ".new", JsonSerializer.Serialize(this, Json));
-        File.Move(path + ".new", path, overwrite: true);
-    }
+    public void Save(string? path = null) => JsonFile.Save(path ?? DefaultPath, this);
 
     /// <summary>Deletes models that the app has downloaded to its own folder.</summary>
     public static void DeleteDownloadedModels()

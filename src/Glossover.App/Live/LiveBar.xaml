@@ -16,6 +16,9 @@
                 <Border Style="{StaticResource BarSeparator}" />
                 <Button x:Name="OriginalButton" Style="{StaticResource BarButton}" Tag="&#xE890;"
                         Content="{x:Static services:Strings.Original}" Click="OnOriginalClick" />
+                <ToggleButton x:Name="RememberButton" Style="{StaticResource BarButton}" Tag="&#xE718;"
+                              Content="{x:Static services:Strings.Remember}" Visibility="Collapsed"
+                              Click="OnRememberClick" />
                 <Button x:Name="StopButton" Style="{StaticResource BarExitButton}"
                         Content="{x:Static services:Strings.Stop}" Click="OnStopClick" />
             </StackPanel>

@@ -16,15 +16,21 @@ public partial class SettingsWindow : Window
     private const int BlurFactor = 8;
 
     private readonly Func<Shortcut, bool> _isFree;
+    private readonly AppProfiles _profiles;
     private Settings _settings;
 
     /// <param name="settings">Current settings.</param>
     /// <param name="isFree">Checks that no other program uses a shortcut.</param>
-    public SettingsWindow(Settings settings, Func<Shortcut, bool> isFree)
+    /// <param name="profiles">Remembered programs.</param>
+    public SettingsWindow(Settings settings, Func<Shortcut, bool> isFree, AppProfiles profiles)
     {
         InitializeComponent();
         _settings = settings;
         _isFree = isFree;
+        _profiles = profiles;
+        _profiles.Changed += ShowApps;
+        Closed += (_, _) => _profiles.Changed -= ShowApps;
+        ShowApps();
 
         AreaBox.Shortcut = settings.AreaShortcut;
         AreaBox.RecordingChanged += OnRecordingChanged;
@@ -89,6 +95,15 @@ public partial class SettingsWindow : Window
         base.OnKeyDown(e);
         if (e.Key == Key.Escape && !e.Handled) Close();
     }
+
+    private void ShowApps()
+    {
+        AppList.ItemsSource = _profiles.All;
+        AppsGroup.Visibility = _profiles.All.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnRemoveAppClick(object sender, RoutedEventArgs e) =>
+        _profiles.Remove(((AppProfile)((FrameworkElement)sender).DataContext).App);
 
     private void Change(Settings settings)
     {

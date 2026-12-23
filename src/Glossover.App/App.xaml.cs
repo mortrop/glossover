@@ -6,6 +6,7 @@ using Glossover.App.Preferences;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
+using Glossover.Core.Imaging;
 using Glossover.Windows;
 using NotifyIcon = System.Windows.Forms.NotifyIcon;
 
@@ -30,14 +31,27 @@ public partial class App : Application
     private HwndSource _messages = null!;
     private Hotkey? _snapshotKey;
     private Hotkey? _liveKey;
+    private ForegroundWatcher? _foreground;
+    private AppProfiles _profiles = null!;
     private SnapshotWindow? _snapshot;
     private LiveWindow? _live;
+
+    // The program under the live translation. Its languages may differ from the settings.
+    private DesktopWindow? _liveApp;
+    private (string From, string To) _liveLanguages;
+
+    // Live translation was turned off in this window, so it must not start there by itself
+    private DesktopWindow? _stoppedApp;
+    private bool _isStarting;
     private TrayPanel? _panel;
     private SettingsWindow? _settingsWindow;
     private string _status = Strings.Loading;
 
     /// <summary>Do not open the panel, because the app was not started by the user.</summary>
     public bool IsQuiet { get; init; }
+
+    private (string From, string To) Languages =>
+        _live is null ? (_settings.From, _settings.To) : _liveLanguages;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -68,7 +82,13 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(
             _openPanel, (_, _) => Dispatcher.BeginInvoke(TogglePanel), null, Timeout.Infinite, executeOnlyOnce: false);
 
+        _profiles = new AppProfiles();
+        _profiles.Changed += ShowApp;
+        _foreground = new ForegroundWatcher();
+        _foreground.Changed += StartInRememberedApp;
+
         Prepare();
+        StartInRememberedApp();
         if (!IsQuiet) TogglePanel();
     }
 
@@ -76,6 +96,7 @@ public partial class App : Application
     {
         _live?.Close();
         ReleaseShortcuts();
+        _foreground?.Dispose();
         _messages?.Dispose();
         _icon?.Dispose();
         _translation?.Dispose();
@@ -122,10 +143,13 @@ public partial class App : Application
     {
         if (_snapshot is not null) return;
 
+        var (from, to) = Languages;
+        if (_live is null && _profiles.Find(DesktopWindow.Foreground()?.Program) is { } profile)
+            (from, to) = (profile.From, profile.To);
+
         // Load the models while the user is still selecting
-        Prepare();
+        Prepare(from, to);
         var monitor = ScreenCapture.CurrentMonitor();
-        var (from, to) = (_settings.From, _settings.To);
         _snapshot = new SnapshotWindow(
             monitor,
             ScreenCapture.Take(monitor),
@@ -133,7 +157,11 @@ public partial class App : Application
             DesktopWindow.All(),
             isForLive,
             (picture, token) => _translation.TranslateAsync(picture, from, to, token));
-        _snapshot.LiveRequested += StartLive;
+        _snapshot.LiveRequested += target =>
+        {
+            _stoppedApp = null;
+            StartLive(target, (from, to));
+        };
         _snapshot.Closed += (_, _) =>
         {
             _snapshot = null;
@@ -147,18 +175,32 @@ public partial class App : Application
 
     private void ToggleLive()
     {
-        if (_live is null) TakeSnapshot(isForLive: true);
-        else _live.Close();
+        if (_live is not null)
+        {
+            _live.Close();
+            return;
+        }
+
+        // In a remembered program the same place is turned on again
+        _stoppedApp = null;
+        StartInRememberedApp();
+        if (!_isStarting) TakeSnapshot(isForLive: true);
     }
 
-    private async void StartLive(Target target)
+    private async void StartLive(Target target, (string From, string To) languages)
     {
+        var stopped = _stoppedApp;
         _live?.Close();
+        _stoppedApp = stopped;
+        _isStarting = true;
         await Task.Delay(CloseDelay);
+        _isStarting = false;
         if (_live is not null) return;
 
+        _liveLanguages = languages;
+        _liveApp = target.Window ?? DesktopWindow.At(target.Area);
         _live = new LiveWindow(target, (live, frame, token) => _translation.RunAsync(
-            _settings.From, _settings.To,
+            _liveLanguages.From, _liveLanguages.To,
             (reader, translator) =>
             {
                 live.Process(frame, reader, translator);
@@ -166,15 +208,57 @@ public partial class App : Application
             },
             token));
         _live.ShowShortcut(_settings.LiveShortcut?.ToString());
-        _live.Closed += (_, _) => _live = null;
+        _live.RememberChanged += isRemembered =>
+        {
+            if (isRemembered) Remember(target);
+            else if (_liveApp?.Program is { } app) _profiles.Remove(app);
+        };
+        _live.Closed += async (_, _) =>
+        {
+            _live = null;
+            _stoppedApp = _liveApp;
+
+            // A splash screen may have closed after the main window was opened
+            await Task.Delay(CloseDelay);
+            StartInRememberedApp();
+        };
+
+        // The user has chosen a new place in a program that is already remembered
+        if (_profiles.Find(_liveApp?.Program) is not null) Remember(target);
+        else ShowApp();
         _live.Show();
+    }
+
+    private void Remember(Target target)
+    {
+        if (_liveApp is not { Program: { } app, ProgramName: { } name } window) return;
+        var part = target.Window is null ? RelativeRect.Of(target.Area, window.Bounds) : target.Part;
+        _profiles.Set(new AppProfile(app, name, _liveLanguages.From, _liveLanguages.To, part));
+    }
+
+    private void ShowApp()
+    {
+        if (_liveApp is { Program: { } app, ProgramName: { } name })
+            _live?.ShowApp(name, _profiles.Find(app) is not null);
+    }
+
+    private void StartInRememberedApp()
+    {
+        if (_isStarting || _snapshot is not null || _profiles.All.Count == 0) return;
+        if (DesktopWindow.Foreground() is not { } window || window.Equals(_stoppedApp)) return;
+        if (_profiles.Find(window.Program) is not { } profile || window.Bounds.IsEmpty) return;
+
+        // Do not replace a translation that the user has started somewhere else
+        if (_live is not null && (_profiles.Find(_liveApp?.Program) is not { } current || current == profile)) return;
+        StartLive(Target.PartOf(window, profile.Part), (profile.From, profile.To));
     }
 
     private void TogglePanel()
     {
         if (_panel is not null) return;
 
-        _panel = new TrayPanel(_settings, _status, _live is not null);
+        var (from, to) = Languages;
+        _panel = new TrayPanel(_settings with { From = from, To = to }, _status, _live is not null);
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.SettingsRequested += OpenSettings;
@@ -185,10 +269,7 @@ public partial class App : Application
         };
         _panel.LanguagesChanged += (from, to) =>
         {
-            _settings = _settings with { From = from, To = to };
-            _settings.Save();
-            _live?.Restart();
-            Prepare();
+            ChangeLanguages(from, to);
         };
         // Wait until the panel is gone from the screen before taking a picture of it
         _panel.TranslateRequested += async () =>
@@ -203,6 +284,23 @@ public partial class App : Application
         };
         OfferUpdate();
         _panel.Show();
+    }
+
+    private void ChangeLanguages(string from, string to)
+    {
+        _liveLanguages = (from, to);
+        if (_live is not null && _profiles.Find(_liveApp?.Program) is { } profile)
+        {
+            _profiles.Set(profile with { From = from, To = to });
+        }
+        else
+        {
+            _settings = _settings with { From = from, To = to };
+            _settings.Save();
+        }
+
+        _live?.Restart();
+        Prepare();
     }
 
     private void OfferUpdate()
@@ -222,7 +320,7 @@ public partial class App : Application
         {
             using var hotkey = Register(shortcut);
             return hotkey is not null;
-        });
+        }, _profiles);
         window.RecordingChanged += isRecording =>
         {
             if (isRecording) ReleaseShortcuts();
@@ -272,12 +370,14 @@ public partial class App : Application
         }
     }
 
+    private void Prepare() => Prepare(Languages.From, Languages.To);
+
     // Problems are shown as the status in the panel.
-    private async void Prepare()
+    private async void Prepare(string from, string to)
     {
         try
         {
-            await _translation.PrepareAsync(_settings.From, _settings.To);
+            await _translation.PrepareAsync(from, to);
         }
         catch (Exception)
         {
