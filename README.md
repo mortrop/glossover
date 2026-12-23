@@ -2,73 +2,85 @@
 
 # Glossover
 
-A Windows app that translates whatever text is on your screen, in any program:
-browser, desktop app or game. It reads the text from the screen and draws the
-translation over the original, so nothing has to be installed inside the
-program you are translating.
+Glossover translates text on your screen and puts the translation where the
+original was. It works with anything you can see: games, films, desktop apps,
+scanned documents, websites. Nothing has to be installed in the program you are
+translating, and the text never leaves your computer.
 
-![A game menu and a letter translated from English to Polish](assets/screenshot.png)
+| Original | Translated live |
+|---|---|
+| ![A game with an English menu, letter and subtitles](assets/original.png) | ![The same game with everything in Polish](assets/live.png) |
 
-**Status:** early development. The first release, 0.1, is being prepared. Until it
-is out, you can build the app or the installer yourself.
+> [!NOTE]
+> Glossover is in development. The first public release will be 1.0. Until then
+> you can [build it yourself](#installing), and everything described here
+> already works.
 
-## Usage
+## Features
 
-1. Click the icon in the tray and choose the languages. The first time, the app
-   downloads about 40 MB of models for the pair.
-2. Press **Alt+Q** and drag over the text. You can also click a whole window, or
-   the full screen button.
-3. Hold **Space** to see the original, press **Ctrl+C** to copy the
-   translation, and **Esc** to close it.
+- **Translate a place once.** Press a shortcut and drag over the text, or click a
+  window. The translation takes the colours and the size of the original.
+- **Translate live.** Subtitles, dialogues and menus are translated as they
+  change, in a chosen place, a window or on the full screen.
+- **Offline.** Text recognition and translation run on your processor. No
+  graphics card, account or subscription is needed.
+- **Many languages.** It reads about 45 languages and translates into almost 60.
+- **Safe for games.** It only looks at the picture on the screen. It does not
+  inject code or read the memory of a game.
 
-For subtitles, dialogues and anything else that changes, press **Alt+W** and
-choose a place in the same way. The translation then follows the text. A small
-bar stays on the screen to show the original or to stop, and pressing **Alt+W**
-again stops it too. You can drag the bar out of the way. A chosen window is followed when it moves, and the
-translation hides while another window covers it.
+## Installing
 
-Both shortcuts can be changed in **Settings**, which open from the tray panel. The
-same window has more accurate text recognition (slower, but better for
-decorative fonts), the language of the app, starting with Windows and automatic
-updates.
+You need 64-bit Windows 10 (version 2004) or newer and an internet connection for
+the first use of each language.
 
-The live translation does not appear in screenshots and recordings. Games have
-to run in windowed or borderless mode.
+There is no download yet. To make the installer, get the .NET SDK in the version
+from [global.json](global.json) and run this in PowerShell:
 
-## Goals
+```powershell
+git clone https://github.com/mortrop/glossover
+cd glossover
+.\tools\pack.ps1
+```
 
-- Pick a target language once and use it everywhere, not only in the browser.
-- Put the translation where the original text was, not in a separate window.
-- Work offline by default. Text leaves the computer only if you turn on an
-  online translation service.
-- Stay out of the way of games: no code injection, no reading game memory.
+Then open `artifacts\releases\Glossover.App-win-Setup.exe`. It installs Glossover
+for your account and adds it to the Start menu. To run the app without
+installing it, use `dotnet run --project src/Glossover.App`.
+
+## Quick start
+
+1. Click the Glossover icon in the tray, next to the clock, and choose the
+   languages. The app downloads the models for them, usually 40 to 80 MB.
+2. Press **Alt+Q** and drag over some text. **Esc** closes the translation.
+3. For subtitles or a game, press **Alt+W** and mark the place, click a window or
+   choose the full screen. Press **Alt+W** again to stop.
+
+Games have to run in windowed or borderless mode.
+
+The [user guide](docs/guide.md) covers the rest: shortcuts, settings, the list of
+languages and what to do when something does not work.
+
+## Privacy
+
+Pictures of the screen stay in memory and are never saved or sent. The app goes
+online only to download models and to look for updates. There is no telemetry.
+[Details](docs/guide.md#privacy)
 
 ## Roadmap
 
-- [x] Prototypes: OCR speed, offline translation quality
-- [x] Select an area and see it translated in place
-- [x] Live mode for subtitles, and whole windows
-- [x] Changeable shortcuts
-- [ ] First release with an installer (0.1)
-- [ ] Per-app profiles, glossaries, history
+- [x] Translating a marked place, a window and the full screen
+- [x] Live translation
+- [x] Settings, installer and automatic updates
+- [ ] Settings remembered for each app, glossaries, history
 - [ ] Optional online engines and larger local models
-- [ ] Signed installer and Microsoft Store release (1.0)
+- [ ] Release 1.0
 
-See [docs/architecture.md](docs/architecture.md) for the planned design.
+## Documentation
 
-## Building
-
-You need Windows 10 (2004) or newer and the .NET SDK version from
-[global.json](global.json).
-
-```
-dotnet build
-dotnet test
-dotnet run --project src/Glossover.App
-```
-
-To make an installer, run `tools/pack.ps1`. It ends up in `artifacts/releases`.
+- [User guide](docs/guide.md)
+- [Architecture](docs/architecture.md): how it works and why
+- [Contributing](CONTRIBUTING.md): building, tests and pull requests
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The models and libraries have their own licenses, listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
