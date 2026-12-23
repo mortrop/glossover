@@ -16,3 +16,14 @@ program you are translating.
 - Work offline by default. Text leaves the computer only if you turn on an
   online translation service.
 - Stay out of the way of games: no code injection, no reading game memory.
+
+## Roadmap
+
+- [ ] Prototypes: overlay over a game, OCR speed, offline translation quality
+- [ ] Select an area and see it translated in place
+- [ ] Live mode for subtitles, and whole windows (first release, 0.1)
+- [ ] Per-app profiles, glossaries, history
+- [ ] Optional online engines and larger local models
+- [ ] Signed installer and Microsoft Store release (1.0)
+
+See [docs/architecture.md](docs/architecture.md) for the planned design.
