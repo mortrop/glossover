@@ -1,7 +1,10 @@
+using System.Globalization;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Glossover.Core.Imaging;
 using Glossover.Engines.Ocr;
+using Glossover.Engines.Translation;
 
 namespace Glossover.Engines.Tests;
 
@@ -29,14 +32,58 @@ public class PaddleTextReaderTests
             new ImageFrame(new byte[50 * 30 * 4], 50, 30, 50 * 4), TestContext.Current.CancellationToken));
     }
 
-    private static async Task<PaddleTextReader> CreateReader() => new(
+    [Theory]
+    [InlineData("ru", "Segoe UI", "Сохранить настройки?")]
+    [InlineData("uk", "Segoe UI", "Їжак і ґанок")]
+    [InlineData("el", "Segoe UI", "Αποθήκευση ρυθμίσεων")]
+    public async Task Reads_other_scripts(string language, string font, string text)
+    {
+        using var reader = await CreateReader(language);
+
+        var line = Assert.Single(reader.Read(Draw(text, font), TestContext.Current.CancellationToken));
+
+        Assert.Equal(text, line.Text);
+    }
+
+    [Fact]
+    public void Every_language_has_a_model_or_is_not_offered()
+    {
+        foreach (var language in TranslationCatalog.Default.SourceLanguages)
+        {
+            if (PaddleModels.CanRead(language)) Assert.NotNull(PaddleModels.RecognizerFor(language, isAccurate: false));
+            else Assert.Throws<NotSupportedException>(() => PaddleModels.RecognizerFor(language, isAccurate: false));
+        }
+    }
+
+    private static async Task<PaddleTextReader> CreateReader(string language = "en") => new(
         await TestModels.Store.GetAsync(PaddleModels.Detector),
-        await TestModels.Store.GetAsync(PaddleModels.FastRecognizer));
+        await TestModels.Store.GetAsync(PaddleModels.RecognizerFor(language, isAccurate: false)));
+
+    private static ImageFrame Draw(string text, string font)
+    {
+        var drawn = new FormattedText(
+            text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(font), 28, Brushes.Black, 1);
+        int width = (int)drawn.Width + 40, height = (int)drawn.Height + 30;
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            context.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+            context.DrawText(drawn, new Point(20, 15));
+        }
+
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        return ToFrame(bitmap);
+    }
 
     private static ImageFrame Load(string name)
     {
         var file = new Uri(Path.Combine(AppContext.BaseDirectory, "Images", name));
-        var image = new FormatConvertedBitmap(new BitmapImage(file), PixelFormats.Bgra32, null, 0);
+        return ToFrame(new FormatConvertedBitmap(new BitmapImage(file), PixelFormats.Bgra32, null, 0));
+    }
+
+    private static ImageFrame ToFrame(BitmapSource image)
+    {
         var stride = image.PixelWidth * ImageFrame.BytesPerPixel;
         var pixels = new byte[stride * image.PixelHeight];
         image.CopyPixels(pixels, stride, 0);

@@ -27,7 +27,7 @@ public sealed class PaddleTextReader : ITextReader
         _recognizer = Load(recognizerPath, threads: 1);
 
         var characters = _recognizer.ModelMetadata.CustomMetadataMap["character"];
-        _alphabet = ["", .. characters.Split('\n'), " "];
+        _alphabet = ["", .. characters.TrimEnd('\n').Split('\n'), " "];
     }
 
     public IReadOnlyList<TextLine> Read(ImageFrame frame, CancellationToken cancellationToken = default)

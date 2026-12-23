@@ -28,8 +28,8 @@ again stops it too. You can drag the bar out of the way. A chosen window is foll
 translation hides while another window covers it.
 
 Both shortcuts can be changed in **Settings**, which open from the tray panel. The
-same window has more accurate text recognition (slower, but better for Japanese
-and decorative fonts), the language of the app and starting with Windows.
+same window has more accurate text recognition (slower, but better for
+decorative fonts), the language of the app and starting with Windows.
 
 The live translation does not appear in screenshots and recordings. Games have
 to run in windowed or borderless mode.

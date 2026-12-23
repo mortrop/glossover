@@ -5,7 +5,7 @@ Glossover uses the following work of others.
 | Component | License | Used for |
 | --- | --- | --- |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | Running the text recognition models |
-| [PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) models | Apache 2.0 | Finding and reading text |
+| [PP-OCRv5 and PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) models | Apache 2.0 | Finding and reading text |
 | [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0 | The models above in ONNX format |
 | [BergamotTranslatorSharp](https://github.com/Freeesia/BergamotTranslatorSharp) and [Bergamot Translator](https://github.com/browsermt/bergamot-translator) | MPL 2.0 | Running the translation models |
 | [Firefox Translations](https://github.com/mozilla/translations) models | MPL 2.0 | Translating text |

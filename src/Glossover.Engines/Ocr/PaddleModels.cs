@@ -2,28 +2,87 @@ using Glossover.Engines.Models;
 
 namespace Glossover.Engines.Ocr;
 
-/// <summary>PP-OCRv6 models by PaddlePaddle (Apache 2.0), in the ONNX format from RapidOCR.</summary>
+/// <summary>PP-OCR models by PaddlePaddle (Apache 2.0), in the ONNX format from RapidOCR.</summary>
 public static class PaddleModels
 {
-    private const string Host =
-        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/";
+    private const string Host = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/";
 
     public static readonly ModelFile Detector = Model(
-        "det/PP-OCRv6_det_tiny.onnx",
+        "PP-OCRv6/det/PP-OCRv6_det_tiny.onnx",
         1_829_618,
         "f42c0fbd294d95eac1a550e131b277dac97462c8025fa4b6c3cec1b7894bd3d5");
 
-    /// <summary>Fast, good for clear text in Latin script.</summary>
+    /// <summary>Good for clear text in Latin script and simplified Chinese.</summary>
     public static readonly ModelFile FastRecognizer = Model(
-        "rec/PP-OCRv6_rec_tiny.onnx",
+        "PP-OCRv6/rec/PP-OCRv6_rec_tiny.onnx",
         4_489_813,
         "e16e242de5937ad92609223f19bc2aff3727ee40b095f996907c24749bad251b");
 
-    /// <summary>About three times slower, better with Japanese and decorative fonts.</summary>
+    /// <summary>About three times slower. Also reads Japanese and traditional Chinese.</summary>
     public static readonly ModelFile AccurateRecognizer = Model(
-        "rec/PP-OCRv6_rec_small.onnx",
+        "PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
         21_234_383,
         "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884");
+
+    private static readonly ModelFile Cyrillic = Model(
+        "PP-OCRv5/rec/cyrillic_PP-OCRv5_rec_mobile.onnx",
+        8_074_092,
+        "90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711");
+
+    private static readonly ModelFile Devanagari = Model(
+        "PP-OCRv5/rec/devanagari_PP-OCRv5_rec_mobile.onnx",
+        7_940_361,
+        "d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e");
+
+    // Languages that the fast model cannot read, or reads with many mistakes
+    private static readonly Dictionary<string, ModelFile> Special = new()
+    {
+        ["ja"] = AccurateRecognizer,
+        ["zh_hant"] = AccurateRecognizer,
+        ["ro"] = AccurateRecognizer,
+        ["be"] = Cyrillic,
+        ["bg"] = Cyrillic,
+        ["ru"] = Cyrillic,
+        ["uk"] = Cyrillic,
+        ["hi"] = Devanagari,
+        ["mr"] = Devanagari,
+        ["el"] = Model(
+            "PP-OCRv5/rec/el_PP-OCRv5_rec_mobile.onnx",
+            7_832_350,
+            "b4368bccd557123c702b7549fee6cd1e94b581337d1c9b65310f109131542b7f"),
+        ["ko"] = Model(
+            "PP-OCRv5/rec/korean_PP-OCRv5_rec_mobile.onnx",
+            13_488_748,
+            "cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b"),
+        ["ta"] = Model(
+            "PP-OCRv5/rec/ta_PP-OCRv5_rec_mobile.onnx",
+            7_909_926,
+            "a42448808b7dea87597336f12438935f40353f1949e8360acd9e06b4da21bfe1"),
+        ["te"] = Model(
+            "PP-OCRv5/rec/te_PP-OCRv5_rec_mobile.onnx",
+            7_923_102,
+            "a3690451b50028a09a3316a1274f7c05728151ea3f8fd392696397a7fefcbd92"),
+        ["th"] = Model(
+            "PP-OCRv5/rec/th_PP-OCRv5_rec_mobile.onnx",
+            7_915_294,
+            "de541dd83161c241ff426f7ecfd602a0ba77d686cf3ab9a6c255ea82fd08006e"),
+    };
+
+    // Right to left scripts, and scripts without a good model
+    private static readonly HashSet<string> Unreadable =
+        ["ar", "bn", "fa", "gu", "he", "kn", "ml", "ug", "ur", "vi"];
+
+    public static bool CanRead(string language) => !Unreadable.Contains(language);
+
+    /// <summary>The model that reads this language.</summary>
+    /// <param name="language">Code of the language.</param>
+    /// <param name="isAccurate">Prefer the slower model when there is a choice.</param>
+    /// <exception cref="NotSupportedException">No model can read this language.</exception>
+    public static ModelFile RecognizerFor(string language, bool isAccurate)
+    {
+        if (!CanRead(language)) throw new NotSupportedException($"Cannot read {language}.");
+        return Special.GetValueOrDefault(language, isAccurate ? AccurateRecognizer : FastRecognizer);
+    }
 
     private static ModelFile Model(string path, long size, string sha256) =>
         new($"ocr/{Path.GetFileName(path)}", new Uri(Host + path), size, sha256);

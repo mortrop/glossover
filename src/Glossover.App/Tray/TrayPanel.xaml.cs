@@ -5,6 +5,7 @@ using System.Windows.Media;
 using Glossover.App.Controls;
 using Glossover.App.Services;
 using Glossover.Core.Imaging;
+using Glossover.Engines.Ocr;
 using Glossover.Engines.Translation;
 using Glossover.Windows;
 
@@ -31,7 +32,7 @@ public partial class TrayPanel : Window
             LiveButton.Style = (Style)FindResource("PrimaryButton");
             AreaButton.Style = (Style)FindResource("FlatButton");
         }
-        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages);
+        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages.Where(PaddleModels.CanRead));
         ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
         FromList.SelectedItem = LanguageOption.FromCode(settings.From);
         ToList.SelectedItem = LanguageOption.FromCode(settings.To);
