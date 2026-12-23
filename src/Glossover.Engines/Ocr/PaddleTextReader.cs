@@ -86,6 +86,8 @@ public sealed class PaddleTextReader : ITextReader
         {
             IntraOpNumThreads = threads,
             InterOpNumThreads = 1,
+            // Otherwise it keeps hundreds of megabytes after reading a full screen
+            EnableCpuMemArena = false,
         };
         // Idle threads would otherwise keep spinning and take processor time from games
         options.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
