@@ -1,0 +1,52 @@
+using Glossover.Core.Imaging;
+
+namespace Glossover.Core.Overlay;
+
+/// <summary>Colours that make a translation look like the text it covers.</summary>
+public readonly record struct TextColors(Rgb Background, Rgb Text)
+{
+    private const int MinContrast = 60;
+
+    /// <summary>Takes the most common colour as the background and the most distant one as the text.</summary>
+    public static TextColors Sample(ImageFrame frame, PixelRect area)
+    {
+        area = area.Intersect(frame.Bounds);
+        if (area.IsEmpty) return default;
+
+        // Look at no more than about 4000 pixels
+        var step = Math.Max(1, (int)Math.Sqrt((double)area.Width * area.Height / 4000));
+        var pixels = new List<Rgb>();
+        for (var y = area.Y; y < area.Bottom; y += step)
+        {
+            for (var x = area.X; x < area.Right; x += step) pixels.Add(frame[x, y]);
+        }
+
+        var background = Average(pixels
+            .GroupBy(p => (p.R >> 4, p.G >> 4, p.B >> 4))
+            .MaxBy(group => group.Count())!);
+
+        // Edges of letters are blended with the background, so only the extremes count
+        var text = Average(pixels
+            .OrderByDescending(p => p.DistanceTo(background))
+            .Take(Math.Max(1, pixels.Count / 50)));
+
+        if (text.DistanceTo(background) < MinContrast)
+            text = background.Luminance > 0.5 ? new Rgb(0, 0, 0) : new Rgb(255, 255, 255);
+
+        return new TextColors(background, text);
+    }
+
+    private static Rgb Average(IEnumerable<Rgb> pixels)
+    {
+        int r = 0, g = 0, b = 0, count = 0;
+        foreach (var p in pixels)
+        {
+            r += p.R;
+            g += p.G;
+            b += p.B;
+            count++;
+        }
+
+        return new Rgb((byte)(r / count), (byte)(g / count), (byte)(b / count));
+    }
+}

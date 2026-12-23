@@ -1,0 +1,127 @@
+using Glossover.Core.Imaging;
+using Glossover.Core.Overlay;
+using Glossover.Core.Text;
+using Glossover.Core.Translation;
+
+namespace Glossover.Core.Tests;
+
+public class OverlayTests
+{
+    private static readonly Rgb Dark = new(20, 22, 28);
+    private static readonly Rgb Light = new(240, 240, 240);
+
+    [Fact]
+    public void Samples_background_and_text_colours()
+    {
+        var frame = Picture(200, 40);
+        Fill(frame, new PixelRect(20, 10, 60, 5), Light);
+
+        var colors = TextColors.Sample(frame, new PixelRect(10, 5, 100, 20));
+
+        Assert.Equal(new TextColors(Dark, Light), colors);
+    }
+
+    [Fact]
+    public void Picks_a_readable_colour_when_there_is_no_contrast()
+    {
+        var colors = TextColors.Sample(Picture(50, 20), new PixelRect(0, 0, 50, 20));
+
+        Assert.Equal(new Rgb(255, 255, 255), colors.Text);
+    }
+
+    [Fact]
+    public void Text_grows_until_the_next_obstacle()
+    {
+        var frame = Picture(300, 40);
+        Fill(frame, new PixelRect(150, 0, 2, 40), Light);
+
+        var area = FreeSpace.GrowRight(frame, new PixelRect(10, 10, 50, 20), Dark, limit: 200, margin: 5);
+
+        Assert.Equal(new PixelRect(10, 10, 135, 20), area);
+    }
+
+    [Fact]
+    public void Text_does_not_grow_past_the_limit_or_the_picture()
+    {
+        var frame = Picture(300, 40);
+
+        Assert.Equal(90, FreeSpace.GrowRight(frame, new(10, 10, 50, 20), Dark, limit: 30, margin: 5).Right);
+        Assert.Equal(300, FreeSpace.GrowRight(frame, new(10, 10, 50, 20), Dark, limit: 900, margin: 5).Right);
+    }
+
+    [Fact]
+    public void Text_never_gets_narrower()
+    {
+        var frame = Picture(300, 40);
+        Fill(frame, new PixelRect(61, 0, 2, 40), Light);
+        var original = new PixelRect(10, 10, 50, 20);
+
+        Assert.Equal(original, FreeSpace.GrowRight(frame, original, Dark, limit: 100, margin: 5));
+    }
+
+    [Fact]
+    public void Translates_only_what_needs_it()
+    {
+        var reader = new FakeReader(
+            new TextLine("Settings", new PixelRect(10, 5, 80, 20)),
+            new TextLine("12:45", new PixelRect(200, 5, 50, 20)),
+            new TextLine("OpenGL", new PixelRect(10, 60, 80, 20)));
+        var translator = new PictureTranslator(reader, new FakeTranslator());
+
+        var block = Assert.Single(translator.Translate(Picture(300, 100), TestContext.Current.CancellationToken));
+
+        Assert.Equal("Ustawienia", block.Translation);
+        Assert.Equal(Dark, block.Colors.Background);
+    }
+
+    [Fact]
+    public void Crop_keeps_the_right_pixels()
+    {
+        var frame = Picture(100, 50);
+        Fill(frame, new PixelRect(90, 40, 1, 1), Light);
+
+        var crop = frame.Crop(new PixelRect(80, 30, 50, 50));
+
+        Assert.Equal((20, 20), (crop.Width, crop.Height));
+        Assert.Equal(Light, crop[10, 10]);
+        Assert.Equal(Dark, crop[11, 10]);
+    }
+
+    private static ImageFrame Picture(int width, int height)
+    {
+        var frame = new ImageFrame(new byte[width * height * 4], width, height, width * 4);
+        Fill(frame, frame.Bounds, Dark);
+        return frame;
+    }
+
+    private static void Fill(ImageFrame frame, PixelRect area, Rgb color)
+    {
+        for (var y = area.Y; y < area.Bottom; y++)
+        {
+            for (var x = area.X; x < area.Right; x++)
+            {
+                var i = y * frame.Stride + x * 4;
+                (frame.Pixels[i], frame.Pixels[i + 1], frame.Pixels[i + 2]) = (color.B, color.G, color.R);
+            }
+        }
+    }
+
+    private sealed class FakeReader(params TextLine[] lines) : ITextReader
+    {
+        public IReadOnlyList<TextLine> Read(ImageFrame frame, CancellationToken cancellationToken) => lines;
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class FakeTranslator : ITranslator
+    {
+        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts) =>
+            [.. texts.Select(text => text == "Settings" ? "Ustawienia" : text)];
+
+        public void Dispose()
+        {
+        }
+    }
+}
