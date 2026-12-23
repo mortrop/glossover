@@ -37,7 +37,7 @@ public static class FontSizes
         return result;
     }
 
-    private static double Estimate(ImageFrame frame, TextLine line, TextColors colors)
+    public static double Estimate(ImageFrame frame, TextLine line, TextColors colors)
     {
         var area = line.Bounds.Intersect(frame.Bounds);
         int top = area.Y, bottom = area.Bottom;

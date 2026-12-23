@@ -47,8 +47,12 @@ public static class LineGrouper
             var before = result[index];
             var text = new StringBuilder(before.Text.Trim());
             Append(text, line.Text.Trim());
-            result[index] = new TextLine(
-                text.ToString(), before.Bounds.Union(line.Bounds), Math.Min(before.Confidence, line.Confidence));
+            result[index] = before with
+            {
+                Text = text.ToString(),
+                Bounds = before.Bounds.Union(line.Bounds),
+                Confidence = Math.Min(before.Confidence, line.Confidence),
+            };
         }
 
         return result;
@@ -85,6 +89,9 @@ public static class LineGrouper
         if (above.Length == 0 || below.Length == 0) return false;
         if ("-–—•*".Contains(below[0])) return false;
         if (char.IsLower(below[0])) return true;
+
+        // A heading next to ordinary text
+        if (group[^1].IsBold is { } isBold && next.IsBold == !isBold) return false;
 
         // The line above was wrapped only if the next word did not fit in it.
         var blockWidth = Math.Max(group.Max(l => l.Bounds.Width), next.Bounds.Width);

@@ -24,7 +24,8 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     {
         var lines = reader
             .Read(area == frame.Bounds ? frame : frame.Crop(area), cancellationToken)
-            .Select(line => line with { Bounds = line.Bounds.Offset(area.X, area.Y) });
+            .Select(line => line with { Bounds = line.Bounds.Offset(area.X, area.Y) })
+            .Select(line => line with { IsBold = LetterStrokes.IsBold(frame, line) });
         return [.. LineGrouper.Group(lines).Where(block => TextFilter.IsWorthTranslating(block.Text))];
     }
 
@@ -44,9 +45,7 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
             var area = FreeSpace.GrowRight(
                 frame, block.Bounds, colors[i].Background,
                 limit: block.Bounds.Width, margin: (int)(block.LineHeight / 3));
-            var isPlain = colors[i].IsPlain(frame, block.Bounds);
-            var isBold = isPlain && LetterStrokes.IsBold(frame, block, colors[i], sizes[i]);
-            result.Add(new TranslatedBlock(block, translation, area, sizes[i], colors[i], isBold, isPlain));
+            result.Add(new TranslatedBlock(block, translation, area, sizes[i], colors[i], colors[i].IsPlain(frame, block.Bounds)));
         }
 
         return result;

@@ -13,31 +13,36 @@ public static class LetterStrokes
     private const double BoldThickness = 0.155;
     private const double Smoothing = 0.6;
 
-    /// <summary>Works for text on one colour.</summary>
-    public static bool IsBold(ImageFrame frame, TextBlock block, TextColors colors, double fontSize) =>
-        fontSize > 0 && Thickness(frame, block, colors) > (BoldThickness * fontSize) + Smoothing;
+    /// <summary>Null for text over a picture, where strokes cannot be measured.</summary>
+    public static bool? IsBold(ImageFrame frame, TextLine line)
+    {
+        var area = line.Bounds.Intersect(frame.Bounds);
+        if (area.IsEmpty) return null;
+
+        var colors = TextColors.Sample(frame, area);
+        if (!colors.IsPlain(frame, area)) return null;
+
+        var limit = (BoldThickness * FontSizes.Estimate(frame, line, colors)) + Smoothing;
+        return Thickness(frame, area, colors) > limit;
+    }
 
     /// <summary>Average width of a stroke in pixels: all the ink divided by the number of strokes.</summary>
-    private static double Thickness(ImageFrame frame, TextBlock block, TextColors colors)
+    private static double Thickness(ImageFrame frame, PixelRect area, TextColors colors)
     {
         double contrast = Math.Max(1, colors.Text.DistanceTo(colors.Background));
         double ink = 0, edges = 0;
-        foreach (var line in block.Lines)
+        for (var y = area.Y; y < area.Bottom; y++)
         {
-            var area = line.Bounds.Intersect(frame.Bounds);
-            for (var y = area.Y; y < area.Bottom; y++)
+            var previous = 0.0;
+            for (var x = area.X; x < area.Right; x++)
             {
-                var previous = 0.0;
-                for (var x = area.X; x < area.Right; x++)
-                {
-                    var current = Math.Min(1, frame[x, y].DistanceTo(colors.Background) / contrast);
-                    ink += current;
-                    edges += Math.Abs(current - previous);
-                    previous = current;
-                }
-
-                edges += previous;
+                var current = Math.Min(1, frame[x, y].DistanceTo(colors.Background) / contrast);
+                ink += current;
+                edges += Math.Abs(current - previous);
+                previous = current;
             }
+
+            edges += previous;
         }
 
         // Every stroke has two edges
