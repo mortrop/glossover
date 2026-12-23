@@ -33,6 +33,9 @@ flowchart LR
 
 - Only the changed parts are read, and the app rests between readings in
   proportion to how long the last one took.
+- When most of the screen moves, as in a game, the app looks for text in a
+  picture of half the size. That takes a fifth of the processor time and misses
+  only small letters over a busy background.
 - Behind subtitles the picture changes all the time, so the app compares just
   the pixels in the colour of the letters.
 - A text is translated after it was found twice, or when its surroundings stop

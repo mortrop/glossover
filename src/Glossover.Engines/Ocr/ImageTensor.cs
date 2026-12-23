@@ -30,6 +30,32 @@ internal static class ImageTensor
         return tensor;
     }
 
+    /// <summary>Like <see cref="Copy"/>, but every four pixels become one.</summary>
+    public static float[] CopyHalf(ImageFrame frame, int width, int height)
+    {
+        var plane = width * height;
+        var tensor = new float[3 * plane];
+        Array.Fill(tensor, -1);
+
+        Parallel.For(0, (frame.Height + 1) / 2, y =>
+        {
+            var upper = frame.Row(2 * y);
+            var lower = frame.Row(Math.Min(2 * y + 1, frame.Height - 1));
+            for (var x = 0; x < (frame.Width + 1) / 2; x++)
+            {
+                int left = 8 * x, right = Math.Min(left + 4, upper.Length - 4);
+                for (var channel = 0; channel < 3; channel++)
+                {
+                    var sum = upper[left + channel] + upper[right + channel]
+                        + lower[left + channel] + lower[right + channel];
+                    tensor[channel * plane + y * width + x] = Scale[sum / 4];
+                }
+            }
+        });
+
+        return tensor;
+    }
+
     /// <summary>Cuts out an area and resizes it, averaging pixels when it gets smaller.</summary>
     public static float[] Resize(ImageFrame frame, PixelRect area, int width, int height)
     {

@@ -10,7 +10,7 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     public IReadOnlyList<TranslatedBlock> Translate(
         ImageFrame frame, CancellationToken cancellationToken = default)
     {
-        var blocks = Read(frame, frame.Bounds, cancellationToken);
+        var blocks = Read(frame, frame.Bounds, isQuick: false, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return Translate(frame, blocks);
     }
@@ -18,12 +18,13 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     /// <summary>Finds the texts that are worth translating.</summary>
     /// <param name="frame">The whole picture.</param>
     /// <param name="area">The part to read. Positions in the result refer to the whole picture.</param>
+    /// <param name="isQuick">Save processor time, at the cost of the smallest letters.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     public List<TextBlock> Read(
-        ImageFrame frame, PixelRect area, CancellationToken cancellationToken = default)
+        ImageFrame frame, PixelRect area, bool isQuick, CancellationToken cancellationToken = default)
     {
         var lines = reader
-            .Read(area == frame.Bounds ? frame : frame.Crop(area), cancellationToken)
+            .Read(area == frame.Bounds ? frame : frame.Crop(area), isQuick, cancellationToken)
             .Select(line => line with { Bounds = line.Bounds.Offset(area.X, area.Y) })
             .Select(line => line with { IsBold = LetterStrokes.IsBold(frame, line) });
         return [.. LineGrouper.Group(lines).Where(block => TextFilter.IsWorthTranslating(block.Text))];
