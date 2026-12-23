@@ -51,6 +51,9 @@ public partial class LiveWindow : Window
     /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
     public event Action<bool>? RememberChanged;
 
+    /// <summary>Raised with the translations that have just appeared.</summary>
+    public event Action<IEnumerable<TranslatedBlock>>? Translated;
+
     /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused { get; set; }
 
@@ -160,7 +163,9 @@ public partial class LiveWindow : Window
     private void ShowBlocks()
     {
         if (ReferenceEquals(_shown, _live.Visible)) return;
+        var added = _live.Visible.Except(_shown, ReferenceEqualityComparer.Instance).Cast<TranslatedBlock>().ToList();
         _shown = _live.Visible;
+        Translated?.Invoke(added);
 
         var scale = Scale;
         Blocks.Children.Clear();

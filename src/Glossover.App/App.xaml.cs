@@ -7,6 +7,8 @@ using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
 using Glossover.Core.Imaging;
+using Glossover.Core.Overlay;
+using Glossover.Core.Translation;
 using Glossover.Windows;
 using NotifyIcon = System.Windows.Forms.NotifyIcon;
 
@@ -34,6 +36,7 @@ public partial class App : Application
     private ForegroundWatcher? _foreground;
     private AppProfiles _profiles = null!;
     private readonly GlossaryStore _glossaries = new();
+    private readonly TranslationHistory _history = new(TimeProvider.System);
     private SnapshotWindow? _snapshot;
     private LiveWindow? _live;
 
@@ -47,6 +50,7 @@ public partial class App : Application
     private TrayPanel? _panel;
     private SettingsWindow? _settingsWindow;
     private GlossaryWindow? _glossaryWindow;
+    private HistoryWindow? _historyWindow;
     private string _status = Strings.Loading;
 
     /// <summary>Do not open the panel, because the app was not started by the user.</summary>
@@ -163,7 +167,12 @@ public partial class App : Application
             $"{from.ToUpperInvariant()} → {to.ToUpperInvariant()}",
             DesktopWindow.All(),
             isForLive,
-            (picture, token) => _translation.TranslateAsync(picture, from, to, token));
+            async (picture, token) =>
+            {
+                var result = await _translation.TranslateAsync(picture, from, to, token);
+                Remember(result);
+                return result;
+            });
         _snapshot.Corrected += term => _glossaries.Save(from, to, _glossaries.Load(from, to).With([term]));
         _snapshot.LiveRequested += target =>
         {
@@ -216,6 +225,7 @@ public partial class App : Application
             },
             token));
         _live.ShowShortcut(_settings.LiveShortcut?.ToString());
+        _live.Translated += Remember;
         _live.RememberChanged += isRemembered =>
         {
             if (isRemembered) Remember(target);
@@ -235,6 +245,12 @@ public partial class App : Application
         if (_profiles.Find(_liveApp?.Program) is not null) Remember(target);
         else ShowApp();
         _live.Show();
+    }
+
+    private void Remember(IEnumerable<TranslatedBlock> blocks)
+    {
+        // The top one ends up first in the list
+        foreach (var block in blocks.Reverse()) _history.Add(block.Source.Text, block.Translation);
     }
 
     private void Remember(Target target)
@@ -270,6 +286,7 @@ public partial class App : Application
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.SettingsRequested += OpenSettings;
+        _panel.HistoryRequested += OpenHistory;
         _panel.GlossaryRequested += () => OpenGlossary(Languages.From, Languages.To);
         _panel.UpdateRequested += () =>
         {
@@ -324,10 +341,37 @@ public partial class App : Application
         {
             _glossaryWindow = new GlossaryWindow(_glossaries, from, to);
             _glossaryWindow.Closed += (_, _) => _glossaryWindow = null;
+            PauseLiveUnder(_glossaryWindow);
             _glossaryWindow.Show();
         }
 
         _glossaryWindow.Activate();
+    }
+
+    private void OpenHistory()
+    {
+        if (_historyWindow is null)
+        {
+            _historyWindow = new HistoryWindow(_history);
+            _historyWindow.Closed += (_, _) => _historyWindow = null;
+            PauseLiveUnder(_historyWindow);
+            _historyWindow.Show();
+        }
+
+        _historyWindow.Activate();
+    }
+
+    // The live translation lies on top of everything, so it would cover the window
+    private void PauseLiveUnder(Window window)
+    {
+        void Pause(bool isPaused)
+        {
+            if (_live is not null && _snapshot is null) _live.IsPaused = isPaused;
+        }
+
+        window.Activated += (_, _) => Pause(true);
+        window.Deactivated += (_, _) => Pause(false);
+        window.Closed += (_, _) => Pause(false);
     }
 
     private void OpenSettings()
@@ -356,6 +400,7 @@ public partial class App : Application
             // The window may have been closed while it was waiting for keys
             UseNewShortcuts();
         };
+        PauseLiveUnder(window);
         window.Show();
         window.Activate();
     }

@@ -66,6 +66,12 @@ public static class Strings
     public static string Import => Polish ? "Importuj" : "Import";
     public static string Export => Polish ? "Eksportuj" : "Export";
     public static string FileFailed => Polish ? "Nie udało się otworzyć lub zapisać pliku" : "The file could not be opened or saved";
+    public static string History => Polish ? "Historia" : "History";
+    public static string HistoryHelp => Polish ? "Znika po zamknięciu programu. Nic nie trafia na dysk." : "Gone when you quit the app. Nothing is saved to disk.";
+    public static string NoHistory => Polish ? "Tu pojawią się Twoje tłumaczenia" : "Your translations will appear here";
+    public static string NotFound => Polish ? "Nic nie znaleziono" : "Nothing found";
+    public static string Search => Polish ? "Szukaj" : "Search";
+    public static string Clear => Polish ? "Wyczyść" : "Clear";
     public static string Remember => Polish ? "Zapamiętaj" : "Remember";
     public static string Remembered => Polish ? "Zapamiętano" : "Remembered";
     public static string Apps => Polish ? "Zapamiętane programy" : "Remembered apps";

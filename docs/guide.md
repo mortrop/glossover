@@ -4,6 +4,7 @@
 - [Translating a place once](#translating-a-place-once)
 - [Translating live](#translating-live)
 - [Glossary](#glossary)
+- [History](#history)
 - [Settings](#settings)
 - [Languages](#languages)
 - [When something does not work](#when-something-does-not-work)
@@ -96,6 +97,14 @@ Kapliczki".
 **Import** and **Export** use CSV files, which open in Excel and other
 spreadsheets: the original in the first column and the translation in the second.
 Imported entries are added to the ones you have.
+
+## History
+
+**History** in the tray panel lists the last 500 translations, from the newest.
+Use it to go back to a dialogue that disappeared too fast, to search and to copy.
+
+The history is kept in memory only. It is gone when you quit the app, and **Clear**
+empties it at any time.
 
 ## Settings
 
