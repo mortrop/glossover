@@ -29,10 +29,10 @@ of a region are dropped.
 
 | Project | Contents |
 |---|---|
-| `Translator.Core` | Pipeline, text blocks, translation memory, glossaries, profiles. No Windows APIs. |
-| `Translator.Engines` | OCR and translation engines, model downloads |
-| `Translator.Windows` | Screen capture, overlay window, hotkeys, DPI |
-| `Translator.App` | WPF tray app and settings |
+| `Glossover.Core` | Pipeline, text blocks, translation memory, glossaries, profiles. No Windows APIs. |
+| `Glossover.Engines` | OCR and translation engines, model downloads |
+| `Glossover.Windows` | Screen capture, overlay window, hotkeys, DPI |
+| `Glossover.App` | WPF tray app and settings |
 
 `Core` takes images as input, so the whole pipeline can be tested on saved
 screenshots without a display.

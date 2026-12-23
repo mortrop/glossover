@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Translator
+# Glossover
 
 A Windows app that translates whatever text is on your screen, in any program:
 browser, desktop app or game. It reads the text from the screen and draws the
