@@ -1,0 +1,18 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
+# Translator
+
+A Windows app that translates whatever text is on your screen, in any program:
+browser, desktop app or game. It reads the text from the screen and draws the
+translation over the original, so nothing has to be installed inside the
+program you are translating.
+
+**Status:** planning and first prototypes. There is nothing to download yet.
+
+## Goals
+
+- Pick a target language once and use it everywhere, not only in the browser.
+- Put the translation where the original text was, not in a separate window.
+- Work offline by default. Text leaves the computer only if you turn on an
+  online translation service.
+- Stay out of the way of games: no code injection, no reading game memory.

@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Tests and benchmarks
+TestResults/
+BenchmarkDotNet.Artifacts/
+coverage*/
+
+# Downloaded OCR and translation models
+models/
+*.onnx
+*.gguf
+
+# Local settings and secrets
+.env
+*.local.json
+
+# OS
+Thumbs.db
+.DS_Store
