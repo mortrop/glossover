@@ -5,5 +5,13 @@ namespace Glossover.Core.Text;
 /// <summary>Lines that belong together and are translated as one text.</summary>
 public sealed record TextBlock(string Text, PixelRect Bounds, IReadOnlyList<TextLine> Lines)
 {
-    public int LineHeight => (int)Math.Round(Lines.Average(line => line.Bounds.Height));
+    public double LineHeight => Lines.Average(line => line.Bounds.Height);
+
+    /// <summary>True for subtitles and other text with ragged edges on both sides.</summary>
+    public bool IsCentered =>
+        Lines.Count > 1
+        && Spread(line => line.Bounds.X) > LineHeight / 2
+        && Spread(line => line.Bounds.X + line.Bounds.Width / 2) < LineHeight / 2;
+
+    private int Spread(Func<TextLine, int> position) => Lines.Max(position) - Lines.Min(position);
 }

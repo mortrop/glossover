@@ -75,6 +75,36 @@ public class OverlayTests
     }
 
     [Fact]
+    public void Similar_font_sizes_become_equal() =>
+        Assert.Equal([25, 25, 60, 25], FontSizes.Even([24, 26, 60, 25]));
+
+    [Theory]
+    [InlineData("New", 71)]
+    [InlineData("new", 52)]
+    [InlineData("Settings", 92)]
+    public void Font_size_depends_on_which_letters_are_used(string text, int inkHeight)
+    {
+        var frame = Picture(300, 200);
+        Fill(frame, new PixelRect(20, 40, 200, inkHeight), Light);
+        var block = LineGrouper.Group([new TextLine(text, new PixelRect(10, 20, 220, 150))]).Single();
+
+        Assert.Equal(100, FontSizes.Estimate(frame, block, new TextColors(Dark, Light)), tolerance: 0.5);
+    }
+
+    [Fact]
+    public void Recognises_centred_text()
+    {
+        TextBlock Block(int secondLineX) => LineGrouper.Group(
+        [
+            new TextLine("I told you not to go,", new PixelRect(100, 0, 210, 20)),
+            new TextLine("but you did.", new PixelRect(secondLineX, 25, 120, 20)),
+        ]).Single();
+
+        Assert.True(Block(145).IsCentered);
+        Assert.False(Block(100).IsCentered);
+    }
+
+    [Fact]
     public void Crop_keeps_the_right_pixels()
     {
         var frame = Picture(100, 50);
