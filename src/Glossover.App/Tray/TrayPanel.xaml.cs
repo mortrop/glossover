@@ -47,6 +47,8 @@ public partial class TrayPanel : Window
 
     public event Action? LiveRequested;
 
+    public event Action? GlossaryRequested;
+
     public event Action? SettingsRequested;
 
     public event Action? UpdateRequested;
@@ -132,6 +134,12 @@ public partial class TrayPanel : Window
     {
         Dismiss();
         LiveRequested?.Invoke();
+    }
+
+    private void OnGlossaryClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        GlossaryRequested?.Invoke();
     }
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)

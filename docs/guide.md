@@ -3,6 +3,7 @@
 - [First start](#first-start)
 - [Translating a place once](#translating-a-place-once)
 - [Translating live](#translating-live)
+- [Glossary](#glossary)
 - [Settings](#settings)
 - [Languages](#languages)
 - [When something does not work](#when-something-does-not-work)
@@ -76,6 +77,23 @@ Windows shows many of them as one program.
 A smaller place is translated faster and uses less of the processor. The overlay
 is hidden from screenshots, recordings and screen sharing.
 
+## Glossary
+
+Open it from the tray panel to choose your own translations of names and words.
+They are used in whole sentences too, and the ending is often adjusted to the
+sentence: with the entry *Shrine → Kapliczka*, "Go to the Shrine" becomes "Idź do
+Kapliczki".
+
+- To keep a name in the original, enter the same text twice, for example *Hollow
+  Knight → Hollow Knight*.
+- Letter case does not matter, except for abbreviations such as *US*.
+- Other forms of a word, such as the plural, need their own entries.
+- Every pair of languages has its own glossary.
+
+**Import** and **Export** use CSV files, which open in Excel and other
+spreadsheets: the original in the first column and the translation in the second.
+Imported entries are added to the ones you have.
+
 ## Settings
 
 Open them from the tray panel.
@@ -133,7 +151,8 @@ text larger. Handwriting and heavily decorated fonts are the hardest.
 
 **The translation is wrong.** The offline models know nothing about the game or
 the film, so names, jokes and single words can come out strange. Marking whole
-sentences instead of single lines helps.
+sentences instead of single lines helps. Names and words that come back often can
+be added to the [glossary](#glossary).
 
 **Live translation is slow.** Mark a smaller place, and turn off **More
 accurate**. Text is translated only when it stops changing, so dialogues that
@@ -151,7 +170,7 @@ info** and **Run anyway**.
 - Pictures of the screen are kept in memory only. They are never saved or sent.
 - Recognition and translation run on your computer. The translated text is not
   written to disk.
-- Settings and the list of remembered apps are kept only on your computer, in
+- Settings, glossaries and the list of remembered apps are kept only on your computer, in
   `%LocalAppData%\Glossover`.
 - The app goes online for two things: to download models from the servers of
   Mozilla (`storage.googleapis.com`) and ModelScope (`modelscope.cn`), and to look
