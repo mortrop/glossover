@@ -20,8 +20,6 @@ internal static class TranslationText
 
     private static readonly Brush PlateBrush = new Rgb(20, 20, 24).ToBrush();
     private static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
-    private static readonly Typeface Face =
-        new(Font, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
     public static FrameworkElement Create(
         TranslatedBlock block, int offsetX, int offsetY, double scale, double pixelsPerDip)
@@ -36,8 +34,10 @@ internal static class TranslationText
             ? height
             : (original.Height - block.Source.LineHeight) / (block.Source.Lines.Count - 1) / scale;
 
+        var weight = block.IsBold ? FontWeights.Bold : FontWeights.Normal;
+        var face = new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal);
         var text = new FormattedText(
-            block.Translation, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Face, 10, Brushes.Black, pixelsPerDip);
+            block.Translation, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 10, Brushes.Black, pixelsPerDip);
         var largest = block.FontSize / scale;
         var size = largest;
         for (; size > largest * MinShrink; size -= 0.5)
@@ -54,6 +54,7 @@ internal static class TranslationText
             Text = block.Translation,
             FontFamily = Font,
             FontSize = size,
+            FontWeight = weight,
             Foreground = block.Colors.Text.ToBrush(),
             TextWrapping = isLabel ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -124,5 +125,5 @@ internal static class TranslationText
     }
 
     private static int LineCount(FormattedText text) =>
-        (int)Math.Round(text.Height / (text.Baseline / Face.FontFamily.Baseline * Face.FontFamily.LineSpacing));
+        (int)Math.Round(text.Height / (text.Baseline / Font.Baseline * Font.LineSpacing));
 }
