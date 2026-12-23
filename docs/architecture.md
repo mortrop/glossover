@@ -45,6 +45,13 @@ flowchart LR
 - Windows leaves the overlay out of screen captures, so the app never reads its
   own translations.
 
+## Remembered apps
+
+Windows tells the app when another window comes to the front. If its program is
+remembered, live translation starts there. A program is recognised by its full
+path, because many games have a file called `Game.exe`. The place is kept as
+fractions of the window, so it survives a change of resolution.
+
 ## Projects
 
 | Project | Contents |

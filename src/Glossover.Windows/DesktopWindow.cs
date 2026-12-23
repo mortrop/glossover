@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Glossover.Core.Imaging;
 using static Glossover.Windows.NativeMethods;
@@ -5,7 +6,7 @@ using static Glossover.Windows.NativeMethods;
 namespace Glossover.Windows;
 
 /// <summary>A window of another program.</summary>
-public sealed class DesktopWindow
+public sealed class DesktopWindow : IEquatable<DesktopWindow>
 {
     private const int FrameBounds = 9;
     private const int Cloaked = 14;
@@ -13,6 +14,12 @@ public sealed class DesktopWindow
     // Points checked in each direction to find out if something covers the window
     private const int CoverChecks = 5;
     private const int AllowedCovered = 2;
+
+    private const uint QueryLimitedInformation = 0x1000;
+    private const int LongestPath = 32768;
+
+    // They show the desktop, folders and windows of many Store apps
+    private static readonly string[] SharedPrograms = ["explorer.exe", "ApplicationFrameHost.exe"];
 
     private readonly nint _handle;
     private readonly uint _process;
@@ -30,6 +37,47 @@ public sealed class DesktopWindow
         DwmGetWindowAttribute(_handle, FrameBounds, out Rect rect, Marshal.SizeOf<Rect>()) == 0
             ? PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom)
             : default;
+
+    /// <summary>
+    /// Full path of the program, or null when Windows does not tell it or the program
+    /// shows windows of many others.
+    /// </summary>
+    public string? Program => field ??= FindProgram();
+
+    /// <summary>Name of the program to show to the user.</summary>
+    public string? ProgramName
+    {
+        get
+        {
+            if (Program is not { } path) return null;
+            try
+            {
+                var name = FileVersionInfo.GetVersionInfo(path).FileDescription;
+                if (!string.IsNullOrWhiteSpace(name)) return name.Trim();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            return Path.GetFileNameWithoutExtension(path);
+        }
+    }
+
+    /// <summary>The window that the user works in, or null when it belongs to this app.</summary>
+    public static DesktopWindow? Foreground()
+    {
+        var handle = GetForegroundWindow();
+        if (handle == 0) return null;
+        var window = new DesktopWindow(handle);
+        return window._process == Environment.ProcessId ? null : window;
+    }
+
+    /// <summary>The top window in the middle of this area.</summary>
+    public static DesktopWindow? At(PixelRect area)
+    {
+        var middle = new PixelRect(area.X + area.Width / 2, area.Y + area.Height / 2, 1, 1);
+        return All().FirstOrDefault(window => !window.Bounds.Intersect(middle).IsEmpty);
+    }
 
     /// <summary>Windows visible to the user, from the top one, without those of this app.</summary>
     public static unsafe IReadOnlyList<DesktopWindow> All()
@@ -74,6 +122,34 @@ public sealed class DesktopWindow
         }
 
         return true;
+    }
+
+    public bool Equals(DesktopWindow? other) => other is not null && _handle == other._handle && _process == other._process;
+
+    public override bool Equals(object? other) => Equals(other as DesktopWindow);
+
+    public override int GetHashCode() => _handle.GetHashCode();
+
+    private unsafe string? FindProgram()
+    {
+        var process = OpenProcess(QueryLimitedInformation, false, _process);
+        if (process == 0) return null;
+        try
+        {
+            var buffer = new char[LongestPath];
+            var length = buffer.Length;
+            fixed (char* start = buffer)
+            {
+                if (!QueryFullProcessImageName(process, 0, start, ref length)) return null;
+            }
+
+            var path = new string(buffer, 0, length);
+            return SharedPrograms.Contains(Path.GetFileName(path), StringComparer.OrdinalIgnoreCase) ? null : path;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
     }
 
     [UnmanagedCallersOnly]

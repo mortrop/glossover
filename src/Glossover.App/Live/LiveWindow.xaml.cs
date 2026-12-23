@@ -45,7 +45,11 @@ public partial class LiveWindow : Window
         _process = process;
         _place = target.Area;
         _bar.StopRequested += Close;
+        _bar.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
     }
+
+    /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
+    public event Action<bool>? RememberChanged;
 
     /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused { get; set; }
@@ -59,6 +63,9 @@ public partial class LiveWindow : Window
 
     /// <summary>Shows the keys that stop the translation.</summary>
     public void ShowShortcut(string? shortcut) => _bar.ShowShortcut(shortcut);
+
+    /// <summary>Lets the user remember the translated program.</summary>
+    public void ShowApp(string name, bool isRemembered) => _bar.ShowApp(name, isRemembered);
 
     protected override async void OnSourceInitialized(EventArgs e)
     {
@@ -118,7 +125,7 @@ public partial class LiveWindow : Window
     // Returns the time it took to take and check a picture, without reading it
     private async Task<TimeSpan> StepAsync(CancellationToken cancellationToken)
     {
-        var place = _target.Window?.Bounds ?? _target.Area;
+        var place = _target.CurrentArea;
         var hasMoved = place != _place;
         if (hasMoved)
         {

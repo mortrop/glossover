@@ -28,6 +28,9 @@ public partial class LiveBar : Window
 
     public event Action? StopRequested;
 
+    /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
+    public event Action<bool>? RememberChanged;
+
     /// <summary>The user wants to see the screen without the translation.</summary>
     public bool ShowsOriginal { get; private set; }
 
@@ -48,11 +51,23 @@ public partial class LiveBar : Window
     /// <summary>Shows the keys that stop the translation on the stop button.</summary>
     public void ShowShortcut(string? shortcut) => StopButton.Tag = shortcut;
 
+    /// <summary>Lets the user remember the translated program.</summary>
+    public void ShowApp(string name, bool isRemembered)
+    {
+        RememberButton.IsChecked = isRemembered;
+        RememberButton.Tag = isRemembered ? "\uE73E" : "\uE718";
+        RememberButton.Content = isRemembered ? Strings.Remembered : Strings.Remember;
+        RememberButton.ToolTip = Strings.RememberHelp(name);
+        RememberButton.Visibility = Visibility.Visible;
+        if (IsVisible) PlaceAt(_place);
+    }
+
     public void ShowProblem(string text)
     {
         Dot.Fill = Brushes.Orange;
         Status.Text = text;
         OriginalButton.Visibility = Visibility.Collapsed;
+        RememberButton.Visibility = Visibility.Collapsed;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -96,6 +111,9 @@ public partial class LiveBar : Window
         OriginalButton.Content = ShowsOriginal ? Strings.Translation : Strings.Original;
         Dot.Opacity = ShowsOriginal ? 0.4 : 1;
     }
+
+    private void OnRememberClick(object sender, RoutedEventArgs e) =>
+        RememberChanged?.Invoke(RememberButton.IsChecked == true);
 
     private void OnStopClick(object sender, RoutedEventArgs e) => StopRequested?.Invoke();
 }

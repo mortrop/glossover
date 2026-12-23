@@ -55,6 +55,24 @@ A small bar at the top of the screen shows the original or stops the translation
 You can drag it out of the way. **Alt+W** stops the translation as well. Clicks go
 through the translation to the program under it.
 
+### Remembering an app
+
+Press **Remember** on the bar, and the live translation will start by itself
+whenever you open or switch to this app. Glossover remembers the languages and the
+part of the window, so a Japanese game and an English one can both be ready.
+
+- **Alt+W** turns the translation off and on again in the same place. After you
+  turn it off, it stays off until you turn it on or open the app again.
+- To choose another place, press **Alt+Q**, mark it and press **Live**.
+- To change the languages of the app, open the tray panel while the translation is
+  on.
+- To forget the app, press **Remembered** on the bar or remove it in the settings.
+
+The button is missing for folders and some apps from the Microsoft Store, because
+Windows shows many of them as one program.
+
+### Good to know
+
 A smaller place is translated faster and uses less of the processor. The overlay
 is hidden from screenshots, recordings and screen sharing.
 
@@ -70,6 +88,8 @@ Open them from the tray panel.
 - **More accurate.** A larger model for text recognition. It copes better with
   decorative fonts, but takes about three times longer. It applies to languages in
   Latin script and to simplified Chinese.
+- **Remembered apps.** Apps in which the live translation starts by itself. The
+  list appears after you remember the first one.
 - **App language.** English or Polish.
 - **Start with Windows.** The app starts quietly in the tray.
 - **Automatic updates.** Looks for a new version once a day.
@@ -131,6 +151,8 @@ info** and **Run anyway**.
 - Pictures of the screen are kept in memory only. They are never saved or sent.
 - Recognition and translation run on your computer. The translated text is not
   written to disk.
+- Settings and the list of remembered apps are kept only on your computer, in
+  `%LocalAppData%\Glossover`.
 - The app goes online for two things: to download models from the servers of
   Mozilla (`storage.googleapis.com`) and ModelScope (`modelscope.cn`), and to look
   for updates on GitHub. These servers see your IP address, as with any download.
