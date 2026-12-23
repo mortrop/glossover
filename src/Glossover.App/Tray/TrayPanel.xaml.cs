@@ -19,10 +19,11 @@ public partial class TrayPanel : Window
 
     private bool _isReady;
 
-    public TrayPanel(Settings settings, string status)
+    public TrayPanel(Settings settings, string status, bool isLive)
     {
         InitializeComponent();
         Status.Text = status;
+        LiveText.Text = isLive ? Strings.StopLive : Strings.TranslateLive;
         FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages);
         ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
         FromList.SelectedItem = LanguageOption.FromCode(settings.From);
@@ -35,6 +36,8 @@ public partial class TrayPanel : Window
     public event Action<string, string>? LanguagesChanged;
 
     public event Action? TranslateRequested;
+
+    public event Action? LiveRequested;
 
     public event Action? QuitRequested;
 
@@ -104,6 +107,12 @@ public partial class TrayPanel : Window
     {
         Dismiss();
         TranslateRequested?.Invoke();
+    }
+
+    private void OnLiveClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        LiveRequested?.Invoke();
     }
 
     private void OnQuitClick(object sender, RoutedEventArgs e) => QuitRequested?.Invoke();

@@ -9,5 +9,6 @@ namespace Glossover.Core.Overlay;
 /// <param name="Area">The space the translation may take, at least the original's.</param>
 /// <param name="FontSize">Size of the original letters, in pixels per em.</param>
 /// <param name="Colors">Colours of the original.</param>
+/// <param name="IsPlain">Whether the original lies on one colour and not on a picture.</param>
 public sealed record TranslatedBlock(
-    TextBlock Source, string Translation, PixelRect Area, double FontSize, TextColors Colors);
+    TextBlock Source, string Translation, PixelRect Area, double FontSize, TextColors Colors, bool IsPlain);

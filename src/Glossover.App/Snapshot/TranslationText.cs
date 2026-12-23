@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Glossover.App.Controls;
+using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 
 namespace Glossover.App.Snapshot;
@@ -13,7 +14,11 @@ internal static class TranslationText
     private const double PaddingToLineHeight = 0.13;
     private const double MinShrink = 0.6;
     private const double Corner = 3;
+    private const double PlateCorner = 8;
+    private const double MinPlateFont = 14;
+    private const double MinPlateLimit = 320;
 
+    private static readonly Brush PlateBrush = new Rgb(20, 20, 24).ToBrush();
     private static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
     private static readonly Typeface Face =
         new(Font, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
@@ -76,6 +81,46 @@ internal static class TranslationText
         Canvas.SetLeft(cover, (offsetX + original.X) / scale);
         Canvas.SetTop(cover, (offsetY + original.Y) / scale - (coverHeight - height) / 2);
         return cover;
+    }
+
+    /// <summary>
+    /// Draws a translation on a dark plate. Used over moving pictures, where a cover in
+    /// the colour of the background would never fit.
+    /// </summary>
+    /// <param name="block">What to draw.</param>
+    /// <param name="scale">Physical pixels per WPF unit.</param>
+    /// <param name="availableWidth">Width of the translated place, in WPF units.</param>
+    public static FrameworkElement CreatePlate(TranslatedBlock block, double scale, double availableWidth)
+    {
+        var original = block.Source.Bounds;
+        double width = original.Width / scale, height = original.Height / scale;
+        var plate = new Border
+        {
+            Background = PlateBrush,
+            CornerRadius = new CornerRadius(PlateCorner),
+            Padding = new Thickness(12, 4, 12, 4),
+            MinWidth = width,
+            MinHeight = height,
+            MaxWidth = Math.Max(width, Math.Min(availableWidth, Math.Max(width * 1.5, MinPlateLimit))),
+            Child = new TextBlock
+            {
+                Text = block.Translation,
+                FontFamily = Font,
+                FontSize = Math.Max(MinPlateFont, block.FontSize / scale),
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Brushes.White,
+                TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+
+        plate.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var size = plate.DesiredSize;
+        var left = original.X / scale + (width - size.Width) / 2;
+        Canvas.SetLeft(plate, Math.Max(0, Math.Min(left, availableWidth - size.Width)));
+        Canvas.SetTop(plate, original.Y / scale + (height - size.Height) / 2);
+        return plate;
     }
 
     private static int LineCount(FormattedText text) =>

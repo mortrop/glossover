@@ -26,24 +26,39 @@ public partial class SnapshotView : UserControl
     private readonly TranslatePicture _translate;
     private readonly double _scale;
     private readonly string _languages;
+    private readonly IReadOnlyList<Target> _windows;
+    private readonly bool _isForLive;
 
     private CancellationTokenSource _work = new();
     private IReadOnlyList<TranslatedBlock> _result = [];
     private Point? _dragStart;
     private Rect _selection;
+    private Target? _hovered;
+    private Target? _chosen;
 
     /// <param name="picture">The whole monitor.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
     /// <param name="languages">Shown on the toolbar, such as "EN → PL".</param>
+    /// <param name="windows">Windows to choose with one click, from the top one. Relative to the picture.</param>
+    /// <param name="isForLive">Only choose what to translate live, without showing a result here.</param>
     /// <param name="translate">Translates the marked area.</param>
-    public SnapshotView(ImageFrame picture, double scale, string languages, TranslatePicture translate)
+    public SnapshotView(
+        ImageFrame picture,
+        double scale,
+        string languages,
+        IReadOnlyList<Target> windows,
+        bool isForLive,
+        TranslatePicture translate)
     {
         InitializeComponent();
         _picture = picture;
         _scale = scale;
         _languages = languages;
+        _windows = windows;
+        _isForLive = isForLive;
         _translate = translate;
 
+        HintText.Text = isForLive ? Strings.LiveHint : Strings.SelectHint;
         Picture.Source = picture.ToBitmap();
         HintGlass.Backdrop = ToolbarGlass.Backdrop =
             Blur.Shrink(picture, BlurFactor, radius: 3).ToBitmap();
@@ -58,9 +73,21 @@ public partial class SnapshotView : UserControl
 
     public event Action? CloseRequested;
 
-    /// <summary>Marks an area, in physical pixels, and translates it.</summary>
-    public async Task SelectAsync(PixelRect area)
+    /// <summary>The user wants to keep translating this place. Relative to the picture.</summary>
+    public event Action<Target>? LiveRequested;
+
+    /// <summary>Marks a place and translates it, or passes it on for live translation.</summary>
+    public async Task SelectAsync(Target target)
     {
+        _chosen = target;
+        _hovered = null;
+        if (_isForLive)
+        {
+            LiveRequested?.Invoke(target);
+            return;
+        }
+
+        var area = target.Area;
         _work.Cancel();
         _work = new CancellationTokenSource();
         var token = _work.Token;
@@ -98,13 +125,19 @@ public partial class SnapshotView : UserControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (_dragStart is not { } start) return;
+        if (_dragStart is not { } start)
+        {
+            if (_chosen is null) Hover(e.GetPosition(this));
+            return;
+        }
 
         var area = Rect.Intersect(new Rect(start, e.GetPosition(this)), new Rect(RenderSize));
         if (area.IsEmpty || Math.Max(area.Width, area.Height) < MinSelection) return;
 
         _work.Cancel();
         _result = [];
+        _chosen = null;
+        _hovered = null;
         Blocks.Children.Clear();
         Hint.Visibility = Visibility.Collapsed;
         Toolbar.Visibility = Visibility.Hidden;
@@ -121,13 +154,14 @@ public partial class SnapshotView : UserControl
         var end = e.GetPosition(this);
         if (Math.Abs(end.X - start.X) < MinSelection || Math.Abs(end.Y - start.Y) < MinSelection)
         {
-            CloseRequested?.Invoke();
+            if (_hovered is { } window) await SelectAsync(window);
+            else CloseRequested?.Invoke();
             return;
         }
 
-        await SelectAsync(PixelRect.FromEdges(
+        await SelectAsync(new Target(PixelRect.FromEdges(
             (int)(_selection.Left * _scale), (int)(_selection.Top * _scale),
-            (int)(_selection.Right * _scale), (int)(_selection.Bottom * _scale)).Intersect(_picture.Bounds));
+            (int)(_selection.Right * _scale), (int)(_selection.Bottom * _scale)).Intersect(_picture.Bounds)));
     }
 
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
@@ -136,11 +170,12 @@ public partial class SnapshotView : UserControl
         CloseRequested?.Invoke();
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected override async void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Key == Key.Escape) CloseRequested?.Invoke();
         else if (e.Key == Key.Space && !e.IsRepeat) Peek(true);
+        else if (e.Key == Key.Enter) await SelectAsync(new Target(_picture.Bounds));
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) CopyResult();
     }
 
@@ -152,6 +187,19 @@ public partial class SnapshotView : UserControl
 
     private static DoubleAnimation Fade(double from, double to) =>
         new(from, to, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 120 : 0));
+
+    // Marks the window under the pointer
+    private void Hover(Point point)
+    {
+        var pixel = new PixelRect((int)(point.X * _scale), (int)(point.Y * _scale), 1, 1);
+        var window = _windows.FirstOrDefault(w => !w.Area.Intersect(pixel).IsEmpty);
+        if (window == _hovered) return;
+
+        _hovered = window;
+        UpdateSelection(window is null ? default : new Rect(
+            window.Area.X / _scale, window.Area.Y / _scale,
+            window.Area.Width / _scale, window.Area.Height / _scale));
+    }
 
     private void ShowResult(IReadOnlyList<TranslatedBlock> result, PixelRect area)
     {
@@ -228,6 +276,11 @@ public partial class SnapshotView : UserControl
     private void OnToolbarSizeChanged(object sender, SizeChangedEventArgs e) => PlaceToolbar();
 
     private void OnCopyClick(object sender, RoutedEventArgs e) => CopyResult();
+
+    private void OnLiveClick(object sender, RoutedEventArgs e)
+    {
+        if (_chosen is { } target) LiveRequested?.Invoke(target);
+    }
 
     private void OnPeekStart(object sender, MouseButtonEventArgs e) => Peek(true);
 

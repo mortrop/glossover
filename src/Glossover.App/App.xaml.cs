@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Glossover.App.Live;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
@@ -13,6 +14,10 @@ namespace Glossover.App;
 public partial class App : Application
 {
     private const int KeyQ = 0x51;
+    private const int KeyW = 0x57;
+
+    // Time for a closed window to disappear from the screen
+    private const int CloseDelay = 150;
 
     private static readonly TimeSpan IdleTime = TimeSpan.FromMinutes(2);
 
@@ -21,8 +26,10 @@ public partial class App : Application
     private TranslationService _translation = null!;
     private NotifyIcon _icon = null!;
     private HwndSource _messages = null!;
-    private Hotkey? _hotkey;
+    private Hotkey? _snapshotKey;
+    private Hotkey? _liveKey;
     private SnapshotWindow? _snapshot;
+    private LiveWindow? _live;
     private TrayPanel? _panel;
     private string _status = Strings.Loading;
 
@@ -45,14 +52,17 @@ public partial class App : Application
 
         _messages = new HwndSource(new HwndSourceParameters("Glossover.Messages") { WindowStyle = 0 });
         _messages.AddHook(OnMessage);
-        _hotkey = Hotkey.TryRegister(_messages.Handle, HotkeyModifiers.Alt, KeyQ);
+        _snapshotKey = Hotkey.TryRegister(_messages.Handle, HotkeyModifiers.Alt, KeyQ);
+        _liveKey = Hotkey.TryRegister(_messages.Handle, HotkeyModifiers.Alt, KeyW);
 
         Prepare();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _hotkey?.Dispose();
+        _live?.Close();
+        _snapshotKey?.Dispose();
+        _liveKey?.Dispose();
         _messages?.Dispose();
         _icon?.Dispose();
         _translation?.Dispose();
@@ -62,16 +72,21 @@ public partial class App : Application
 
     private nint OnMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
-        if (_hotkey?.Matches(message, wParam) == true)
+        if (_snapshotKey?.Matches(message, wParam) == true)
         {
             handled = true;
-            TakeSnapshot();
+            TakeSnapshot(isForLive: false);
+        }
+        else if (_liveKey?.Matches(message, wParam) == true)
+        {
+            handled = true;
+            ToggleLive();
         }
 
         return 0;
     }
 
-    private void TakeSnapshot()
+    private void TakeSnapshot(bool isForLive)
     {
         if (_snapshot is not null) return;
 
@@ -83,29 +98,69 @@ public partial class App : Application
             monitor,
             ScreenCapture.Take(monitor),
             $"{from.ToUpperInvariant()} → {to.ToUpperInvariant()}",
+            DesktopWindow.All(),
+            isForLive,
             (picture, token) => _translation.TranslateAsync(picture, from, to, token));
-        _snapshot.Closed += (_, _) => _snapshot = null;
+        _snapshot.LiveRequested += StartLive;
+        _snapshot.Closed += (_, _) =>
+        {
+            _snapshot = null;
+            if (_live is not null) _live.IsPaused = false;
+        };
+
+        // Live translation must not read the frozen picture
+        if (_live is not null) _live.IsPaused = true;
         _snapshot.Show();
+    }
+
+    private void ToggleLive()
+    {
+        if (_live is null) TakeSnapshot(isForLive: true);
+        else _live.Close();
+    }
+
+    private async void StartLive(Target target)
+    {
+        _live?.Close();
+        await Task.Delay(CloseDelay);
+        if (_live is not null) return;
+
+        _live = new LiveWindow(target, (live, frame, token) => _translation.RunAsync(
+            _settings.From, _settings.To,
+            (reader, translator) =>
+            {
+                live.Process(frame, reader, translator);
+                return true;
+            },
+            token));
+        _live.Closed += (_, _) => _live = null;
+        _live.Show();
     }
 
     private void TogglePanel()
     {
         if (_panel is not null) return;
 
-        _panel = new TrayPanel(_settings, _status);
+        _panel = new TrayPanel(_settings, _status, _live is not null);
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.LanguagesChanged += (from, to) =>
         {
             _settings = _settings with { From = from, To = to };
             _settings.Save();
+            _live?.Restart();
             Prepare();
         };
         // Wait until the panel is gone from the screen before taking a picture of it
         _panel.TranslateRequested += async () =>
         {
-            await Task.Delay(100);
-            TakeSnapshot();
+            await Task.Delay(CloseDelay);
+            TakeSnapshot(isForLive: false);
+        };
+        _panel.LiveRequested += async () =>
+        {
+            await Task.Delay(CloseDelay);
+            ToggleLive();
         };
         _panel.Show();
     }
@@ -124,7 +179,7 @@ public partial class App : Application
 
     private void ShowStatus(string status)
     {
-        _status = _hotkey is null && status == Strings.Ready ? Strings.HotkeyTaken : status;
+        _status = (_snapshotKey is null || _liveKey is null) && status == Strings.Ready ? Strings.HotkeyTaken : status;
         _panel?.ShowStatus(_status);
     }
 }

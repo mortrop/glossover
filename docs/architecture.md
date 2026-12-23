@@ -17,27 +17,30 @@ text cannot change or disappear while the user is selecting, and the app never
 captures its own window. Models are loaded when the key is pressed, so they are
 usually ready before the selection is, and freed after two idle minutes.
 
-## Live mode (planned)
+## Live mode
 
 ```mermaid
 flowchart LR
-  A[Window or region] --> B[Capture frame]
-  B --> C{Pixels changed?}
-  C -- no --> B
-  C -- yes --> D[Read text in changed areas]
+  A[Capture the place] --> B{Pixels changed?}
+  B -- no --> A
+  B -- yes --> C[Hide texts that are gone]
+  C --> D[Read the changed parts]
   D --> E{Text settled?}
-  E -- no --> B
-  E -- yes --> F[Group lines into blocks]
-  F --> G{In translation memory?}
-  G -- yes --> I[Draw overlay]
-  G -- no --> H[Translate]
-  H --> I
+  E -- no --> A
+  E -- yes --> F[Translate and draw]
+  F --> A
 ```
 
-Reading a dense 1440p screen takes hundreds of milliseconds, while a subtitle
-strip takes a few dozen at most. So the app reads only the areas that changed,
-and always works on the newest frame. Results that arrive for an older version
-of a region are dropped.
+- Only the changed parts are read, and the app rests between readings in
+  proportion to how long the last one took.
+- Behind subtitles the picture changes all the time, so the app compares just
+  the pixels in the colour of the letters.
+- A text is translated after it was found twice, or when its surroundings stop
+  changing. This skips fades and dialogues that appear letter by letter.
+- Text on one colour is covered with that colour. Text over a picture gets a
+  dark plate.
+- Windows leaves the overlay out of screen captures, so the app never reads its
+  own translations.
 
 ## Projects
 
@@ -53,13 +56,13 @@ screenshots without a display.
 
 ## Main choices
 
-**Capture: GDI for a single picture, Windows.Graphics.Capture for live mode
-(planned).** In live mode the overlay is a separate window, so it never appears in the captured image and the app cannot
-end up translating its own output.
+**Capture: GDI.** It is simple and takes a few milliseconds for a subtitle strip.
+In live mode the overlay is excluded from captures, so the app cannot end up
+translating its own output.
 
-**Overlay: an ordinary topmost window.** Nothing is injected
-into other programs. The cost is that it cannot appear over games running in
-exclusive fullscreen, which need to be switched to borderless mode.
+**Overlay: an ordinary topmost window.** Nothing is injected into other
+programs. The cost is that it cannot appear over games running in exclusive
+fullscreen, which need to be switched to borderless mode.
 
 **OCR: PP-OCRv6 through ONNX Runtime, on the processor.** The two smallest
 models take 6 MB and read a dense 1080p screen in about 0.25 s. Lines are read

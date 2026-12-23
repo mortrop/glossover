@@ -6,6 +6,8 @@ namespace Glossover.Core.Overlay;
 public readonly record struct TextColors(Rgb Background, Rgb Text)
 {
     private const int MinContrast = 60;
+    private const int PlainTolerance = 16;
+    private const double PlainShare = 0.9;
 
     /// <summary>Takes the most common colour as the background and the most distant one as the text.</summary>
     public static TextColors Sample(ImageFrame frame, PixelRect area)
@@ -38,6 +40,38 @@ public readonly record struct TextColors(Rgb Background, Rgb Text)
             text = background.Luminance > 0.5 ? new Rgb(0, 0, 0) : new Rgb(255, 255, 255);
 
         return new TextColors(background, text);
+    }
+
+    /// <summary>
+    /// Tells whether the text lies on one colour, like in a window, and not on a picture.
+    /// Looks at the edge of the area, where there are hardly any letters.
+    /// </summary>
+    public bool IsPlain(ImageFrame frame, PixelRect area)
+    {
+        area = area.Intersect(frame.Bounds);
+        if (area.IsEmpty) return true;
+
+        var background = Background;
+        int plain = 0, count = 0;
+        void Check(int x, int y)
+        {
+            count++;
+            if (frame[x, y].DistanceTo(background) <= PlainTolerance) plain++;
+        }
+
+        for (var x = area.X; x < area.Right; x++)
+        {
+            Check(x, area.Y);
+            Check(x, area.Bottom - 1);
+        }
+
+        for (var y = area.Y; y < area.Bottom; y++)
+        {
+            Check(area.X, y);
+            Check(area.Right - 1, y);
+        }
+
+        return plain >= count * PlainShare;
     }
 
     private static Rgb Average(IEnumerable<Rgb> pixels)

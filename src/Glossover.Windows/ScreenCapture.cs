@@ -26,6 +26,7 @@ public static class ScreenCapture
         return info;
     }
 
+    /// <summary>Takes a picture of any part of the desktop.</summary>
     public static unsafe ImageFrame Take(PixelRect area)
     {
         var header = new BitmapInfoHeader
@@ -45,7 +46,7 @@ public static class ScreenCapture
             if (bitmap == 0) throw new Win32Exception();
             var previous = SelectObject(memory, bitmap);
             var copied = BitBlt(
-                memory, 0, 0, area.Width, area.Height, screen, area.X, area.Y, SrcCopy | CaptureBlt);
+                memory, 0, 0, area.Width, area.Height, screen, area.X, area.Y, SrcCopy);
             var error = Marshal.GetLastPInvokeError();
             GdiFlush();
             SelectObject(memory, previous);
