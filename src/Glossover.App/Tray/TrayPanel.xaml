@@ -41,7 +41,14 @@
                         <TextBlock Text="{x:Static services:Strings.TranslateArea}" Style="{StaticResource Label}" />
                     </DockPanel>
                 </Button>
-                <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Quit}" Margin="0,4,0,-8"
+                <Button Style="{StaticResource FlatButton}" Margin="0,4,0,0" HorizontalContentAlignment="Stretch"
+                        Click="OnLiveClick">
+                    <DockPanel>
+                        <TextBlock Text="Alt+W" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" />
+                        <TextBlock x:Name="LiveText" Style="{StaticResource Label}" />
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Quit}" Margin="0,0,0,-8"
                         HorizontalContentAlignment="Left" Click="OnQuitClick" />
             </StackPanel>
         </controls:GlassPanel>

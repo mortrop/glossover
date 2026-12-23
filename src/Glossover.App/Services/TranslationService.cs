@@ -1,5 +1,6 @@
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
+using Glossover.Core.Text;
 using Glossover.Core.Translation;
 using Glossover.Engines.Models;
 using Glossover.Engines.Ocr;
@@ -20,6 +21,7 @@ public sealed class TranslationService : IDisposable
     private PaddleTextReader? _reader;
     private ITranslator? _translator;
     private (string From, string To) _loaded;
+    private string _status = "";
 
     public TranslationService(string modelsFolder, TimeSpan idleTime)
     {
@@ -39,11 +41,11 @@ public sealed class TranslationService : IDisposable
         {
             if (_reader is not null && _loaded == (from, to))
             {
-                StatusChanged?.Invoke(Strings.Ready);
+                SetStatus(Strings.Ready);
                 return;
             }
 
-            StatusChanged?.Invoke(Strings.Loading);
+            SetStatus(Strings.Loading);
             _reader ??= await LoadReaderAsync();
 
             // Two sets of models would take twice the memory
@@ -55,11 +57,11 @@ public sealed class TranslationService : IDisposable
             await Task.Run(() => engine.Translate(["Hello"]));
             _translator = new CachedTranslator(engine, PhraseBook.Load(from, to));
             _loaded = (from, to);
-            StatusChanged?.Invoke(Strings.Ready);
+            SetStatus(Strings.Ready);
         }
         catch (Exception e)
         {
-            StatusChanged?.Invoke(e switch
+            SetStatus(e switch
             {
                 HttpRequestException => Strings.Offline,
                 NotSupportedException => Strings.NotSupported,
@@ -75,15 +77,22 @@ public sealed class TranslationService : IDisposable
     }
 
     public async Task<IReadOnlyList<TranslatedBlock>> TranslateAsync(
-        ImageFrame picture, string from, string to, CancellationToken cancellationToken)
+        ImageFrame picture, string from, string to, CancellationToken cancellationToken) =>
+        await RunAsync(
+            from, to,
+            (reader, translator) => new PictureTranslator(reader, translator).Translate(picture, cancellationToken),
+            cancellationToken);
+
+    /// <summary>Runs work that needs the models on a background thread, one at a time.</summary>
+    public async Task<T> RunAsync<T>(
+        string from, string to, Func<ITextReader, ITranslator, T> work, CancellationToken cancellationToken)
     {
         await PrepareAsync(from, to);
         await _loading.WaitAsync(cancellationToken);
         _idleTimer.Change(_idleTime, Timeout.InfiniteTimeSpan);
         try
         {
-            var pipeline = new PictureTranslator(_reader!, _translator!);
-            return await Task.Run(() => pipeline.Translate(picture, cancellationToken), cancellationToken);
+            return await Task.Run(() => work(_reader!, _translator!), cancellationToken);
         }
         finally
         {
@@ -95,6 +104,13 @@ public sealed class TranslationService : IDisposable
     {
         _idleTimer.Dispose();
         Unload();
+    }
+
+    private void SetStatus(string status)
+    {
+        if (status == _status) return;
+        _status = status;
+        StatusChanged?.Invoke(status);
     }
 
     private void UnloadIfFree()
@@ -143,7 +159,7 @@ public sealed class TranslationService : IDisposable
             var percent = (int)(value * 100);
             if (percent == _last) return;
             _last = percent;
-            service.StatusChanged?.Invoke($"{Strings.Downloading} {percent}%");
+            service.SetStatus($"{Strings.Downloading} {percent}%");
         }
     }
 }
