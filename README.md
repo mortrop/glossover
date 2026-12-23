@@ -9,8 +9,8 @@ program you are translating.
 
 ![A game menu and a letter translated from English to Polish](assets/screenshot.png)
 
-**Status:** early development. Translating a selected area works, but there is
-no installer yet, so you have to build the app yourself.
+**Status:** early development. The first release, 0.1, is being prepared. Until it
+is out, you can build the app or the installer yourself.
 
 ## Usage
 
@@ -29,7 +29,8 @@ translation hides while another window covers it.
 
 Both shortcuts can be changed in **Settings**, which open from the tray panel. The
 same window has more accurate text recognition (slower, but better for
-decorative fonts), the language of the app and starting with Windows.
+decorative fonts), the language of the app, starting with Windows and automatic
+updates.
 
 The live translation does not appear in screenshots and recordings. Games have
 to run in windowed or borderless mode.
@@ -47,7 +48,8 @@ to run in windowed or borderless mode.
 - [x] Prototypes: OCR speed, offline translation quality
 - [x] Select an area and see it translated in place
 - [x] Live mode for subtitles, and whole windows
-- [ ] Changeable shortcuts and an installer (first release, 0.1)
+- [x] Changeable shortcuts
+- [ ] First release with an installer (0.1)
 - [ ] Per-app profiles, glossaries, history
 - [ ] Optional online engines and larger local models
 - [ ] Signed installer and Microsoft Store release (1.0)
@@ -64,6 +66,8 @@ dotnet build
 dotnet test
 dotnet run --project src/Glossover.App
 ```
+
+To make an installer, run `tools/pack.ps1`. It ends up in `artifacts/releases`.
 
 ## License
 
