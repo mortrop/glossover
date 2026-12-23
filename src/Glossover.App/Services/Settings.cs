@@ -25,6 +25,8 @@ public sealed record Settings
 
     public Shortcut? LiveShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.W);
 
+    public Shortcut? ReplyShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.E);
+
     /// <summary>Use the larger text recognition model.</summary>
     public bool IsAccurate { get; init; }
 

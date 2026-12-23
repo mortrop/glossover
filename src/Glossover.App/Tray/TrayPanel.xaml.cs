@@ -26,6 +26,7 @@ public partial class TrayPanel : Window
         Status.Text = status;
         AreaKeys.Text = settings.AreaShortcut?.ToString();
         LiveKeys.Text = settings.LiveShortcut?.ToString();
+        ReplyKeys.Text = settings.ReplyShortcut?.ToString();
         LiveText.Text = isLive ? Strings.StopLive : Strings.TranslateLive;
         if (isLive)
         {
@@ -46,6 +47,8 @@ public partial class TrayPanel : Window
     public event Action? TranslateRequested;
 
     public event Action? LiveRequested;
+
+    public event Action? ReplyRequested;
 
     public event Action? GlossaryRequested;
 
@@ -136,6 +139,12 @@ public partial class TrayPanel : Window
     {
         Dismiss();
         LiveRequested?.Invoke();
+    }
+
+    private void OnReplyClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        ReplyRequested?.Invoke();
     }
 
     private void OnGlossaryClick(object sender, RoutedEventArgs e)

@@ -49,6 +49,13 @@
                         <TextBlock x:Name="LiveText" Style="{StaticResource Label}" />
                     </DockPanel>
                 </Button>
+                <Button Style="{StaticResource FlatButton}" Margin="0,4,0,0" Height="36"
+                        HorizontalContentAlignment="Stretch" Click="OnReplyClick">
+                    <DockPanel>
+                        <TextBlock x:Name="ReplyKeys" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" />
+                        <TextBlock Text="{x:Static services:Strings.Reply}" Style="{StaticResource Label}" />
+                    </DockPanel>
+                </Button>
                 <Border Style="{StaticResource RowLine}" Margin="0,8,0,4" />
                 <Button x:Name="UpdateButton" Style="{StaticResource FlatButton}" Foreground="{StaticResource AccentText}"
                         HorizontalContentAlignment="Left" Visibility="Collapsed" Click="OnUpdateClick" />

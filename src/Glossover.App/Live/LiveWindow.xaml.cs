@@ -165,7 +165,6 @@ public partial class LiveWindow : Window
         if (ReferenceEquals(_shown, _live.Visible)) return;
         var added = _live.Visible.Except(_shown, ReferenceEqualityComparer.Instance).Cast<TranslatedBlock>().ToList();
         _shown = _live.Visible;
-        Translated?.Invoke(added);
 
         var scale = Scale;
         Blocks.Children.Clear();
@@ -179,6 +178,7 @@ public partial class LiveWindow : Window
         // Some games put themselves on top again
         MoveTo(_place);
         _bar.BringToFront();
+        Translated?.Invoke(added);
     }
 
     private void MoveTo(PixelRect place)

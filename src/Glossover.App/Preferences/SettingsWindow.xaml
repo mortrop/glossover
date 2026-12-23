@@ -37,6 +37,12 @@
                                                AutomationProperties.Name="{x:Static services:Strings.TranslateLive}" />
                             <TextBlock Text="{x:Static services:Strings.TranslateLive}" Style="{StaticResource Label}" />
                         </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <local:ShortcutBox x:Name="ReplyBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
+                                               AutomationProperties.Name="{x:Static services:Strings.Reply}" />
+                            <TextBlock Text="{x:Static services:Strings.Reply}" Style="{StaticResource Label}" />
+                        </DockPanel>
                     </StackPanel>
                 </Border>
                 <!-- Always two lines high, so that the window does not jump -->
