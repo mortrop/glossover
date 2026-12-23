@@ -9,13 +9,21 @@ namespace Glossover.Windows;
 public static class ScreenCapture
 {
     /// <summary>The monitor under the mouse pointer.</summary>
-    public static PixelRect CurrentMonitor()
+    public static PixelRect CurrentMonitor() => ToPixelRect(CurrentMonitorInfo().Bounds);
+
+    /// <summary>The same monitor without the taskbar.</summary>
+    public static PixelRect CurrentWorkArea() => ToPixelRect(CurrentMonitorInfo().WorkArea);
+
+    private static PixelRect ToPixelRect(Rect rect) =>
+        PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom);
+
+    private static MonitorInfo CurrentMonitorInfo()
     {
         const uint nearest = 2;
         GetCursorPos(out var point);
         var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         if (!GetMonitorInfo(MonitorFromPoint(point, nearest), ref info)) throw new Win32Exception();
-        return PixelRect.FromEdges(info.Bounds.Left, info.Bounds.Top, info.Bounds.Right, info.Bounds.Bottom);
+        return info;
     }
 
     public static unsafe ImageFrame Take(PixelRect area)

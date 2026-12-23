@@ -1,0 +1,78 @@
+using Glossover.Core.Imaging;
+using Glossover.Core.Text;
+
+namespace Glossover.Core.Overlay;
+
+/// <summary>Estimates how large the letters of a text are, in pixels per em.</summary>
+public static class FontSizes
+{
+    // Typical proportions of a sans serif font, as parts of the font size
+    private const double CapitalHeight = 0.71;
+    private const double SmallHeight = 0.52;
+    private const double Descent = 0.21;
+    private const double CjkHeight = 0.88;
+
+    // Used when letters cannot be told apart from the background
+    private const double AreaToFont = 0.72;
+
+    private const double MaxDifference = 1.2;
+
+    public static double Estimate(ImageFrame frame, TextBlock block, TextColors colors) =>
+        Median(block.Lines.Select(line => Estimate(frame, line, colors)));
+
+    /// <summary>Gives similar sizes one common value, so that a menu looks even.</summary>
+    public static double[] Even(IReadOnlyList<double> sizes)
+    {
+        var result = new double[sizes.Count];
+        var order = Enumerable.Range(0, sizes.Count).OrderBy(i => sizes[i]).ToArray();
+
+        for (var start = 0; start < order.Length;)
+        {
+            var group = order[start..].TakeWhile(i => sizes[i] <= sizes[order[start]] * MaxDifference).ToArray();
+            var median = Median(group.Select(i => sizes[i]));
+            foreach (var i in group) result[i] = median;
+            start += group.Length;
+        }
+
+        return result;
+    }
+
+    private static double Estimate(ImageFrame frame, TextLine line, TextColors colors)
+    {
+        var area = line.Bounds.Intersect(frame.Bounds);
+        int top = area.Y, bottom = area.Bottom;
+        while (top < bottom && !HasInk(frame, area, top, colors)) top++;
+        while (bottom > top && !HasInk(frame, area, bottom - 1, colors)) bottom--;
+
+        // Ink from edge to edge means a picture in the background
+        var ink = bottom - top;
+        return ink == 0 || ink >= area.Height - 1
+            ? area.Height * AreaToFont
+            : ink / InkHeight(line.Text);
+    }
+
+    private static bool HasInk(ImageFrame frame, PixelRect area, int y, TextColors colors)
+    {
+        var threshold = colors.Text.DistanceTo(colors.Background) / 2;
+        for (var x = area.X; x < area.Right; x++)
+        {
+            if (frame[x, y].DistanceTo(colors.Background) > threshold) return true;
+        }
+
+        return false;
+    }
+
+    private static double InkHeight(string text)
+    {
+        if (text.Any(c => c >= '\u2e80')) return CjkHeight;
+        var hasTall = text.Any(c => char.IsUpper(c) || char.IsDigit(c) || "bdfhijklt!?()/".Contains(c));
+        var hasDescent = text.Any("gjpqy()".Contains);
+        return (hasTall ? CapitalHeight : SmallHeight) + (hasDescent ? Descent : 0);
+    }
+
+    private static double Median(IEnumerable<double> values)
+    {
+        var sorted = values.Order().ToArray();
+        return sorted[(sorted.Length - 1) / 2];
+    }
+}

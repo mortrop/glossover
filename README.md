@@ -7,7 +7,20 @@ browser, desktop app or game. It reads the text from the screen and draws the
 translation over the original, so nothing has to be installed inside the
 program you are translating.
 
-**Status:** planning and first prototypes. There is nothing to download yet.
+![A game menu and a letter translated from English to Polish](assets/screenshot.png)
+
+**Status:** early development. Translating a selected area works, but there is
+no installer yet, so you have to build the app yourself.
+
+## Usage
+
+1. Click the icon in the tray and choose the languages. The first time, the app
+   downloads about 40 MB of models for the pair.
+2. Press **Alt+Q** and drag over the text.
+3. Hold **Space** to see the original, press **Ctrl+C** to copy the
+   translation, and **Esc** to close it.
+
+Games have to run in windowed or borderless mode.
 
 ## Goals
 
@@ -19,8 +32,8 @@ program you are translating.
 
 ## Roadmap
 
-- [ ] Prototypes: overlay over a game, OCR speed, offline translation quality
-- [ ] Select an area and see it translated in place
+- [x] Prototypes: OCR speed, offline translation quality
+- [x] Select an area and see it translated in place
 - [ ] Live mode for subtitles, and whole windows (first release, 0.1)
 - [ ] Per-app profiles, glossaries, history
 - [ ] Optional online engines and larger local models

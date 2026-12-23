@@ -1,0 +1,110 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using Glossover.App.Controls;
+using Glossover.App.Services;
+using Glossover.Core.Imaging;
+using Glossover.Engines.Translation;
+using Glossover.Windows;
+
+namespace Glossover.App.Tray;
+
+/// <summary>The small panel that opens from the tray icon. It holds all settings.</summary>
+public partial class TrayPanel : Window
+{
+    private const double ShadowMargin = 24;
+    private const double ScreenMargin = 12;
+    private const int BlurFactor = 8;
+
+    private bool _isReady;
+
+    public TrayPanel(Settings settings, string status)
+    {
+        InitializeComponent();
+        Status.Text = status;
+        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages);
+        ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
+        FromList.SelectedItem = LanguageOption.FromCode(settings.From);
+        ToList.SelectedItem = LanguageOption.FromCode(settings.To);
+        FromList.SelectionChanged += (_, _) => OnLanguagesChanged();
+        ToList.SelectionChanged += (_, _) => OnLanguagesChanged();
+        _isReady = true;
+    }
+
+    public event Action<string, string>? LanguagesChanged;
+
+    public event Action? TranslateRequested;
+
+    public event Action? QuitRequested;
+
+    public void ShowStatus(string status) => Status.Text = status;
+
+    /// <summary>Uses a blurred picture as the background of the panel.</summary>
+    /// <param name="behind">What is on the screen under the whole window.</param>
+    public void SetBackdrop(ImageFrame behind)
+    {
+        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
+        Glass.Backdrop = Blur.Shrink(behind, BlurFactor, radius: 3).ToBitmap();
+    }
+
+    protected override void OnContentRendered(EventArgs e)
+    {
+        base.OnContentRendered(e);
+        Activate();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        // Bottom right corner of the monitor with the pointer, next to the clock
+        var screen = ScreenCapture.CurrentWorkArea();
+        var handle = new WindowInteropHelper(this).Handle;
+        WindowPlacement.MoveTopmost(handle, new PixelRect(screen.X, screen.Y, 1, 1));
+        UpdateLayout();
+
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int width = (int)Math.Ceiling(ActualWidth * scale), height = (int)Math.Ceiling(ActualHeight * scale);
+        var inset = (int)((ScreenMargin - ShadowMargin) * scale);
+        var area = new PixelRect(screen.Right - width - inset, screen.Bottom - height - inset, width, height);
+        SetBackdrop(ScreenCapture.Take(area));
+        WindowPlacement.MoveTopmost(handle, area);
+    }
+
+    protected override void OnDeactivated(EventArgs e)
+    {
+        base.OnDeactivated(e);
+        if (_isReady) Dismiss();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.Escape) Dismiss();
+    }
+
+    private static List<LanguageOption> Languages(IEnumerable<string> codes) =>
+        [.. codes.Select(LanguageOption.FromCode).OrderBy(language => language.Name, StringComparer.CurrentCulture)];
+
+    // Closing also deactivates the window, which must not close it again
+    private void Dismiss()
+    {
+        _isReady = false;
+        Close();
+    }
+
+    private void OnLanguagesChanged()
+    {
+        if (FromList.SelectedItem is LanguageOption from && ToList.SelectedItem is LanguageOption to)
+            LanguagesChanged?.Invoke(from.Code, to.Code);
+    }
+
+    private void OnTranslateClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        TranslateRequested?.Invoke();
+    }
+
+    private void OnQuitClick(object sender, RoutedEventArgs e) => QuitRequested?.Invoke();
+}

@@ -21,9 +21,13 @@ public readonly record struct TextColors(Rgb Background, Rgb Text)
             for (var x = area.X; x < area.Right; x += step) pixels.Add(frame[x, y]);
         }
 
-        var background = Average(pixels
+        // Similar shades count together, then the exact one is taken to avoid visible seams
+        var background = pixels
             .GroupBy(p => (p.R >> 4, p.G >> 4, p.B >> 4))
-            .MaxBy(group => group.Count())!);
+            .MaxBy(group => group.Count())!
+            .GroupBy(p => p)
+            .MaxBy(group => group.Count())!
+            .Key;
 
         // Edges of letters are blended with the background, so only the extremes count
         var text = Average(pixels

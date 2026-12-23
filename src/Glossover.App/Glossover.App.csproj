@@ -4,10 +4,20 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>Glossover</AssemblyName>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Glossover.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Windows Forms is only used for the tray icon -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Glossover.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
     <ProjectReference Include="..\Glossover.Engines\Glossover.Engines.csproj" />
