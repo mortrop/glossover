@@ -20,7 +20,7 @@ public sealed class TranslationService : IDisposable
     private readonly SemaphoreSlim _loading = new(1);
     private PaddleTextReader? _reader;
     private ITranslator? _translator;
-    private bool _isReaderAccurate;
+    private ModelFile? _recognizer;
     private (string From, string To) _loaded;
     private string _status = "";
 
@@ -31,7 +31,7 @@ public sealed class TranslationService : IDisposable
         _idleTimer = new Timer(_ => UnloadIfFree());
     }
 
-    /// <summary>Whether to read with the larger model from now on.</summary>
+    /// <summary>Whether to read with the larger model from now on, if the language has one.</summary>
     public bool IsAccurate { get; set; }
 
     /// <summary>The last text sent to <see cref="StatusChanged"/>.</summary>
@@ -46,20 +46,20 @@ public sealed class TranslationService : IDisposable
         await _loading.WaitAsync();
         try
         {
-            var isAccurate = IsAccurate;
-            if (_reader is not null && _isReaderAccurate == isAccurate && _loaded == (from, to))
+            var recognizer = PaddleModels.RecognizerFor(from, IsAccurate);
+            if (_reader is not null && _recognizer == recognizer && _loaded == (from, to))
             {
                 SetStatus(Strings.Ready);
                 return;
             }
 
             SetStatus(Strings.Loading);
-            if (_reader is null || _isReaderAccurate != isAccurate)
+            if (_reader is null || _recognizer != recognizer)
             {
-                var reader = await LoadReaderAsync(isAccurate);
+                var reader = await LoadReaderAsync(recognizer);
                 _reader?.Dispose();
                 _reader = reader;
-                _isReaderAccurate = isAccurate;
+                _recognizer = recognizer;
             }
 
             if (_loaded == (from, to))
@@ -157,10 +157,9 @@ public sealed class TranslationService : IDisposable
         _loaded = default;
     }
 
-    private async Task<PaddleTextReader> LoadReaderAsync(bool isAccurate)
+    private async Task<PaddleTextReader> LoadReaderAsync(ModelFile recognizer)
     {
         var detector = PaddleModels.Detector;
-        var recognizer = isAccurate ? PaddleModels.AccurateRecognizer : PaddleModels.FastRecognizer;
         await _store.GetAllAsync([detector, recognizer], new DownloadStatus(this));
         return await Task.Run(() =>
         {

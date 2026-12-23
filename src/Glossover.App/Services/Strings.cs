@@ -53,7 +53,7 @@ public static class Strings
     public static string Taken => Polish ? "Ten skrót jest zajęty przez inny program." : "Another program already uses this shortcut.";
     public static string Reading => Polish ? "Odczyt tekstu" : "Text recognition";
     public static string Accurate => Polish ? "Dokładniejszy odczyt" : "More accurate";
-    public static string AccurateHelp => Polish ? "Lepszy do japońskiego i ozdobnych czcionek, ale około 3 razy wolniejszy. Pobierze 21 MB." : "Better for Japanese and decorative fonts, but about 3 times slower. Downloads 21 MB.";
+    public static string AccurateHelp => Polish ? "Lepszy do ozdobnych czcionek, ale około 3 razy wolniejszy. Pobierze 21 MB. Działa dla alfabetu łacińskiego i chińskiego." : "Better for decorative fonts, but about 3 times slower. Downloads 21 MB. Works for Latin script and Chinese.";
     public static string General => Polish ? "Ogólne" : "General";
     public static string InterfaceLanguage => Polish ? "Język aplikacji" : "App language";
     public static string SameAsWindows => Polish ? "Jak w Windows" : "Same as Windows";
