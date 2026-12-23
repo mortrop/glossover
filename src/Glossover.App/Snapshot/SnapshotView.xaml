@@ -10,40 +10,42 @@
         <Path x:Name="Shade" Fill="#66000000" IsHitTestVisible="False" />
         <Path x:Name="Outline" Stroke="#D9FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
 
-        <Grid x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0"
-              IsHitTestVisible="False">
-            <Border Style="{StaticResource PanelShadow}" />
-            <controls:GlassPanel x:Name="HintGlass" Padding="16,12">
+        <Grid x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0" Cursor="Arrow">
+            <Border Style="{StaticResource BarShadow}" />
+            <controls:GlassPanel x:Name="HintGlass" Padding="8" CornerRadius="16">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="HintText" Style="{StaticResource Label}" />
-                    <TextBlock Text="{x:Static services:Strings.SelectKeys}" Style="{StaticResource SecondaryLabel}"
-                               Margin="16,0,0,0" />
+                    <TextBlock x:Name="HintText" Style="{StaticResource Label}" Margin="12,0,0,0" />
+                    <Border Style="{StaticResource BarSeparator}" />
+                    <Button Style="{StaticResource BarButton}" Tag="&#xE7F4;" Click="OnFullScreenClick"
+                            Content="{x:Static services:Strings.FullScreen}" />
+                    <Button Style="{StaticResource BarExitButton}" Tag="Esc" Click="OnCloseClick"
+                            Content="{x:Static services:Strings.Cancel}" />
                 </StackPanel>
             </controls:GlassPanel>
         </Grid>
 
         <Canvas>
             <Grid x:Name="Toolbar" Visibility="Hidden" Cursor="Arrow" SizeChanged="OnToolbarSizeChanged">
-                <Border Style="{StaticResource PanelShadow}" />
-                <controls:GlassPanel x:Name="ToolbarGlass" Padding="4">
+                <Border Style="{StaticResource BarShadow}" />
+                <controls:GlassPanel x:Name="ToolbarGlass" Padding="8" CornerRadius="16">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Name="Status" Style="{StaticResource SecondaryLabel}" Margin="12,0" />
+                        <TextBlock x:Name="Status" Style="{StaticResource Label}" Margin="12,0,0,0" />
+                        <Border Style="{StaticResource BarSeparator}" />
                         <StackPanel x:Name="Actions" Orientation="Horizontal">
-                            <Button Style="{StaticResource IconButton}" Content="&#xE768;" Click="OnLiveClick"
-                                    ToolTip="{x:Static services:Strings.KeepTranslating}"
-                                    AutomationProperties.Name="{x:Static services:Strings.KeepTranslating}" />
-                            <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Click="OnCopyClick"
-                                    ToolTip="{x:Static services:Strings.Copy}"
-                                    AutomationProperties.Name="{x:Static services:Strings.Copy}" />
-                            <Button Style="{StaticResource IconButton}" Content="&#xE890;"
+                            <Button Style="{StaticResource BarButton}" Tag="&#xE768;" Click="OnLiveClick"
+                                    Content="{x:Static services:Strings.Live}"
+                                    ToolTip="{x:Static services:Strings.KeepTranslating}" />
+                            <Button Style="{StaticResource BarButton}" Tag="&#xE8C8;" Click="OnCopyClick"
+                                    Content="{x:Static services:Strings.Copy}"
+                                    ToolTip="Ctrl+C" />
+                            <Button Style="{StaticResource BarButton}" Tag="&#xE890;"
                                     PreviewMouseLeftButtonDown="OnPeekStart" PreviewMouseLeftButtonUp="OnPeekEnd"
                                     MouseLeave="OnPeekEnd"
-                                    ToolTip="{x:Static services:Strings.ShowOriginal}"
-                                    AutomationProperties.Name="{x:Static services:Strings.ShowOriginal}" />
+                                    Content="{x:Static services:Strings.Original}"
+                                    ToolTip="{x:Static services:Strings.ShowOriginal}" />
                         </StackPanel>
-                        <Button Style="{StaticResource IconButton}" Content="&#xE8BB;" FontSize="12" Click="OnCloseClick"
-                                ToolTip="{x:Static services:Strings.Close}"
-                                AutomationProperties.Name="{x:Static services:Strings.Close}" />
+                        <Button Style="{StaticResource BarExitButton}" Tag="Esc" Click="OnCloseClick"
+                                Content="{x:Static services:Strings.Close}" />
                     </StackPanel>
                 </controls:GlassPanel>
             </Grid>

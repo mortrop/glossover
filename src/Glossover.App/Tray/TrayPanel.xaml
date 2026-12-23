@@ -34,15 +34,16 @@
                     </StackPanel>
                 </Grid>
 
-                <Button Style="{StaticResource PrimaryButton}" Margin="0,16,0,0" Click="OnTranslateClick">
+                <Button x:Name="AreaButton" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0" Height="36"
+                        HorizontalContentAlignment="Stretch" Click="OnTranslateClick">
                     <DockPanel>
                         <TextBlock Text="Alt+Q" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}"
                                    Foreground="#CCFFFFFF" />
                         <TextBlock Text="{x:Static services:Strings.TranslateArea}" Style="{StaticResource Label}" />
                     </DockPanel>
                 </Button>
-                <Button Style="{StaticResource FlatButton}" Margin="0,4,0,0" HorizontalContentAlignment="Stretch"
-                        Click="OnLiveClick">
+                <Button x:Name="LiveButton" Style="{StaticResource FlatButton}" Margin="0,4,0,0" Height="36"
+                        HorizontalContentAlignment="Stretch" Click="OnLiveClick">
                     <DockPanel>
                         <TextBlock Text="Alt+W" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" />
                         <TextBlock x:Name="LiveText" Style="{StaticResource Label}" />

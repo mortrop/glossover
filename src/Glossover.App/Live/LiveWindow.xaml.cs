@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using Glossover.App.Controls;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.Core.Imaging;
@@ -22,23 +21,22 @@ public delegate Task ProcessFrame(LiveTranslator live, ImageFrame frame, Cancell
 /// </summary>
 public partial class LiveWindow : Window
 {
-    private const int BlurFactor = 8;
-    private const double NarrowPlace = 420;
-
-    // Room for the notice next to a small place, in WPF units
+    // Room for translations longer than a small place, in WPF units
     private const double Margins = 56;
 
     private static readonly TimeSpan ShortestWait = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan NoticeTime = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan OutlineTime = TimeSpan.FromSeconds(3);
 
     private readonly Target _target;
     private readonly ProcessFrame _process;
     private readonly LiveTranslator _live = new(TimeProvider.System);
     private readonly CancellationTokenSource _stop = new();
+    private readonly LiveBar _bar = new();
 
     private IReadOnlyList<TranslatedBlock> _shown = [];
     private PixelRect _place;
     private bool _mustRestart;
+    private ImageFrame? _buffer;
 
     public LiveWindow(Target target, ProcessFrame process)
     {
@@ -46,6 +44,7 @@ public partial class LiveWindow : Window
         _target = target;
         _process = process;
         _place = target.Area;
+        _bar.StopRequested += Close;
     }
 
     /// <summary>Hides the translation and stops reading for a while.</summary>
@@ -69,7 +68,8 @@ public partial class LiveWindow : Window
         }
 
         MoveTo(_place);
-        PillGlass.Backdrop = Blur.Shrink(ScreenCapture.Take(_place), BlurFactor, radius: 3).ToBitmap();
+        _bar.Show();
+        _bar.PlaceAt(_place);
 
         try
         {
@@ -88,13 +88,17 @@ public partial class LiveWindow : Window
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
-        ShowNotice();
+        Outline.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(300))
+        {
+            BeginTime = OutlineTime,
+        });
     }
 
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
         _stop.Cancel();
+        _bar.Close();
     }
 
     // Runs until the followed window is closed
@@ -115,11 +119,17 @@ public partial class LiveWindow : Window
     {
         var place = _target.Window?.Bounds ?? _target.Area;
         var hasMoved = place != _place;
-        if (hasMoved) MoveTo(place);
+        if (hasMoved)
+        {
+            MoveTo(place);
+            _bar.PlaceAt(place);
+        }
 
         var isInView = !IsPaused && !place.IsEmpty && _target.Window?.IsInView(place) != false;
-        Blocks.Visibility = isInView && !hasMoved ? Visibility.Visible : Visibility.Hidden;
-        if (!isInView || hasMoved) return;
+        var isActive = isInView && !hasMoved && !_bar.ShowsOriginal;
+        _bar.Visibility = isInView ? Visibility.Visible : Visibility.Hidden;
+        Blocks.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
+        if (!isActive) return;
 
         if (_mustRestart)
         {
@@ -127,7 +137,7 @@ public partial class LiveWindow : Window
             _live.Reset();
         }
 
-        var frame = await Task.Run(() => ScreenCapture.Take(place), cancellationToken);
+        var frame = _buffer = await Task.Run(() => ScreenCapture.Take(place, _buffer), cancellationToken);
         var hasWork = await Task.Run(() => _live.Glance(frame), cancellationToken);
         ShowBlocks();
         if (!hasWork) return;
@@ -152,6 +162,7 @@ public partial class LiveWindow : Window
 
         // Some games put themselves on top again
         MoveTo(_place);
+        _bar.BringToFront();
     }
 
     private void MoveTo(PixelRect place)
@@ -162,34 +173,17 @@ public partial class LiveWindow : Window
 
         Canvas.SetLeft(Blocks, 2 * margin / Scale);
         Canvas.SetTop(Blocks, margin / Scale);
-        Canvas.SetLeft(Notice, 2 * margin / Scale);
-        Canvas.SetTop(Notice, margin / Scale);
-        Notice.Width = place.Width / Scale;
-        Notice.Height = place.Height / Scale;
-    }
-
-    private void ShowNotice()
-    {
-        // Above a small place, so that it does not cover the subtitles
-        if (Notice.Height < NarrowPlace && ScreenCapture.CurrentMonitor().Y < _place.Y - Margins * Scale)
-            Pill.Margin = new Thickness(-2 * Margins, -Margins + 8, -2 * Margins, 0);
-        UpdateLayout();
-        var origin = PillGlass.TranslatePoint(default, Notice);
-        PillGlass.BackdropArea = new Rect(-origin.X, -origin.Y, Notice.Width, Notice.Height);
-        PillGlass.InvalidateVisual();
-
-        Notice.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(300))
-        {
-            BeginTime = NoticeTime,
-        });
+        Canvas.SetLeft(Outline, 2 * margin / Scale);
+        Canvas.SetTop(Outline, margin / Scale);
+        Outline.Width = place.Width / Scale;
+        Outline.Height = place.Height / Scale;
     }
 
     private async Task FailAsync()
     {
         Blocks.Children.Clear();
-        Notice.BeginAnimation(OpacityProperty, null);
-        PillText.Text = Strings.Failed;
-        await Task.Delay(NoticeTime);
+        _bar.ShowProblem(Strings.Failed);
+        await Task.Delay(OutlineTime);
         Close();
     }
 }

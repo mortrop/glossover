@@ -24,6 +24,11 @@ public partial class TrayPanel : Window
         InitializeComponent();
         Status.Text = status;
         LiveText.Text = isLive ? Strings.StopLive : Strings.TranslateLive;
+        if (isLive)
+        {
+            LiveButton.Style = (Style)FindResource("PrimaryButton");
+            AreaButton.Style = (Style)FindResource("FlatButton");
+        }
         FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages);
         ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
         FromList.SelectedItem = LanguageOption.FromCode(settings.From);

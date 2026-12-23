@@ -13,10 +13,16 @@ public static class WindowPlacement
         SetWindowPos(window, topmost, area.X, area.Y, area.Width, area.Height, noActivate);
     }
 
+    public static PixelRect GetBounds(nint window) => GetWindowRect(window, out var rect)
+        ? PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom)
+        : default;
+
     /// <summary>Lets the mouse through and keeps the window out of Alt+Tab.</summary>
-    public static void MakeClickThrough(nint window) => SetWindowLongPtr(
-        window, ExtendedStyle,
-        GetWindowLongPtr(window, ExtendedStyle) | StyleTransparent | StyleToolWindow | StyleNoActivate);
+    public static void MakeClickThrough(nint window) =>
+        AddStyle(window, StyleTransparent | StyleToolWindow | StyleNoActivate);
+
+    /// <summary>Lets the user click the window without leaving the program below it.</summary>
+    public static void KeepInactive(nint window) => AddStyle(window, StyleToolWindow | StyleNoActivate);
 
     /// <summary>
     /// Keeps the window out of screen captures, so that the app does not read its own
@@ -27,4 +33,7 @@ public static class WindowPlacement
         const uint excludeFromCapture = 0x11;
         return SetWindowDisplayAffinity(window, excludeFromCapture);
     }
+
+    private static void AddStyle(nint window, nint style) =>
+        SetWindowLongPtr(window, ExtendedStyle, GetWindowLongPtr(window, ExtendedStyle) | style);
 }

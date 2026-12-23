@@ -17,13 +17,14 @@ no installer yet, so you have to build the app yourself.
 1. Click the icon in the tray and choose the languages. The first time, the app
    downloads about 40 MB of models for the pair.
 2. Press **Alt+Q** and drag over the text. You can also click a whole window, or
-   press **Enter** for the full screen.
+   the full screen button.
 3. Hold **Space** to see the original, press **Ctrl+C** to copy the
    translation, and **Esc** to close it.
 
 For subtitles, dialogues and anything else that changes, press **Alt+W** and
-choose a place in the same way. The translation then follows the text until you
-press **Alt+W** again. A chosen window is followed when it moves, and the
+choose a place in the same way. The translation then follows the text. A small
+bar stays on the screen to show the original or to stop, and pressing **Alt+W**
+again stops it too. You can drag the bar out of the way. A chosen window is followed when it moves, and the
 translation hides while another window covers it.
 
 The live translation does not appear in screenshots and recordings. Games have

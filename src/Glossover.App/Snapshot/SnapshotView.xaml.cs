@@ -117,7 +117,7 @@ public partial class SnapshotView : UserControl
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (Toolbar.IsMouseOver) return;
+        if (Toolbar.IsMouseOver || Hint.IsMouseOver) return;
         _dragStart = e.GetPosition(this);
         CaptureMouse();
     }
@@ -127,7 +127,7 @@ public partial class SnapshotView : UserControl
         base.OnMouseMove(e);
         if (_dragStart is not { } start)
         {
-            if (_chosen is null) Hover(e.GetPosition(this));
+            if (_chosen is null && !Hint.IsMouseOver) Hover(e.GetPosition(this));
             return;
         }
 
@@ -276,6 +276,9 @@ public partial class SnapshotView : UserControl
     private void OnToolbarSizeChanged(object sender, SizeChangedEventArgs e) => PlaceToolbar();
 
     private void OnCopyClick(object sender, RoutedEventArgs e) => CopyResult();
+
+    private async void OnFullScreenClick(object sender, RoutedEventArgs e) =>
+        await SelectAsync(new Target(_picture.Bounds));
 
     private void OnLiveClick(object sender, RoutedEventArgs e)
     {
