@@ -28,6 +28,17 @@ program you are translating.
 
 See [docs/architecture.md](docs/architecture.md) for the planned design.
 
+## Building
+
+You need Windows 10 (2004) or newer and the .NET SDK version from
+[global.json](global.json).
+
+```
+dotnet build
+dotnet test
+dotnet run --project src/Glossover.App
+```
+
 ## License
 
 [MIT](LICENSE)
