@@ -1,0 +1,148 @@
+# User guide
+
+- [First start](#first-start)
+- [Translating a place once](#translating-a-place-once)
+- [Translating live](#translating-live)
+- [Settings](#settings)
+- [Languages](#languages)
+- [When something does not work](#when-something-does-not-work)
+- [Privacy](#privacy)
+- [Updating and uninstalling](#updating-and-uninstalling)
+
+## First start
+
+Glossover has no main window. It lives in the tray, next to the clock. If you
+cannot see its icon, click the arrow that shows hidden icons. Starting the app
+again from the Start menu also opens its panel.
+
+Choose the language you read **from** and the language you want it translated
+**to**. The models for the pair are downloaded once and work offline after that.
+Pairs without English go through it, so they need two models and take up to
+150 MB.
+
+The panel shows **Ready** when you can start.
+
+## Translating a place once
+
+Press **Alt+Q**. The screen freezes, and you can:
+
+- drag over the text,
+- click a window to translate all of it,
+- press **Enter** or the full screen button to translate the whole monitor.
+
+![A translated part of the screen with a small toolbar under it](../assets/area.png)
+
+| Key | Button | What it does |
+|---|---|---|
+| Hold **Space** | Original | Shows the original text |
+| **Ctrl+C** | Copy | Copies the translation |
+| | Live | Keeps translating this place live |
+| **Esc** | Close | Closes the translation |
+
+## Translating live
+
+Press **Alt+W** and mark a place in the same way. The translation appears over
+the original and follows it when it changes.
+
+- For **subtitles**, mark the whole strip where they appear, with some space for
+  longer lines.
+- For a **game**, click its window or choose the full screen. The game has to run
+  in windowed or borderless mode.
+- A **window** is followed when you move it, and the translation hides while
+  another window covers it.
+
+A small bar at the top of the screen shows the original or stops the translation.
+You can drag it out of the way. **Alt+W** stops the translation as well. Clicks go
+through the translation to the program under it.
+
+A smaller place is translated faster and uses less of the processor. The overlay
+is hidden from screenshots, recordings and screen sharing.
+
+## Settings
+
+Open them from the tray panel.
+
+![The settings window and the tray panel](../assets/settings.png)
+
+- **Shortcuts.** Click a shortcut and press the new keys. **Delete** removes it
+  and **Esc** keeps the old one. A shortcut that belongs to Windows or to another
+  program cannot be used.
+- **More accurate.** A larger model for text recognition. It copes better with
+  decorative fonts, but takes about three times longer. It applies to languages in
+  Latin script and to simplified Chinese.
+- **App language.** English or Polish.
+- **Start with Windows.** The app starts quietly in the tray.
+- **Automatic updates.** Looks for a new version once a day.
+
+## Languages
+
+Glossover can translate **from** these languages:
+
+| Script | Languages |
+|---|---|
+| Latin | Afrikaans, Albanian, Basque, Catalan, Croatian, Czech, Danish, Dutch, English, Estonian, Filipino, Finnish, French, Galician, German, Hungarian, Icelandic, Indonesian, Italian, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Turkish |
+| Cyrillic | Belarusian, Bulgarian, Russian, Ukrainian |
+| East Asian | Chinese (simplified and traditional), Japanese, Korean |
+| Other | Greek, Hindi, Marathi, Tamil, Telugu, Thai |
+
+It can translate **to** all of them and also to Arabic, Azerbaijani, Bengali,
+Bosnian, Gujarati, Hebrew, Kannada, Malayalam, Persian, Serbian, Urdu, Uyghur and
+Vietnamese.
+
+Croatian, Serbian and Bosnian share one entry in the list of source languages,
+Srpskohrvatski. It reads Latin script only.
+
+Translations from or to English are the best. Other pairs go through English,
+which can lose details such as the gender or the level of politeness.
+
+## When something does not work
+
+**The shortcut does nothing.** Another program may be using it. The panel then
+says that the shortcut is in use. Choose another one in the settings.
+
+**Nothing appears over a game.** Switch the game from full screen to borderless
+or windowed mode. In exclusive full screen Windows does not let other programs
+draw over a game.
+
+**"No text to translate here".** Check that the language in the panel matches the
+text on the screen. Numbers, links and single letters are left alone. Vertical
+text cannot be read yet.
+
+**Words are read wrong.** Turn on **More accurate** in the settings, or make the
+text larger. Handwriting and heavily decorated fonts are the hardest.
+
+**The translation is wrong.** The offline models know nothing about the game or
+the film, so names, jokes and single words can come out strange. Marking whole
+sentences instead of single lines helps.
+
+**Live translation is slow.** Mark a smaller place, and turn off **More
+accurate**. Text is translated only when it stops changing, so dialogues that
+appear letter by letter are translated when they are complete.
+
+**"No connection".** The models for a new pair of languages could not be
+downloaded. Languages that you have used before still work.
+
+**Windows warns about an unknown publisher.** The installer is not signed yet. If
+you have built it yourself, or downloaded it from this repository, choose **More
+info** and **Run anyway**.
+
+## Privacy
+
+- Pictures of the screen are kept in memory only. They are never saved or sent.
+- Recognition and translation run on your computer. The translated text is not
+  written to disk.
+- The app goes online for two things: to download models from the servers of
+  Mozilla (`storage.googleapis.com`) and ModelScope (`modelscope.cn`), and to look
+  for updates on GitHub. These servers see your IP address, as with any download.
+  They do not get any text from your screen.
+- Updates can be turned off in the settings.
+- There is no telemetry, advertising or account.
+
+## Updating and uninstalling
+
+A new version is downloaded in the background. Install it with the button in the
+tray panel, or just start the app again later.
+
+Uninstall Glossover in the Windows settings, like any other app. This also deletes
+the downloaded models. Your settings stay in `%LocalAppData%\Glossover`, and you
+can delete that folder yourself.
