@@ -3,9 +3,13 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="BergamotTranslatorSharp" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Translation\models.json" LogicalName="models.json" />
   </ItemGroup>
 </Project>
