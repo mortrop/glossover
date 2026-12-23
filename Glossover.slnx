@@ -6,6 +6,7 @@
     <Project Path="src/Glossover.Windows/Glossover.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Glossover.App.Tests/Glossover.App.Tests.csproj" />
     <Project Path="tests/Glossover.Core.Tests/Glossover.Core.Tests.csproj" />
     <Project Path="tests/Glossover.Engines.Tests/Glossover.Engines.Tests.csproj" />
   </Folder>

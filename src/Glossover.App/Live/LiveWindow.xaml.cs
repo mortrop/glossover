@@ -57,6 +57,9 @@ public partial class LiveWindow : Window
     /// <summary>Translates everything again, for example into another language.</summary>
     public void Restart() => _mustRestart = true;
 
+    /// <summary>Shows the keys that stop the translation.</summary>
+    public void ShowShortcut(string? shortcut) => _bar.ShowShortcut(shortcut);
+
     protected override async void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
