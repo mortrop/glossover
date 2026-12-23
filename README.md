@@ -16,11 +16,18 @@ no installer yet, so you have to build the app yourself.
 
 1. Click the icon in the tray and choose the languages. The first time, the app
    downloads about 40 MB of models for the pair.
-2. Press **Alt+Q** and drag over the text.
+2. Press **Alt+Q** and drag over the text. You can also click a whole window, or
+   press **Enter** for the full screen.
 3. Hold **Space** to see the original, press **Ctrl+C** to copy the
    translation, and **Esc** to close it.
 
-Games have to run in windowed or borderless mode.
+For subtitles, dialogues and anything else that changes, press **Alt+W** and
+choose a place in the same way. The translation then follows the text until you
+press **Alt+W** again. A chosen window is followed when it moves, and the
+translation hides while another window covers it.
+
+The live translation does not appear in screenshots and recordings. Games have
+to run in windowed or borderless mode.
 
 ## Goals
 
@@ -34,7 +41,8 @@ Games have to run in windowed or borderless mode.
 
 - [x] Prototypes: OCR speed, offline translation quality
 - [x] Select an area and see it translated in place
-- [ ] Live mode for subtitles, and whole windows (first release, 0.1)
+- [x] Live mode for subtitles, and whole windows
+- [ ] Changeable shortcuts and an installer (first release, 0.1)
 - [ ] Per-app profiles, glossaries, history
 - [ ] Optional online engines and larger local models
 - [ ] Signed installer and Microsoft Store release (1.0)
