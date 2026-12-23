@@ -1,3 +1,4 @@
+using Glossover.Core.Translation;
 using Glossover.Engines.Translation;
 
 namespace Glossover.Engines.Tests;
@@ -26,6 +27,20 @@ public class TranslationTests
         Assert.Equal(2, result.Count);
         Assert.Contains("drzwi", result[0], StringComparison.OrdinalIgnoreCase);
         Assert.Contains("lekarz", result[1], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Uses_own_terms_inside_sentences()
+    {
+        using var translator = new TermTranslator(
+            await FirefoxTranslator.CreateAsync(
+                "en", "pl", TestModels.Store, cancellationToken: TestContext.Current.CancellationToken),
+            new Glossary([new("Shrine", "Kapliczka"), new("Hollow Knight", "Hollow Knight")]));
+
+        var result = translator.Translate(["Go to the Shrine.", "The Hollow Knight is waiting in the old tower."]);
+
+        Assert.Contains("Kapliczk", result[0]);
+        Assert.Contains("Hollow Knight", result[1]);
     }
 
     [Fact]

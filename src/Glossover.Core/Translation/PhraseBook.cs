@@ -29,6 +29,10 @@ public sealed class PhraseBook
             .Select(parts => KeyValuePair.Create(parts[0], parts[1])));
     }
 
+    /// <summary>Adds the user's terms. They are more important than the built-in phrases.</summary>
+    public PhraseBook With(Glossary glossary) => new(
+        _phrases.Concat(glossary.Terms.Select(term => KeyValuePair.Create(term.Source, term.Target))));
+
     public string? Find(string text)
     {
         var phrase = text.Trim();

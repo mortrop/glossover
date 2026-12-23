@@ -57,6 +57,13 @@ public static class Strings
     public static string General => Polish ? "Ogólne" : "General";
     public static string InterfaceLanguage => Polish ? "Język aplikacji" : "App language";
     public static string SameAsWindows => Polish ? "Jak w Windows" : "Same as Windows";
+    public static string Glossary => Polish ? "Słownik" : "Glossary";
+    public static string GlossaryHelp => Polish ? "Nazwy i słowa, które mają być zawsze tłumaczone po Twojemu. Kliknij wpis, żeby go poprawić." : "Names and words that should always be translated your way. Click an entry to change it.";
+    public static string NoTerms => Polish ? "Nie ma jeszcze żadnych wpisów" : "No entries yet";
+    public static string Add => Polish ? "Dodaj" : "Add";
+    public static string Import => Polish ? "Importuj" : "Import";
+    public static string Export => Polish ? "Eksportuj" : "Export";
+    public static string FileFailed => Polish ? "Nie udało się otworzyć lub zapisać pliku" : "The file could not be opened or saved";
     public static string Remember => Polish ? "Zapamiętaj" : "Remember";
     public static string Remembered => Polish ? "Zapamiętano" : "Remembered";
     public static string Apps => Polish ? "Zapamiętane programy" : "Remembered apps";
@@ -68,6 +75,8 @@ public static class Strings
     public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
 
     public static string RememberHelp(string app) => Polish ? $"Włączaj samo w programie {app}" : $"Start by itself in {app}";
+
+    public static string Imported(int count) => Polish ? $"Wpisy z pliku: {count}" : $"Entries in the file: {count}";
 
     public static string InstallUpdate(string version) => Polish ? $"Zainstaluj wersję {version}" : $"Install version {version}";
 

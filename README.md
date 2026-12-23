@@ -24,6 +24,8 @@ translating, and the text never leaves your computer.
   change, in a chosen place, a window or on the full screen.
 - **Remembers your games.** The translation can start by itself in chosen apps, with
   their own languages and place on the screen.
+- **Your own words.** A glossary keeps names and terms the way you want them, also
+  inside sentences. It can be shared as a CSV file.
 - **Offline.** Text recognition and translation run on your processor. No
   graphics card, account or subscription is needed.
 - **Many languages.** It reads about 45 languages and translates into almost 60.
@@ -73,7 +75,8 @@ online only to download models and to look for updates. There is no telemetry.
 - [x] Live translation
 - [x] Settings, installer and automatic updates
 - [x] Languages and place remembered for each app
-- [ ] Glossaries and history
+- [x] Glossaries
+- [ ] Correcting translations and history
 - [ ] Optional online engines and larger local models
 - [ ] Release 1.0
 

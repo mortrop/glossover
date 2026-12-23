@@ -87,6 +87,13 @@ offline on an ordinary CPU and need 30 to 70 MB per direction. Pairs without a
 direct model go through English, which costs some quality for pairs such as Japanese to Polish.
 Other engines can be added behind the same interface.
 
+**Glossary: own words inside the source text.** The engine has a dictionary, but it
+replaces words by alignment, which leaves remains of longer names. The models copy
+words that they do not know and often inflect them correctly, so the translation
+chosen by the user is put into the source sentence. If it is missing in the result,
+the sentence is translated again with a code such as `X7` in its place, which the
+models leave alone.
+
 **Installing and updating: Velopack.** It installs for one user, without
 administrator rights unless the Visual C++ runtime is missing. The app comes with
 its own copy of .NET. Once a day it looks for a new release on GitHub and

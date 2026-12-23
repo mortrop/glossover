@@ -19,13 +19,16 @@ public sealed class TranslationService : IDisposable
     private readonly ModelStore _store;
     private readonly SemaphoreSlim _loading = new(1);
     private PaddleTextReader? _reader;
+    private readonly GlossaryStore _glossaries;
+    private FirefoxTranslator? _engine;
     private ITranslator? _translator;
     private ModelFile? _recognizer;
     private (string From, string To) _loaded;
     private string _status = "";
 
-    public TranslationService(string modelsFolder, TimeSpan idleTime)
+    public TranslationService(string modelsFolder, TimeSpan idleTime, GlossaryStore glossaries)
     {
+        _glossaries = glossaries;
         _store = new ModelStore(modelsFolder, new HttpClient());
         _idleTime = idleTime;
         _idleTimer = new Timer(_ => UnloadIfFree());
@@ -70,13 +73,14 @@ public sealed class TranslationService : IDisposable
 
             // Two sets of models would take twice the memory
             _translator?.Dispose();
-            _translator = null;
+            _translator = _engine = null;
             _loaded = default;
 
             var engine = await FirefoxTranslator.CreateAsync(from, to, _store, new DownloadStatus(this));
             await Task.Run(() => engine.Translate(["Hello"]));
-            _translator = new CachedTranslator(engine, PhraseBook.Load(from, to));
+            _engine = engine;
             _loaded = (from, to);
+            _translator = AddTerms(engine);
             SetStatus(Strings.Ready);
         }
         catch (Exception e)
@@ -92,6 +96,21 @@ public sealed class TranslationService : IDisposable
         finally
         {
             _idleTimer.Change(_idleTime, Timeout.InfiniteTimeSpan);
+            _loading.Release();
+        }
+    }
+
+    /// <summary>Uses a changed glossary from now on.</summary>
+    public async Task ReloadGlossaryAsync()
+    {
+        await _loading.WaitAsync();
+        try
+        {
+            // This also forgets the translations made with the old one
+            if (_engine is not null) _translator = AddTerms(_engine);
+        }
+        finally
+        {
             _loading.Release();
         }
     }
@@ -153,8 +172,14 @@ public sealed class TranslationService : IDisposable
         _reader?.Dispose();
         _reader = null;
         _translator?.Dispose();
-        _translator = null;
+        _translator = _engine = null;
         _loaded = default;
+    }
+
+    private CachedTranslator AddTerms(FirefoxTranslator engine)
+    {
+        var glossary = _glossaries.Load(_loaded.From, _loaded.To);
+        return new(new TermTranslator(engine, glossary), PhraseBook.Load(_loaded.From, _loaded.To).With(glossary));
     }
 
     private async Task<PaddleTextReader> LoadReaderAsync(ModelFile recognizer)

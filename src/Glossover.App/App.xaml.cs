@@ -33,6 +33,7 @@ public partial class App : Application
     private Hotkey? _liveKey;
     private ForegroundWatcher? _foreground;
     private AppProfiles _profiles = null!;
+    private readonly GlossaryStore _glossaries = new();
     private SnapshotWindow? _snapshot;
     private LiveWindow? _live;
 
@@ -45,6 +46,7 @@ public partial class App : Application
     private bool _isStarting;
     private TrayPanel? _panel;
     private SettingsWindow? _settingsWindow;
+    private GlossaryWindow? _glossaryWindow;
     private string _status = Strings.Loading;
 
     /// <summary>Do not open the panel, because the app was not started by the user.</summary>
@@ -65,7 +67,7 @@ public partial class App : Application
 
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
-        _translation = new TranslationService(_settings.ModelsFolder, IdleTime) { IsAccurate = _settings.IsAccurate };
+        _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries) { IsAccurate = _settings.IsAccurate };
         _translation.StatusChanged += status => Dispatcher.BeginInvoke(() => ShowStatus(status));
 
         using var stream = GetResourceStream(new Uri("Glossover.ico", UriKind.Relative)).Stream;
@@ -82,6 +84,11 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(
             _openPanel, (_, _) => Dispatcher.BeginInvoke(TogglePanel), null, Timeout.Infinite, executeOnlyOnce: false);
 
+        _glossaries.Changed += async () =>
+        {
+            await _translation.ReloadGlossaryAsync();
+            _live?.Restart();
+        };
         _profiles = new AppProfiles();
         _profiles.Changed += ShowApp;
         _foreground = new ForegroundWatcher();
@@ -262,6 +269,7 @@ public partial class App : Application
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.SettingsRequested += OpenSettings;
+        _panel.GlossaryRequested += () => OpenGlossary(Languages.From, Languages.To);
         _panel.UpdateRequested += () =>
         {
             _updates.InstallAfterExit();
@@ -306,6 +314,19 @@ public partial class App : Application
     private void OfferUpdate()
     {
         if (_updates.ReadyVersion is { } version) _panel?.OfferUpdate(version);
+    }
+
+    private void OpenGlossary(string from, string to)
+    {
+        if (_glossaryWindow is { } open && (open.From != from || open.To != to)) open.Close();
+        if (_glossaryWindow is null)
+        {
+            _glossaryWindow = new GlossaryWindow(_glossaries, from, to);
+            _glossaryWindow.Closed += (_, _) => _glossaryWindow = null;
+            _glossaryWindow.Show();
+        }
+
+        _glossaryWindow.Activate();
     }
 
     private void OpenSettings()
