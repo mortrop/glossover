@@ -1,0 +1,98 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using Glossover.App.Controls;
+using Glossover.App.Services;
+using Glossover.Core.Imaging;
+using Glossover.Windows;
+
+namespace Glossover.App.Live;
+
+/// <summary>
+/// Stays on the screen during live translation, so that there is always a visible way
+/// to stop it. Clicking it does not take the focus away from a game or a video.
+/// </summary>
+public partial class LiveBar : Window
+{
+    private const double ShadowMargin = 24;
+    private const double Gap = 8;
+    private const double SmallPlace = 420;
+    private const int BlurFactor = 8;
+
+    // Where the user has moved the bar, relative to the translated place
+    private (int X, int Y)? _offset;
+    private PixelRect _place;
+
+    public LiveBar() => InitializeComponent();
+
+    public event Action? StopRequested;
+
+    /// <summary>The user wants to see the screen without the translation.</summary>
+    public bool ShowsOriginal { get; private set; }
+
+    private nint Handle => new WindowInteropHelper(this).Handle;
+
+    /// <summary>Moves the bar to its position next to the translated place.</summary>
+    public void PlaceAt(PixelRect place)
+    {
+        _place = place;
+        UpdateLayout();
+        var size = WindowPlacement.GetBounds(Handle);
+        var (x, y) = _offset ?? DefaultOffset(place, size);
+        MoveTo(size with { X = place.X + x, Y = place.Y + y });
+    }
+
+    public void BringToFront() => WindowPlacement.MoveTopmost(Handle, WindowPlacement.GetBounds(Handle));
+
+    public void ShowProblem(string text)
+    {
+        Dot.Fill = Brushes.Orange;
+        Status.Text = text;
+        OriginalButton.Visibility = Visibility.Collapsed;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        WindowPlacement.KeepInactive(Handle);
+        WindowPlacement.HideFromCapture(Handle);
+    }
+
+    // At the top of a large place, above a small one, or below it when there is no room
+    private (int X, int Y) DefaultOffset(PixelRect place, PixelRect size)
+    {
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int shadow = (int)(ShadowMargin * scale), gap = (int)(Gap * scale);
+        var x = (place.Width - size.Width) / 2;
+        if (place.Height > SmallPlace * scale) return (x, gap - shadow);
+
+        var above = shadow - gap - size.Height;
+        var monitor = ScreenCapture.MonitorOf(place);
+        return place.Y + above + shadow >= monitor.Y ? (x, above) : (x, place.Height + gap - shadow);
+    }
+
+    private void MoveTo(PixelRect area)
+    {
+        WindowPlacement.MoveTopmost(Handle, area);
+        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
+        Glass.Backdrop = Blur.Shrink(ScreenCapture.Take(area), BlurFactor, radius: 3).ToBitmap();
+    }
+
+    private void OnDragStart(object sender, MouseButtonEventArgs e)
+    {
+        DragMove();
+        var area = WindowPlacement.GetBounds(Handle);
+        _offset = (area.X - _place.X, area.Y - _place.Y);
+        MoveTo(area);
+    }
+
+    private void OnOriginalClick(object sender, RoutedEventArgs e)
+    {
+        ShowsOriginal = !ShowsOriginal;
+        OriginalButton.Content = ShowsOriginal ? Strings.Translation : Strings.Original;
+        Dot.Opacity = ShowsOriginal ? 0.4 : 1;
+    }
+
+    private void OnStopClick(object sender, RoutedEventArgs e) => StopRequested?.Invoke();
+}

@@ -22,9 +22,9 @@ public sealed class GlassPanel : Decorator
         nameof(Backdrop), typeof(ImageSource), typeof(GlassPanel),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Brush Tint = Frozen(Color.FromArgb(0x9E, 0x1E, 0x1E, 0x22));
+    private static readonly Brush Tint = Frozen(Color.FromArgb(0xD1, 0x1E, 0x1E, 0x22));
     private static readonly Pen Edge = FrozenPen(Color.FromArgb(0x59, 0, 0, 0));
-    private static readonly Pen Highlight = FrozenPen(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
+    private static readonly Pen Highlight = FrozenPen(Color.FromArgb(0x3D, 0xFF, 0xFF, 0xFF));
 
     public double CornerRadius
     {

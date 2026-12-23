@@ -1,0 +1,24 @@
+<Window x:Class="Glossover.App.Live.LiveBar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Glossover.App.Controls"
+        xmlns:services="clr-namespace:Glossover.App.Services"
+        Title="Glossover" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False"
+        SizeToContent="WidthAndHeight" UseLayoutRounding="True">
+    <!-- The margin leaves room for the shadow -->
+    <Grid Margin="24" MouseLeftButtonDown="OnDragStart" Cursor="SizeAll">
+        <Border Style="{StaticResource BarShadow}" />
+        <controls:GlassPanel x:Name="Glass" Padding="8" CornerRadius="16">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#34C759" Margin="12,0,8,0" />
+                <TextBlock x:Name="Status" Text="{x:Static services:Strings.Live}" Style="{StaticResource Label}" />
+                <Border Style="{StaticResource BarSeparator}" />
+                <Button x:Name="OriginalButton" Style="{StaticResource BarButton}" Tag="&#xE890;"
+                        Content="{x:Static services:Strings.Original}" Click="OnOriginalClick" />
+                <Button Style="{StaticResource BarExitButton}" Tag="Alt+W"
+                        Content="{x:Static services:Strings.Stop}" Click="OnStopClick" />
+            </StackPanel>
+        </controls:GlassPanel>
+    </Grid>
+</Window>

@@ -1,22 +1,11 @@
 <Window x:Class="Glossover.App.Live.LiveWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Glossover.App.Controls"
-        xmlns:services="clr-namespace:Glossover.App.Services"
         Title="Glossover" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False"
         IsHitTestVisible="False" UseLayoutRounding="True">
     <Canvas>
         <Canvas x:Name="Blocks" />
-        <Grid x:Name="Notice">
-            <Rectangle x:Name="Outline" Stroke="#D9FFFFFF" RadiusX="8" RadiusY="8" />
-            <Grid x:Name="Pill" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0">
-                <Border Style="{StaticResource PanelShadow}" />
-                <controls:GlassPanel x:Name="PillGlass" Padding="16,8">
-                    <TextBlock x:Name="PillText" Text="{x:Static services:Strings.LiveStarted}"
-                               Style="{StaticResource Label}" />
-                </controls:GlassPanel>
-            </Grid>
-        </Grid>
+        <Rectangle x:Name="Outline" Stroke="#D9FFFFFF" RadiusX="8" RadiusY="8" />
     </Canvas>
 </Window>
