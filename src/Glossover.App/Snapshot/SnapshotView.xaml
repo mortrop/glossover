@@ -1,0 +1,48 @@
+<UserControl x:Class="Glossover.App.Snapshot.SnapshotView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Glossover.App.Controls"
+             xmlns:services="clr-namespace:Glossover.App.Services"
+             Cursor="Cross" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid>
+        <Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+        <Canvas x:Name="Blocks" IsHitTestVisible="False" />
+        <Path x:Name="Shade" Fill="#66000000" IsHitTestVisible="False" />
+        <Path x:Name="Outline" Stroke="#D9FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+
+        <Grid x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0"
+              IsHitTestVisible="False">
+            <Border Style="{StaticResource PanelShadow}" />
+            <controls:GlassPanel x:Name="HintGlass" Padding="16,12">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{x:Static services:Strings.SelectHint}" Style="{StaticResource Label}" />
+                    <TextBlock Text="Esc" Style="{StaticResource SecondaryLabel}" Margin="16,0,0,0" />
+                </StackPanel>
+            </controls:GlassPanel>
+        </Grid>
+
+        <Canvas>
+            <Grid x:Name="Toolbar" Visibility="Hidden" Cursor="Arrow" SizeChanged="OnToolbarSizeChanged">
+                <Border Style="{StaticResource PanelShadow}" />
+                <controls:GlassPanel x:Name="ToolbarGlass" Padding="4">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="Status" Style="{StaticResource SecondaryLabel}" Margin="12,0" />
+                        <StackPanel x:Name="Actions" Orientation="Horizontal">
+                            <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Click="OnCopyClick"
+                                    ToolTip="{x:Static services:Strings.Copy}"
+                                    AutomationProperties.Name="{x:Static services:Strings.Copy}" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE890;"
+                                    PreviewMouseLeftButtonDown="OnPeekStart" PreviewMouseLeftButtonUp="OnPeekEnd"
+                                    MouseLeave="OnPeekEnd"
+                                    ToolTip="{x:Static services:Strings.ShowOriginal}"
+                                    AutomationProperties.Name="{x:Static services:Strings.ShowOriginal}" />
+                        </StackPanel>
+                        <Button Style="{StaticResource IconButton}" Content="&#xE8BB;" FontSize="12" Click="OnCloseClick"
+                                ToolTip="{x:Static services:Strings.Close}"
+                                AutomationProperties.Name="{x:Static services:Strings.Close}" />
+                    </StackPanel>
+                </controls:GlassPanel>
+            </Grid>
+        </Canvas>
+    </Grid>
+</UserControl>
