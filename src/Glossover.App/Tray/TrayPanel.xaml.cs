@@ -49,6 +49,8 @@ public partial class TrayPanel : Window
 
     public event Action? GlossaryRequested;
 
+    public event Action? HistoryRequested;
+
     public event Action? SettingsRequested;
 
     public event Action? UpdateRequested;
@@ -140,6 +142,12 @@ public partial class TrayPanel : Window
     {
         Dismiss();
         GlossaryRequested?.Invoke();
+    }
+
+    private void OnHistoryClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        HistoryRequested?.Invoke();
     }
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)
