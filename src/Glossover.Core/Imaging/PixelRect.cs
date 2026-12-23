@@ -1,4 +1,4 @@
-namespace Glossover.Core;
+namespace Glossover.Core.Imaging;
 
 /// <summary>A rectangle in physical pixels. Right and Bottom are exclusive.</summary>
 public readonly record struct PixelRect(int X, int Y, int Width, int Height)

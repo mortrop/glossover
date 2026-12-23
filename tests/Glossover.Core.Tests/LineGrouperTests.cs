@@ -1,0 +1,77 @@
+using Glossover.Core.Imaging;
+using Glossover.Core.Text;
+
+namespace Glossover.Core.Tests;
+
+public class LineGrouperTests
+{
+    // 10 px per character, 20 px high, 30 px from line to line
+    private static TextLine Line(string text, int row, int x = 0) =>
+        new(text, new PixelRect(x, row * 30, text.Length * 10, 20));
+
+    private static string[] Group(params TextLine[] lines) =>
+        [.. LineGrouper.Group(lines).Select(block => block.Text)];
+
+    [Fact]
+    public void Wrapped_sentence_becomes_one_block()
+    {
+        var blocks = LineGrouper.Group(
+        [
+            Line("The guard will not let you", 0),
+            Line("pass without a letter.", 1),
+        ]);
+
+        var block = Assert.Single(blocks);
+        Assert.Equal("The guard will not let you pass without a letter.", block.Text);
+        Assert.Equal(new PixelRect(0, 0, 260, 50), block.Bounds);
+    }
+
+    [Fact]
+    public void Line_wrapped_before_a_name_is_joined() =>
+        Assert.Equal(
+            ["You should go and speak to Margaret about it."],
+            Group(Line("You should go and speak to", 0), Line("Margaret about it.", 1)));
+
+    [Fact]
+    public void Menu_entries_stay_separate() =>
+        Assert.Equal(
+            ["New game", "Load game", "Settings", "Exit"],
+            Group(Line("New game", 0), Line("Load game", 1), Line("Settings", 2), Line("Exit", 3)));
+
+    [Fact]
+    public void Two_speakers_stay_separate() =>
+        Assert.Equal(
+            ["- Where have you been all day?", "- At the harbour, as usual."],
+            Group(Line("- Where have you been all day?", 0), Line("- At the harbour, as usual.", 1)));
+
+    [Fact]
+    public void Columns_do_not_mix() =>
+        Assert.Equal(
+            ["the left column goes on", "the right column goes on"],
+            Group(
+                Line("the left column", 0), Line("the right column", 0, x: 600),
+                Line("goes on", 1), Line("goes on", 1, x: 600)));
+
+    [Fact]
+    public void Centered_subtitles_are_joined() =>
+        Assert.Equal(
+            ["I told you not to go there, but you never listen."],
+            Group(Line("I told you not to go there,", 0), Line("but you never listen.", 1, x: 30)));
+
+    [Fact]
+    public void Distant_paragraphs_stay_separate() =>
+        Assert.Equal(2, Group(Line("the first one ends", 0), Line("the second one starts", 3)).Length);
+
+    [Fact]
+    public void Word_split_with_a_hyphen_is_repaired() =>
+        Assert.Equal(["an old transmission"], Group(Line("an old trans-", 0), Line("mission", 1)));
+
+    [Fact]
+    public void Japanese_lines_are_joined_without_a_space() =>
+        Assert.Equal(
+            ["北の門の衛兵は通してくれません"],
+            Group(Line("北の門の衛兵は通", 0), Line("してくれません", 1)));
+
+    [Fact]
+    public void No_lines_give_no_blocks() => Assert.Empty(Group());
+}

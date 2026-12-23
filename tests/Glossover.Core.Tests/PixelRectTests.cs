@@ -1,4 +1,4 @@
-using Glossover.Core;
+using Glossover.Core.Imaging;
 
 namespace Glossover.Core.Tests;
 
