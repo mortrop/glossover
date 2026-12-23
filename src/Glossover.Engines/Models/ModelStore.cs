@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security.Cryptography;
 
 namespace Glossover.Engines.Models;
@@ -34,6 +35,28 @@ public sealed class ModelStore(string folder, HttpClient http)
         }
     }
 
+    /// <summary>Downloads several files, one after another.</summary>
+    /// <param name="progress">Receives values from 0 to 1.</param>
+    public async Task GetAllAsync(
+        IReadOnlyCollection<ModelFile> files,
+        IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var missing = files.Where(file => !Has(file)).ToList();
+        double total = missing.Sum(file => file.Size);
+        long done = 0;
+
+        foreach (var file in missing)
+        {
+            var before = done;
+            var fileProgress = progress is null
+                ? null
+                : new Relay(bytes => progress.Report((before + bytes) / total));
+            await GetAsync(file, fileProgress, cancellationToken);
+            done += file.Size;
+        }
+    }
+
     private async Task DownloadAsync(
         ModelFile file, string target, IProgress<long>? progress, CancellationToken cancellationToken)
     {
@@ -45,7 +68,10 @@ public sealed class ModelStore(string folder, HttpClient http)
         response.EnsureSuccessStatusCode();
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var source = file.Url.AbsolutePath.EndsWith(".gz", StringComparison.Ordinal)
+            ? new GZipStream(body, CompressionMode.Decompress)
+            : body;
         await using var output = File.Create(target);
 
         var buffer = new byte[81920];
@@ -55,10 +81,19 @@ public sealed class ModelStore(string folder, HttpClient http)
         {
             hash.AppendData(buffer, 0, read);
             await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-            progress?.Report(total += read);
+            total += read;
+            // Protects the disk from a file that never ends
+            if (total > file.Size) break;
+            progress?.Report(total);
         }
 
         if (!Convert.ToHexString(hash.GetHashAndReset()).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"The downloaded file {file.Path} is damaged.");
+    }
+
+    // Unlike Progress<T>, calls the handler at once and in order
+    private sealed class Relay(Action<long> handler) : IProgress<long>
+    {
+        public void Report(long value) => handler(value);
     }
 }

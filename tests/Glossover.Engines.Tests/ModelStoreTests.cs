@@ -19,7 +19,7 @@ public sealed class ModelStoreTests : IDisposable
     [Fact]
     public async Task Downloads_a_file_only_once()
     {
-        var file = new ModelFile("ocr/model.onnx", new Uri("https://example.com/model"), Hash);
+        var file = new ModelFile("ocr/model.onnx", new Uri("https://example.com/model"), Content.Length, Hash);
 
         await Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken);
         var path = await Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken);
@@ -31,7 +31,7 @@ public sealed class ModelStoreTests : IDisposable
     [Fact]
     public async Task Rejects_a_changed_file_and_leaves_nothing_behind()
     {
-        var file = new ModelFile("model.onnx", new Uri("https://example.com/model"), new string('0', 64));
+        var file = new ModelFile("model.onnx", new Uri("https://example.com/model"), Content.Length, new string('0', 64));
 
         await Assert.ThrowsAsync<InvalidDataException>(
             () => Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken));
@@ -42,7 +42,7 @@ public sealed class ModelStoreTests : IDisposable
     [Fact]
     public async Task Refuses_plain_http()
     {
-        var file = new ModelFile("model.onnx", new Uri("http://example.com/model"), Hash);
+        var file = new ModelFile("model.onnx", new Uri("http://example.com/model"), Content.Length, Hash);
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken));
