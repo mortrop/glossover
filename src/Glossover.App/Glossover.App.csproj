@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Glossover</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
+    <ProjectReference Include="..\Glossover.Engines\Glossover.Engines.csproj" />
+    <ProjectReference Include="..\Glossover.Windows\Glossover.Windows.csproj" />
+  </ItemGroup>
+</Project>

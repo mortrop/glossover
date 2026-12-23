@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Glossover.App/Glossover.App.csproj" />
+    <Project Path="src/Glossover.Core/Glossover.Core.csproj" />
+    <Project Path="src/Glossover.Engines/Glossover.Engines.csproj" />
+    <Project Path="src/Glossover.Windows/Glossover.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Glossover.Core.Tests/Glossover.Core.Tests.csproj" />
+  </Folder>
+</Solution>
