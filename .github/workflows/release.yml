@@ -1,0 +1,48 @@
+name: Release
+
+# A tag such as v0.1.0 prepares a draft release, which is then checked and published by hand.
+# Started by hand, it only builds the installer.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag $env:GITHUB_REF_NAME, but version $version" }
+      - run: dotnet test -c Release
+      - run: dotnet tool restore
+      # Needed only to make small update packages, so the first release goes without it
+      - run: dotnet vpk download github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir artifacts/releases
+        continue-on-error: true
+      - run: ./tools/pack.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: artifacts/releases/*Setup.exe
+      - name: Create a draft release
+        if: github.ref_type == 'tag'
+        run: >
+          dotnet vpk upload github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir artifacts/releases
+          --tag $env:GITHUB_REF_NAME --releaseName "Glossover $($env:GITHUB_REF_NAME.TrimStart('v'))"

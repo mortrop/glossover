@@ -9,6 +9,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Glossover.App.Program</StartupObject>
+    <UpdateSource Condition="'$(UpdateSource)' == ''">https://github.com/mortrop/glossover</UpdateSource>
   </PropertyGroup>
   <ItemGroup>
     <!-- Windows Forms is only used for the tray icon -->
@@ -17,6 +19,14 @@
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
     <Resource Include="Glossover.ico" />
+    <!-- Main is in Program.cs, because updates have to be handled before WPF starts -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <AssemblyMetadata Include="UpdateSource" Value="$(UpdateSource)" />
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Velopack" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />

@@ -80,9 +80,25 @@ offline on an ordinary CPU and need 30 to 70 MB per direction. Pairs without a
 direct model go through English, which costs some quality for pairs such as Japanese to Polish.
 Other engines can be added behind the same interface.
 
+**Installing and updating: Velopack.** It installs for one user, without
+administrator rights unless the Visual C++ runtime is missing. The app comes with
+its own copy of .NET. Once a day it looks for a new release on GitHub and
+downloads only the differences. The update is installed from the tray panel or at
+the next start. Settings and models are kept outside of the install folder.
+Uninstalling removes downloaded models from the default folder and keeps settings.
+
+## Releasing
+
+1. Set the version in `Directory.Build.props` and merge it.
+2. Push a tag with the same version, for example `v0.1.0`.
+3. The release workflow runs the tests, builds the installer and prepares a draft
+   release. Try the installer, write the notes and publish the draft.
+
 ## Privacy
 
 - Frames stay in memory and are never written to disk or sent anywhere.
+- The app connects to the internet to download models and to look for updates,
+  which can be turned off.
 - Online engines are off by default. When enabled, they receive text only.
 - The app keeps no logs. Translations are remembered in memory only.
 - Downloaded models are checked against known SHA-256 hashes before loading.

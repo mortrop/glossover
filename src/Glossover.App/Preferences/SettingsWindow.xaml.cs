@@ -55,6 +55,9 @@ public partial class SettingsWindow : Window
             Change(_settings with { InterfaceLanguage = code.Length == 0 ? null : code });
         };
 
+        VersionText.Text = $"Glossover {typeof(SettingsWindow).Assembly.GetName().Version!.ToString(3)}";
+        UpdateSwitch.IsChecked = settings.ChecksForUpdates;
+        UpdateSwitch.Click += (_, _) => Change(_settings with { ChecksForUpdates = UpdateSwitch.IsChecked == true });
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
         AutostartSwitch.Click += (_, _) => Autostart.IsEnabled = AutostartSwitch.IsChecked == true;
     }
