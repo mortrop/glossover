@@ -109,16 +109,14 @@ public partial class LiveWindow : Window
     {
         while (_target.Window is null or { IsOpen: true })
         {
-            var watch = Stopwatch.StartNew();
-            await StepAsync(cancellationToken);
-
             // Large areas take longer to capture, so they are checked less often
-            var wait = watch.Elapsed * 3;
+            var wait = await StepAsync(cancellationToken) * 4;
             await Task.Delay(wait > ShortestWait ? wait : ShortestWait, cancellationToken);
         }
     }
 
-    private async Task StepAsync(CancellationToken cancellationToken)
+    // Returns the time it took to take and check a picture, without reading it
+    private async Task<TimeSpan> StepAsync(CancellationToken cancellationToken)
     {
         var place = _target.Window?.Bounds ?? _target.Area;
         var hasMoved = place != _place;
@@ -132,7 +130,7 @@ public partial class LiveWindow : Window
         var isActive = isInView && !hasMoved && !_bar.ShowsOriginal;
         _bar.Visibility = isInView ? Visibility.Visible : Visibility.Hidden;
         Blocks.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
-        if (!isActive) return;
+        if (!isActive) return TimeSpan.Zero;
 
         if (_mustRestart)
         {
@@ -140,13 +138,16 @@ public partial class LiveWindow : Window
             _live.Reset();
         }
 
+        var watch = Stopwatch.StartNew();
         var frame = _buffer = await Task.Run(() => ScreenCapture.Take(place, _buffer), cancellationToken);
         var hasWork = await Task.Run(() => _live.Glance(frame), cancellationToken);
+        var cost = watch.Elapsed;
         ShowBlocks();
-        if (!hasWork) return;
+        if (!hasWork) return cost;
 
         await _process(_live, frame, cancellationToken);
         ShowBlocks();
+        return cost;
     }
 
     private void ShowBlocks()

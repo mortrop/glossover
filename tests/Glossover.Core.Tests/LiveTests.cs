@@ -220,7 +220,7 @@ public class LiveTests
 
         public void Clear() => _texts.Clear();
 
-        public IReadOnlyList<TextLine> Read(ImageFrame frame, CancellationToken cancellationToken)
+        public IReadOnlyList<TextLine> Read(ImageFrame frame, bool isQuick, CancellationToken cancellationToken)
         {
             clock.Advance(Cost);
             Readings++;

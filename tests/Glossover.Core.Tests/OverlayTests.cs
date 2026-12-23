@@ -138,7 +138,7 @@ public class OverlayTests
 
     private sealed class FakeReader(params TextLine[] lines) : ITextReader
     {
-        public IReadOnlyList<TextLine> Read(ImageFrame frame, CancellationToken cancellationToken) => lines;
+        public IReadOnlyList<TextLine> Read(ImageFrame frame, bool isQuick, CancellationToken cancellationToken) => lines;
 
         public void Dispose()
         {

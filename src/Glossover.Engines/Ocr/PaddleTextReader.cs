@@ -30,9 +30,10 @@ public sealed class PaddleTextReader : ITextReader
         _alphabet = ["", .. characters.TrimEnd('\n').Split('\n'), " "];
     }
 
-    public IReadOnlyList<TextLine> Read(ImageFrame frame, CancellationToken cancellationToken = default)
+    public IReadOnlyList<TextLine> Read(
+        ImageFrame frame, bool isQuick = false, CancellationToken cancellationToken = default)
     {
-        var areas = FindLines(frame);
+        var areas = isQuick ? FindLinesQuickly(frame) : FindLines(frame);
         var lines = new TextLine[areas.Count];
         var options = new ParallelOptions
         {
@@ -60,6 +61,19 @@ public sealed class PaddleTextReader : ITextReader
         int width = RoundUp(frame.Width), height = RoundUp(frame.Height);
         using var output = Run(_detector, ImageTensor.Copy(frame, width, height), width, height);
         return TextAreaFinder.Find(output[0].GetTensorDataAsSpan<float>(), width, frame.Bounds);
+    }
+
+    // Looks at a picture of half the size. Finding takes most of the time, and it does not
+    // need as many details as reading, which still uses the full picture.
+    private List<PixelRect> FindLinesQuickly(ImageFrame frame)
+    {
+        int halfWidth = (frame.Width + 1) / 2, halfHeight = (frame.Height + 1) / 2;
+        int width = RoundUp(halfWidth), height = RoundUp(halfHeight);
+        using var output = Run(_detector, ImageTensor.CopyHalf(frame, width, height), width, height);
+        return TextAreaFinder
+            .Find(output[0].GetTensorDataAsSpan<float>(), width, new PixelRect(0, 0, halfWidth, halfHeight))
+            .ConvertAll(area => new PixelRect(2 * area.X, 2 * area.Y, 2 * area.Width, 2 * area.Height)
+                .Intersect(frame.Bounds));
     }
 
     private TextLine ReadLine(ImageFrame frame, PixelRect area)

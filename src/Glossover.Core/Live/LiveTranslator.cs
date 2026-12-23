@@ -12,6 +12,7 @@ namespace Glossover.Core.Live;
 public sealed class LiveTranslator(TimeProvider clock)
 {
     private const int ReadingMargin = 32;
+    private const int LargeArea = 1_000_000;
     private static readonly TimeSpan LongestRest = TimeSpan.FromSeconds(1.5);
 
     private readonly List<TrackedText> _texts = [];
@@ -50,7 +51,7 @@ public sealed class LiveTranslator(TimeProvider clock)
         }
 
         UpdateVisible();
-        var rest = _cost * (isUrgent ? 1 : Visible.Count == 0 ? 4 : 8);
+        var rest = _cost * (isUrgent || Visible.Count == 0 ? 4 : 8);
         return clock.GetElapsedTime(_readAt) >= (rest < LongestRest ? rest : LongestRest);
     }
 
@@ -61,6 +62,7 @@ public sealed class LiveTranslator(TimeProvider clock)
         var pictures = new PictureTranslator(reader, translator);
 
         List<PixelRect> areas;
+        var isFirst = _known is null;
         if (_known is null)
         {
             _known = frame.Crop(frame.Bounds);
@@ -75,7 +77,9 @@ public sealed class LiveTranslator(TimeProvider clock)
 
         foreach (var area in areas)
         {
-            Match(pictures.Read(frame, area), area, frame);
+            // Behind a game or a video everything moves, so the whole screen is read again and again
+            var isQuick = !isFirst && area.Width * area.Height > LargeArea;
+            Match(pictures.Read(frame, area, isQuick), area, frame);
             frame.CopyTo(_known, area);
         }
 

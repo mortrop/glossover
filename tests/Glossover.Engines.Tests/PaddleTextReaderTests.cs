@@ -15,7 +15,7 @@ public class PaddleTextReaderTests
     {
         using var reader = await CreateReader();
 
-        var lines = reader.Read(Load("dialogue.png"), TestContext.Current.CancellationToken);
+        var lines = reader.Read(Load("dialogue.png"), cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(
             ["The guard at the north gate will not", "let you pass without a letter.", "Continue", "Settings"],
@@ -24,12 +24,26 @@ public class PaddleTextReaderTests
     }
 
     [Fact]
+    public async Task Quick_reading_finds_the_same()
+    {
+        using var reader = await CreateReader();
+        var picture = Load("dialogue.png");
+
+        var lines = reader.Read(picture, isQuick: true, TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            ["The guard at the north gate will not", "let you pass without a letter.", "Continue", "Settings"],
+            lines.Select(line => line.Text));
+        Assert.All(lines, line => Assert.Equal(line.Bounds, line.Bounds.Intersect(picture.Bounds)));
+    }
+
+    [Fact]
     public async Task Finds_nothing_in_an_empty_picture()
     {
         using var reader = await CreateReader();
 
         Assert.Empty(reader.Read(
-            new ImageFrame(new byte[50 * 30 * 4], 50, 30, 50 * 4), TestContext.Current.CancellationToken));
+            new ImageFrame(new byte[50 * 30 * 4], 50, 30, 50 * 4), cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -40,7 +54,7 @@ public class PaddleTextReaderTests
     {
         using var reader = await CreateReader(language);
 
-        var line = Assert.Single(reader.Read(Draw(text, font), TestContext.Current.CancellationToken));
+        var line = Assert.Single(reader.Read(Draw(text, font), cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(text, line.Text);
     }
