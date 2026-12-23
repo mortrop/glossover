@@ -23,6 +23,8 @@ public partial class TrayPanel : Window
     {
         InitializeComponent();
         Status.Text = status;
+        AreaKeys.Text = settings.AreaShortcut?.ToString();
+        LiveKeys.Text = settings.LiveShortcut?.ToString();
         LiveText.Text = isLive ? Strings.StopLive : Strings.TranslateLive;
         if (isLive)
         {
@@ -43,6 +45,8 @@ public partial class TrayPanel : Window
     public event Action? TranslateRequested;
 
     public event Action? LiveRequested;
+
+    public event Action? SettingsRequested;
 
     public event Action? QuitRequested;
 
@@ -118,6 +122,12 @@ public partial class TrayPanel : Window
     {
         Dismiss();
         LiveRequested?.Invoke();
+    }
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        Dismiss();
+        SettingsRequested?.Invoke();
     }
 
     private void OnQuitClick(object sender, RoutedEventArgs e) => QuitRequested?.Invoke();

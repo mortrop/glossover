@@ -16,7 +16,7 @@
                 <Border Style="{StaticResource BarSeparator}" />
                 <Button x:Name="OriginalButton" Style="{StaticResource BarButton}" Tag="&#xE890;"
                         Content="{x:Static services:Strings.Original}" Click="OnOriginalClick" />
-                <Button Style="{StaticResource BarExitButton}" Tag="Alt+W"
+                <Button x:Name="StopButton" Style="{StaticResource BarExitButton}"
                         Content="{x:Static services:Strings.Stop}" Click="OnStopClick" />
             </StackPanel>
         </controls:GlassPanel>

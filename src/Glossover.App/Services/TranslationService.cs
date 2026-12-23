@@ -20,6 +20,7 @@ public sealed class TranslationService : IDisposable
     private readonly SemaphoreSlim _loading = new(1);
     private PaddleTextReader? _reader;
     private ITranslator? _translator;
+    private bool _isReaderAccurate;
     private (string From, string To) _loaded;
     private string _status = "";
 
@@ -30,6 +31,12 @@ public sealed class TranslationService : IDisposable
         _idleTimer = new Timer(_ => UnloadIfFree());
     }
 
+    /// <summary>Whether to read with the larger model from now on.</summary>
+    public bool IsAccurate { get; set; }
+
+    /// <summary>The last text sent to <see cref="StatusChanged"/>.</summary>
+    public string Status => _status;
+
     /// <summary>Raised on any thread with a short text for the user.</summary>
     public event Action<string>? StatusChanged;
 
@@ -39,14 +46,27 @@ public sealed class TranslationService : IDisposable
         await _loading.WaitAsync();
         try
         {
-            if (_reader is not null && _loaded == (from, to))
+            var isAccurate = IsAccurate;
+            if (_reader is not null && _isReaderAccurate == isAccurate && _loaded == (from, to))
             {
                 SetStatus(Strings.Ready);
                 return;
             }
 
             SetStatus(Strings.Loading);
-            _reader ??= await LoadReaderAsync();
+            if (_reader is null || _isReaderAccurate != isAccurate)
+            {
+                var reader = await LoadReaderAsync(isAccurate);
+                _reader?.Dispose();
+                _reader = reader;
+                _isReaderAccurate = isAccurate;
+            }
+
+            if (_loaded == (from, to))
+            {
+                SetStatus(Strings.Ready);
+                return;
+            }
 
             // Two sets of models would take twice the memory
             _translator?.Dispose();
@@ -137,13 +157,14 @@ public sealed class TranslationService : IDisposable
         _loaded = default;
     }
 
-    private async Task<PaddleTextReader> LoadReaderAsync()
+    private async Task<PaddleTextReader> LoadReaderAsync(bool isAccurate)
     {
-        var detector = await _store.GetAsync(PaddleModels.Detector);
-        var recognizer = await _store.GetAsync(PaddleModels.FastRecognizer);
+        var detector = PaddleModels.Detector;
+        var recognizer = isAccurate ? PaddleModels.AccurateRecognizer : PaddleModels.FastRecognizer;
+        await _store.GetAllAsync([detector, recognizer], new DownloadStatus(this));
         return await Task.Run(() =>
         {
-            var reader = new PaddleTextReader(detector, recognizer);
+            var reader = new PaddleTextReader(_store.PathOf(detector), _store.PathOf(recognizer));
             // The first run is much slower, so do it before the user is waiting
             reader.Read(new ImageFrame(new byte[640 * 320 * 4], 640, 320, 640 * 4));
             return reader;

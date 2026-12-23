@@ -1,0 +1,128 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using Glossover.App.Controls;
+using Glossover.App.Services;
+using Glossover.Core.Imaging;
+using Glossover.Windows;
+
+namespace Glossover.App.Preferences;
+
+/// <summary>All settings except the languages, which are in the tray panel. Changes work at once.</summary>
+public partial class SettingsWindow : Window
+{
+    private const double ShadowMargin = 24;
+    private const int BlurFactor = 8;
+
+    private readonly Func<Shortcut, bool> _isFree;
+    private Settings _settings;
+
+    /// <param name="settings">Current settings.</param>
+    /// <param name="isFree">Checks that no other program uses a shortcut.</param>
+    public SettingsWindow(Settings settings, Func<Shortcut, bool> isFree)
+    {
+        InitializeComponent();
+        _settings = settings;
+        _isFree = isFree;
+
+        AreaBox.Shortcut = settings.AreaShortcut;
+        AreaBox.RecordingChanged += OnRecordingChanged;
+        AreaBox.Entered += shortcut =>
+        {
+            if (Accept(shortcut, _settings.LiveShortcut))
+                Change(_settings with { AreaShortcut = AreaBox.Shortcut = shortcut });
+        };
+        LiveBox.Shortcut = settings.LiveShortcut;
+        LiveBox.RecordingChanged += OnRecordingChanged;
+        LiveBox.Entered += shortcut =>
+        {
+            if (Accept(shortcut, _settings.AreaShortcut))
+                Change(_settings with { LiveShortcut = LiveBox.Shortcut = shortcut });
+        };
+
+        AccurateSwitch.IsChecked = settings.IsAccurate;
+        AccurateSwitch.Click += (_, _) => Change(_settings with { IsAccurate = AccurateSwitch.IsChecked == true });
+
+        LanguageOption[] languages =
+            [new("", Strings.SameAsWindows), LanguageOption.FromCode("en"), LanguageOption.FromCode("pl")];
+        LanguageList.ItemsSource = languages;
+        LanguageList.SelectedItem = languages.FirstOrDefault(
+            language => language.Code == settings.InterfaceLanguage, languages[0]);
+        LanguageList.SelectionChanged += (_, _) =>
+        {
+            var code = ((LanguageOption)LanguageList.SelectedItem).Code;
+            Change(_settings with { InterfaceLanguage = code.Length == 0 ? null : code });
+        };
+
+        AutostartSwitch.IsChecked = Autostart.IsEnabled;
+        AutostartSwitch.Click += (_, _) => Autostart.IsEnabled = AutostartSwitch.IsChecked == true;
+    }
+
+    /// <summary>Raised with the new settings after every change.</summary>
+    public event Action<Settings>? Changed;
+
+    /// <summary>True while the window waits for keys, so shortcuts must not work then.</summary>
+    public event Action<bool>? RecordingChanged;
+
+    /// <summary>Uses a blurred picture as the background of the window.</summary>
+    /// <param name="behind">What is on the screen under the whole window.</param>
+    public void SetBackdrop(ImageFrame behind)
+    {
+        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
+        Glass.Backdrop = Blur.Shrink(behind, BlurFactor, radius: 3).ToBitmap();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        UpdateLayout();
+        var area = WindowPlacement.GetBounds(new WindowInteropHelper(this).Handle);
+        if (!area.IsEmpty) SetBackdrop(ScreenCapture.Take(area));
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.Escape && !e.Handled) Close();
+    }
+
+    private void Change(Settings settings)
+    {
+        _settings = settings;
+        Changed?.Invoke(settings);
+    }
+
+    private void OnRecordingChanged(bool isRecording)
+    {
+        if (isRecording) ShowMessage(Strings.ShortcutHelp, isProblem: false);
+        RecordingChanged?.Invoke(isRecording);
+    }
+
+    private bool Accept(Shortcut? shortcut, Shortcut? other)
+    {
+        var problem = shortcut?.Problem switch
+        {
+            null => null,
+            ShortcutProblem.NeedsModifier => Strings.NeedsModifier,
+            ShortcutProblem.TypesLetters => Strings.TypesLetters,
+            ShortcutProblem.Reserved => Strings.Reserved,
+            _ when shortcut == other => Strings.UsedTwice,
+            _ when !_isFree(shortcut) => Strings.Taken,
+            _ => null,
+        };
+
+        ShowMessage(problem ?? Strings.ShortcutHelp, isProblem: problem is not null);
+        return problem is null;
+    }
+
+    private void ShowMessage(string text, bool isProblem)
+    {
+        ShortcutMessage.Text = text;
+        ShortcutMessage.Foreground = (Brush)FindResource(isProblem ? "Warning" : "SecondaryText");
+    }
+
+    private void OnDragStart(object sender, MouseButtonEventArgs e) => DragMove();
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+}

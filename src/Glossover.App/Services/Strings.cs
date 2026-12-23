@@ -5,7 +5,13 @@ namespace Glossover.App.Services;
 /// <summary>Texts of the interface, in English and Polish.</summary>
 public static class Strings
 {
-    private static readonly bool Polish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
+    private static bool Polish { get; set; } = IsPolish(null);
+
+    /// <summary>Changes the language of windows opened from now on. Null means the one of Windows.</summary>
+    public static void Use(string? language) => Polish = IsPolish(language);
+
+    private static bool IsPolish(string? language) =>
+        (language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) == "pl";
 
     public static string SelectHint => Polish ? "Przeciągnij po tekście lub kliknij okno" : "Drag over the text or click a window";
     public static string LiveHint => Polish ? "Na żywo: przeciągnij po tekście lub kliknij okno" : "Live: drag over the text or click a window";
@@ -35,5 +41,23 @@ public static class Strings
     public static string Downloading => Polish ? "Pobieranie" : "Downloading";
     public static string Offline => Polish ? "Brak połączenia" : "No connection";
     public static string NotSupported => Polish ? "Nieobsługiwana para" : "Unsupported pair";
-    public static string HotkeyTaken => Polish ? "Zajęty skrót Alt+Q lub Alt+W" : "Alt+Q or Alt+W is in use";
+    public static string Settings => Polish ? "Ustawienia" : "Settings";
+    public static string Shortcuts => Polish ? "Skróty klawiszowe" : "Shortcuts";
+    public static string PressKeys => Polish ? "Naciśnij skrót…" : "Press the keys…";
+    public static string NoShortcut => Polish ? "Brak" : "None";
+    public static string ShortcutHelp => Polish ? "Kliknij skrót, żeby go zmienić. Delete usuwa, Esc anuluje." : "Click a shortcut to change it. Delete removes it, Esc cancels.";
+    public static string NeedsModifier => Polish ? "Dodaj Alt, Ctrl lub Win, inaczej klawisz przestanie działać przy pisaniu." : "Add Alt, Ctrl or Win, or the key will stop working for typing.";
+    public static string TypesLetters => Polish ? "Ctrl+Alt to to samo co prawy Alt, którym pisze się np. „ą”. Wybierz inny skrót." : "Ctrl+Alt is the same as the right Alt, which types letters in many languages. Choose another one.";
+    public static string Reserved => Polish ? "Ten skrót jest potrzebny systemowi Windows." : "Windows needs this shortcut.";
+    public static string UsedTwice => Polish ? "Ten skrót ma już inna funkcja Glossovera." : "Glossover already uses this shortcut for something else.";
+    public static string Taken => Polish ? "Ten skrót jest zajęty przez inny program." : "Another program already uses this shortcut.";
+    public static string Reading => Polish ? "Odczyt tekstu" : "Text recognition";
+    public static string Accurate => Polish ? "Dokładniejszy odczyt" : "More accurate";
+    public static string AccurateHelp => Polish ? "Lepszy do japońskiego i ozdobnych czcionek, ale około 3 razy wolniejszy. Pobierze 21 MB." : "Better for Japanese and decorative fonts, but about 3 times slower. Downloads 21 MB.";
+    public static string General => Polish ? "Ogólne" : "General";
+    public static string InterfaceLanguage => Polish ? "Język aplikacji" : "App language";
+    public static string SameAsWindows => Polish ? "Jak w Windows" : "Same as Windows";
+    public static string Autostart => Polish ? "Uruchamiaj razem z Windows" : "Start with Windows";
+
+    public static string ShortcutTaken(string shortcut) => Polish ? $"Zajęty skrót {shortcut}" : $"{shortcut} is in use";
 }

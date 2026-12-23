@@ -45,6 +45,9 @@ public partial class LiveBar : Window
 
     public void BringToFront() => WindowPlacement.MoveTopmost(Handle, WindowPlacement.GetBounds(Handle));
 
+    /// <summary>Shows the keys that stop the translation on the stop button.</summary>
+    public void ShowShortcut(string? shortcut) => StopButton.Tag = shortcut;
+
     public void ShowProblem(string text)
     {
         Dot.Fill = Brushes.Orange;

@@ -37,7 +37,7 @@
                 <Button x:Name="AreaButton" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0" Height="36"
                         HorizontalContentAlignment="Stretch" Click="OnTranslateClick">
                     <DockPanel>
-                        <TextBlock Text="Alt+Q" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}"
+                        <TextBlock x:Name="AreaKeys" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}"
                                    Foreground="#CCFFFFFF" />
                         <TextBlock Text="{x:Static services:Strings.TranslateArea}" Style="{StaticResource Label}" />
                     </DockPanel>
@@ -45,10 +45,13 @@
                 <Button x:Name="LiveButton" Style="{StaticResource FlatButton}" Margin="0,4,0,0" Height="36"
                         HorizontalContentAlignment="Stretch" Click="OnLiveClick">
                     <DockPanel>
-                        <TextBlock Text="Alt+W" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" />
+                        <TextBlock x:Name="LiveKeys" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}" />
                         <TextBlock x:Name="LiveText" Style="{StaticResource Label}" />
                     </DockPanel>
                 </Button>
+                <Border Style="{StaticResource RowLine}" Margin="0,8,0,4" />
+                <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Settings}"
+                        HorizontalContentAlignment="Left" Click="OnSettingsClick" />
                 <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Quit}" Margin="0,0,0,-8"
                         HorizontalContentAlignment="Left" Click="OnQuitClick" />
             </StackPanel>

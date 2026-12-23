@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Glossover.App.Live;
+using Glossover.App.Preferences;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
@@ -13,9 +14,6 @@ namespace Glossover.App;
 /// <summary>Runs in the tray and connects the hotkey, the panel and the translation.</summary>
 public partial class App : Application
 {
-    private const int KeyQ = 0x51;
-    private const int KeyW = 0x57;
-
     // Time for a closed window to disappear from the screen
     private const int CloseDelay = 150;
 
@@ -31,6 +29,7 @@ public partial class App : Application
     private SnapshotWindow? _snapshot;
     private LiveWindow? _live;
     private TrayPanel? _panel;
+    private SettingsWindow? _settingsWindow;
     private string _status = Strings.Loading;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -43,7 +42,8 @@ public partial class App : Application
         }
 
         _settings = Settings.Load();
-        _translation = new TranslationService(_settings.ModelsFolder, IdleTime);
+        Strings.Use(_settings.InterfaceLanguage);
+        _translation = new TranslationService(_settings.ModelsFolder, IdleTime) { IsAccurate = _settings.IsAccurate };
         _translation.StatusChanged += status => Dispatcher.BeginInvoke(() => ShowStatus(status));
 
         using var stream = GetResourceStream(new Uri("Glossover.ico", UriKind.Relative)).Stream;
@@ -52,8 +52,7 @@ public partial class App : Application
 
         _messages = new HwndSource(new HwndSourceParameters("Glossover.Messages") { WindowStyle = 0 });
         _messages.AddHook(OnMessage);
-        _snapshotKey = Hotkey.TryRegister(_messages.Handle, HotkeyModifiers.Alt, KeyQ);
-        _liveKey = Hotkey.TryRegister(_messages.Handle, HotkeyModifiers.Alt, KeyW);
+        RegisterShortcuts();
 
         Prepare();
     }
@@ -61,8 +60,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _live?.Close();
-        _snapshotKey?.Dispose();
-        _liveKey?.Dispose();
+        ReleaseShortcuts();
         _messages?.Dispose();
         _icon?.Dispose();
         _translation?.Dispose();
@@ -84,6 +82,23 @@ public partial class App : Application
         }
 
         return 0;
+    }
+
+    private Hotkey? Register(Shortcut? shortcut) =>
+        shortcut is null ? null : Hotkey.TryRegister(_messages.Handle, shortcut.Modifiers, shortcut.VirtualKey);
+
+    private void RegisterShortcuts()
+    {
+        ReleaseShortcuts();
+        _snapshotKey = Register(_settings.AreaShortcut);
+        _liveKey = Register(_settings.LiveShortcut);
+    }
+
+    private void ReleaseShortcuts()
+    {
+        _snapshotKey?.Dispose();
+        _liveKey?.Dispose();
+        _snapshotKey = _liveKey = null;
     }
 
     private void TakeSnapshot(bool isForLive)
@@ -133,6 +148,7 @@ public partial class App : Application
                 return true;
             },
             token));
+        _live.ShowShortcut(_settings.LiveShortcut?.ToString());
         _live.Closed += (_, _) => _live = null;
         _live.Show();
     }
@@ -144,6 +160,7 @@ public partial class App : Application
         _panel = new TrayPanel(_settings, _status, _live is not null);
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
+        _panel.SettingsRequested += OpenSettings;
         _panel.LanguagesChanged += (from, to) =>
         {
             _settings = _settings with { From = from, To = to };
@@ -165,6 +182,67 @@ public partial class App : Application
         _panel.Show();
     }
 
+    private void OpenSettings()
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+
+        var window = _settingsWindow = new SettingsWindow(_settings, shortcut =>
+        {
+            using var hotkey = Register(shortcut);
+            return hotkey is not null;
+        });
+        window.RecordingChanged += isRecording =>
+        {
+            if (isRecording) ReleaseShortcuts();
+            else UseNewShortcuts();
+        };
+        window.Changed += ApplySettings;
+        window.Closed += (_, _) =>
+        {
+            _settingsWindow = null;
+
+            // The window may have been closed while it was waiting for keys
+            UseNewShortcuts();
+        };
+        window.Show();
+        window.Activate();
+    }
+
+    private void UseNewShortcuts()
+    {
+        RegisterShortcuts();
+        _live?.ShowShortcut(_settings.LiveShortcut?.ToString());
+        ShowStatus(_translation.Status);
+    }
+
+    private void ApplySettings(Settings settings)
+    {
+        var previous = _settings;
+
+        // The languages may have been changed in the tray panel in the meantime
+        _settings = settings with { From = previous.From, To = previous.To };
+        _settings.Save();
+
+        if (settings.InterfaceLanguage != previous.InterfaceLanguage)
+        {
+            Strings.Use(settings.InterfaceLanguage);
+            _settingsWindow?.Close();
+            OpenSettings();
+            Prepare();
+        }
+
+        if (settings.IsAccurate != previous.IsAccurate)
+        {
+            _translation.IsAccurate = settings.IsAccurate;
+            _live?.Restart();
+            Prepare();
+        }
+    }
+
     // Problems are shown as the status in the panel.
     private async void Prepare()
     {
@@ -179,7 +257,9 @@ public partial class App : Application
 
     private void ShowStatus(string status)
     {
-        _status = (_snapshotKey is null || _liveKey is null) && status == Strings.Ready ? Strings.HotkeyTaken : status;
+        var taken = _snapshotKey is null ? _settings.AreaShortcut : null;
+        taken ??= _liveKey is null ? _settings.LiveShortcut : null;
+        _status = taken is not null && status == Strings.Ready ? Strings.ShortcutTaken(taken.ToString()) : status;
         _panel?.ShowStatus(_status);
     }
 }

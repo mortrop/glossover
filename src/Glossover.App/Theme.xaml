@@ -11,6 +11,7 @@
     <SolidColorBrush x:Key="Control" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="Hover" Color="#29FFFFFF" />
     <SolidColorBrush x:Key="Pressed" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="Warning" Color="#FFB340" />
     <SolidColorBrush x:Key="Accent" Color="#2563EB" />
     <SolidColorBrush x:Key="AccentHover" Color="#3B74F0" />
     <SolidColorBrush x:Key="MenuBackground" Color="#F52A2A2E" />
@@ -148,6 +149,13 @@
         </Setter>
     </Style>
 
+    <!-- Shows a value that can be changed by clicking -->
+    <Style x:Key="ValueButton" TargetType="ButtonBase" BasedOn="{StaticResource FlatButton}">
+        <Setter Property="Background" Value="{StaticResource Control}" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="PrimaryButton" TargetType="ButtonBase" BasedOn="{StaticResource FlatButton}">
         <Setter Property="Background" Value="{StaticResource Accent}" />
         <Setter Property="Height" Value="36" />
@@ -170,6 +178,48 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style x:Key="Switch" TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="Track" Width="40" Height="24" CornerRadius="12" Background="#33FFFFFF">
+                        <Border x:Name="Knob" Width="20" Height="20" CornerRadius="10" Background="White"
+                                HorizontalAlignment="Left" Margin="2,0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rows of settings: a title above, one rounded group, lines between rows -->
+    <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="12,24,12,8" />
+    </Style>
+
+    <Style x:Key="Group" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="#14FFFFFF" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+
+    <Style x:Key="Row" TargetType="DockPanel">
+        <Setter Property="MinHeight" Value="48" />
+    </Style>
+
+    <Style x:Key="RowLine" TargetType="Border">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Divider}" />
     </Style>
 
     <Style x:Key="ThinScrollBar" TargetType="ScrollBar">
