@@ -17,7 +17,7 @@ BenchmarkDotNet.Artifacts/
 coverage*/
 
 # Downloaded OCR and translation models
-models/
+/models/
 *.onnx
 *.gguf
 
