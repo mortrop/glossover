@@ -34,7 +34,7 @@ internal static class TranslationText
             ? height
             : (original.Height - block.Source.LineHeight) / (block.Source.Lines.Count - 1) / scale;
 
-        var weight = block.IsBold ? FontWeights.Bold : FontWeights.Normal;
+        var weight = block.Source.IsBold ? FontWeights.Bold : FontWeights.Normal;
         var face = new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal);
         var text = new FormattedText(
             block.Translation, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 10, Brushes.Black, pixelsPerDip);

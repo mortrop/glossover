@@ -33,11 +33,8 @@ public class LetterStrokesTests
     public void Tells_bold_from_regular(string font, double size, bool isBold, bool isDark)
     {
         var frame = Draw("Load the last game", font, size, isBold, isDark);
-        var block = new TextBlock("Load the last game", frame.Bounds, [new TextLine("Load the last game", frame.Bounds)]);
-        var colors = TextColors.Sample(frame, frame.Bounds);
-        var fontSize = FontSizes.Estimate(frame, block, colors);
 
-        Assert.Equal(isBold, LetterStrokes.IsBold(frame, block, colors, fontSize));
+        Assert.Equal(isBold, LetterStrokes.IsBold(frame, new TextLine("Load the last game", frame.Bounds)));
     }
 
     [Theory]

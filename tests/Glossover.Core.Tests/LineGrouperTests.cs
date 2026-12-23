@@ -53,6 +53,30 @@ public class LineGrouperTests
                 Line("goes on", 1), Line("goes on", 1, x: 600)));
 
     [Fact]
+    public void Bold_heading_does_not_join_the_text_above() =>
+        Assert.Equal(
+            ["Choose what this program can see.", "Delete all my files"],
+            Group(
+                Line("Choose what this program can see.", 0) with { IsBold = false },
+                Line("Delete all my files", 1) with { IsBold = true }));
+
+    [Fact]
+    public void Sentence_with_bold_words_stays_whole() =>
+        Assert.Equal(
+            ["You will lose all your progress if you leave now."],
+            Group(
+                Line("You will lose all your progress", 0) with { IsBold = true },
+                Line("if you leave now.", 1) with { IsBold = false }));
+
+    [Fact]
+    public void Line_of_unknown_weight_can_join() =>
+        Assert.Equal(
+            ["You should go and speak to Margaret about it."],
+            Group(
+                Line("You should go and speak to", 0) with { IsBold = true },
+                Line("Margaret about it.", 1)));
+
+    [Fact]
     public void Centered_subtitles_are_joined() =>
         Assert.Equal(
             ["I told you not to go there, but you never listen."],

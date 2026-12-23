@@ -7,6 +7,8 @@ public sealed record TextBlock(string Text, PixelRect Bounds, IReadOnlyList<Text
 {
     public double LineHeight => Lines.Average(line => line.Bounds.Height);
 
+    public bool IsBold => Lines.Count(line => line.IsBold == true) > Lines.Count / 2;
+
     /// <summary>True for subtitles and other text with ragged edges on both sides.</summary>
     public bool IsCentered =>
         Lines.Count > 1
