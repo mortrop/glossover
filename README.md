@@ -62,14 +62,15 @@ installing it, use `dotnet run --project src/Glossover.App`.
 
 Games have to run in windowed or borderless mode.
 
-The [user guide](docs/guide.md) covers the rest: shortcuts, settings, the list of
-languages and what to do when something does not work.
+The [user guide](https://mortrop.github.io/glossover/start/first-steps/) covers the
+rest: shortcuts, settings, the list of languages and what to do when something does
+not work. It is also [in Polish](https://mortrop.github.io/glossover/pl/start/first-steps/).
 
 ## Privacy
 
 Pictures of the screen stay in memory and are never saved or sent. The app goes
 online only to download models and to look for updates. There is no telemetry.
-[Details](docs/guide.md#privacy)
+[Details](https://mortrop.github.io/glossover/reference/privacy/)
 
 ## Roadmap
 
@@ -85,7 +86,7 @@ online only to download models and to look for updates. There is no telemetry.
 
 ## Documentation
 
-- [User guide](docs/guide.md)
+- [User guide](https://mortrop.github.io/glossover/)
 - [Architecture](docs/architecture.md): how it works and why
 - [Contributing](CONTRIBUTING.md): building, tests and pull requests
 

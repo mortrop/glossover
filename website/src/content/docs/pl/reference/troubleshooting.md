@@ -1,0 +1,44 @@
+---
+title: Gdy coś nie działa
+description: Częste problemy i co z nimi zrobić.
+---
+
+## Skrót nic nie robi
+
+Może go używać inny program. W panelu jest wtedy napisane, że skrót jest zajęty. Wybierz inny
+w ustawieniach.
+
+## Nad grą nic się nie pojawia
+
+Przełącz grę z pełnego ekranu na tryb bez ramki albo okno. Przy wyłącznym pełnym ekranie
+Windows nie pozwala innym programom rysować nad grą.
+
+## „Nie znaleziono tekstu do przetłumaczenia”
+
+Sprawdź, czy język w panelu zgadza się z tekstem na ekranie. Liczby, linki i pojedyncze litery
+zostają bez zmian. Pionowego tekstu Glossover jeszcze nie czyta.
+
+## Słowa są źle odczytane
+
+Włącz w ustawieniach **Dokładniejszy odczyt** albo powiększ tekst. Najtrudniejsze jest pismo
+odręczne i mocno ozdobne czcionki.
+
+## Tłumaczenie jest złe
+
+Modele nie znają gry ani filmu, więc nazwy, żarty i pojedyncze słowa mogą wyjść dziwnie. Pomaga
+zaznaczanie całych zdań zamiast pojedynczych wierszy. Nazwy i słowa, które często wracają, możesz
+dodać do [słownika](/glossover/pl/guide/glossary/).
+
+## Tłumaczenie na żywo jest wolne
+
+Zaznacz mniejsze miejsce i wyłącz **Dokładniejszy odczyt**. Tekst jest tłumaczony dopiero, gdy
+przestaje się zmieniać, więc dialogi pisane litera po literze pojawiają się, gdy są całe.
+
+## „Brak połączenia”
+
+Nie udało się pobrać modeli dla nowej pary języków. Wcześniej pobrane języki nadal działają.
+
+## Windows ostrzega o nieznanym wydawcy
+
+Instalator nie ma jeszcze podpisu. Jeśli plik pochodzi z naszego
+repozytorium lub z Twojego komputera, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.

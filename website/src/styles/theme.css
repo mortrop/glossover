@@ -1,0 +1,64 @@
+/* The colours of the app: graphite glass and one blue */
+:root {
+  --sl-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --sl-color-accent-low: #172554;
+  --sl-color-accent: #2563eb;
+  --sl-color-accent-high: #a8c5ff;
+  --sl-color-gray-1: #ececf0;
+  --sl-color-gray-2: #c3c3ca;
+  --sl-color-gray-3: #8e8e98;
+  --sl-color-gray-4: #56565f;
+  --sl-color-gray-5: #37373e;
+  --sl-color-gray-6: #26262b;
+  --sl-color-black: #1a1a1e;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dbe6ff;
+  --sl-color-accent: #2563eb;
+  --sl-color-accent-high: #1e3a8a;
+  --sl-color-gray-1: #26262b;
+  --sl-color-gray-2: #37373e;
+  --sl-color-gray-3: #56565f;
+  --sl-color-gray-4: #8e8e98;
+  --sl-color-gray-5: #c3c3ca;
+  --sl-color-gray-6: #ececf0;
+  --sl-color-gray-7: #f6f6f8;
+  --sl-color-white: #1a1a1e;
+  --sl-color-black: #ffffff;
+}
+
+.sl-link-button.primary {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent);
+  color: white;
+}
+
+.sl-markdown-content img {
+  border-radius: 0.75rem;
+}
+
+/* The start page: the comparison follows the title without a gap */
+[data-has-hero] .hero {
+  padding-block: 3rem 2rem;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2rem 3rem;
+  margin-block: 3rem;
+}
+
+.sl-markdown-content .features > * {
+  margin: 0;
+}
+
+.features h2 {
+  font-size: var(--sl-text-lg);
+}
+
+.features p {
+  margin-top: 0.5rem;
+  color: var(--sl-color-gray-2);
+}

@@ -1,0 +1,21 @@
+---
+title: Settings
+description: What can be changed and what it means.
+---
+
+Open them from the tray panel.
+
+![The settings window and the tray panel](../../../../../assets/settings.png)
+
+- **Shortcuts.** Click a shortcut and press the new keys. **Delete** removes it
+  and **Esc** keeps the old one. A shortcut that belongs to Windows or to another
+  program cannot be used.
+- **More accurate.** A larger model for text recognition. It copes better with
+  decorative fonts, but takes about three times longer. It applies to languages in
+  Latin script and to simplified Chinese.
+- **Remembered apps.** Apps in which the live translation
+  [starts by itself](/glossover/guide/live/#remembering-an-app). The
+  list appears after you remember the first one.
+- **App language.** English or Polish.
+- **Start with Windows.** The app starts quietly in the tray.
+- **Automatic updates.** Looks for a new version once a day.
