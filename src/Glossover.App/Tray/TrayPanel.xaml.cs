@@ -49,9 +49,18 @@ public partial class TrayPanel : Window
 
     public event Action? SettingsRequested;
 
+    public event Action? UpdateRequested;
+
     public event Action? QuitRequested;
 
     public void ShowStatus(string status) => Status.Text = status;
+
+    /// <summary>Offers a new version that is ready to install.</summary>
+    public void OfferUpdate(string version)
+    {
+        UpdateButton.Content = Strings.InstallUpdate(version);
+        UpdateButton.Visibility = Visibility.Visible;
+    }
 
     /// <summary>Uses a blurred picture as the background of the panel.</summary>
     /// <param name="behind">What is on the screen under the whole window.</param>
@@ -130,6 +139,8 @@ public partial class TrayPanel : Window
         Dismiss();
         SettingsRequested?.Invoke();
     }
+
+    private void OnUpdateClick(object sender, RoutedEventArgs e) => UpdateRequested?.Invoke();
 
     private void OnQuitClick(object sender, RoutedEventArgs e) => QuitRequested?.Invoke();
 }

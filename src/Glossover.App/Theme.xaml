@@ -14,6 +14,7 @@
     <SolidColorBrush x:Key="Warning" Color="#FFB340" />
     <SolidColorBrush x:Key="Accent" Color="#2563EB" />
     <SolidColorBrush x:Key="AccentHover" Color="#3B74F0" />
+    <SolidColorBrush x:Key="AccentText" Color="#8AB4FF" />
     <SolidColorBrush x:Key="MenuBackground" Color="#F52A2A2E" />
 
     <Style x:Key="Label" TargetType="TextBlock">

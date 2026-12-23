@@ -20,8 +20,12 @@ public partial class App : Application
     private static readonly TimeSpan IdleTime = TimeSpan.FromMinutes(2);
 
     private readonly Mutex _instance = new(false, "Glossover.SingleInstance");
+
+    // Set by a second copy, which then quits
+    private readonly EventWaitHandle _openPanel = new(false, EventResetMode.AutoReset, "Glossover.OpenPanel");
     private Settings _settings = new();
     private TranslationService _translation = null!;
+    private UpdateService _updates = null!;
     private NotifyIcon _icon = null!;
     private HwndSource _messages = null!;
     private Hotkey? _snapshotKey;
@@ -32,11 +36,15 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private string _status = Strings.Loading;
 
+    /// <summary>Do not open the panel, because the app was not started by the user.</summary>
+    public bool IsQuiet { get; init; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         if (!_instance.WaitOne(0))
         {
+            _openPanel.Set();
             Shutdown();
             return;
         }
@@ -54,7 +62,14 @@ public partial class App : Application
         _messages.AddHook(OnMessage);
         RegisterShortcuts();
 
+        _updates = new UpdateService { IsEnabled = _settings.ChecksForUpdates };
+        _updates.Ready += () => Dispatcher.BeginInvoke(OfferUpdate);
+
+        ThreadPool.RegisterWaitForSingleObject(
+            _openPanel, (_, _) => Dispatcher.BeginInvoke(TogglePanel), null, Timeout.Infinite, executeOnlyOnce: false);
+
         Prepare();
+        if (!IsQuiet) TogglePanel();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -64,7 +79,9 @@ public partial class App : Application
         _messages?.Dispose();
         _icon?.Dispose();
         _translation?.Dispose();
+        _updates?.Dispose();
         _instance.Dispose();
+        _openPanel.Dispose();
         base.OnExit(e);
     }
 
@@ -161,6 +178,11 @@ public partial class App : Application
         _panel.Closed += (_, _) => _panel = null;
         _panel.QuitRequested += Shutdown;
         _panel.SettingsRequested += OpenSettings;
+        _panel.UpdateRequested += () =>
+        {
+            _updates.InstallAfterExit();
+            Shutdown();
+        };
         _panel.LanguagesChanged += (from, to) =>
         {
             _settings = _settings with { From = from, To = to };
@@ -179,7 +201,13 @@ public partial class App : Application
             await Task.Delay(CloseDelay);
             ToggleLive();
         };
+        OfferUpdate();
         _panel.Show();
+    }
+
+    private void OfferUpdate()
+    {
+        if (_updates.ReadyVersion is { } version) _panel?.OfferUpdate(version);
     }
 
     private void OpenSettings()
@@ -235,6 +263,7 @@ public partial class App : Application
             Prepare();
         }
 
+        _updates.IsEnabled = settings.ChecksForUpdates;
         if (settings.IsAccurate != previous.IsAccurate)
         {
             _translation.IsAccurate = settings.IsAccurate;

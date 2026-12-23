@@ -13,6 +13,7 @@ public sealed record Settings
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Glossover");
 
     private static readonly string DefaultPath = Path.Combine(DefaultFolder, "settings.json");
+    private static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public string From { get; init; } = "en";
@@ -29,7 +30,10 @@ public sealed record Settings
     /// <summary>Use the larger text recognition model.</summary>
     public bool IsAccurate { get; init; }
 
-    public string ModelsFolder { get; init; } = Path.Combine(DefaultFolder, "models");
+    /// <summary>Look for new versions on GitHub.</summary>
+    public bool ChecksForUpdates { get; init; } = true;
+
+    public string ModelsFolder { get; init; } = DefaultModelsFolder;
 
     public static Settings Load(string? path = null)
     {
@@ -51,6 +55,18 @@ public sealed record Settings
         // Never leaves a half-written file, even if the computer is turned off now
         File.WriteAllText(path + ".new", JsonSerializer.Serialize(this, Json));
         File.Move(path + ".new", path, overwrite: true);
+    }
+
+    /// <summary>Deletes models that the app has downloaded to its own folder.</summary>
+    public static void DeleteDownloadedModels()
+    {
+        try
+        {
+            Directory.Delete(DefaultModelsFolder, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static string SystemLanguage()

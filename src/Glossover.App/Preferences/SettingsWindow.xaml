@@ -16,6 +16,8 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Width="32" Padding="0"
                             Content="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="11"
                             AutomationProperties.Name="{x:Static services:Strings.Close}" Click="OnCloseClick" />
+                    <TextBlock x:Name="VersionText" DockPanel.Dock="Right" Style="{StaticResource SecondaryLabel}"
+                               Margin="0,0,12,0" />
                     <TextBlock Text="{x:Static services:Strings.Settings}" Style="{StaticResource Label}"
                                FontSize="17" FontWeight="SemiBold" Margin="12,0" />
                 </DockPanel>
@@ -68,6 +70,16 @@
                             <CheckBox x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
                                       AutomationProperties.Name="{x:Static services:Strings.Autostart}" />
                             <TextBlock Text="{x:Static services:Strings.Autostart}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <CheckBox x:Name="UpdateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                      Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.AutoUpdate}" />
+                            <StackPanel Margin="0,12">
+                                <TextBlock Text="{x:Static services:Strings.AutoUpdate}" Style="{StaticResource Label}" />
+                                <TextBlock Text="{x:Static services:Strings.AutoUpdateHelp}"
+                                           Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
                         </DockPanel>
                     </StackPanel>
                 </Border>

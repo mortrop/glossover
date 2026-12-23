@@ -59,5 +59,10 @@ public static class Strings
     public static string SameAsWindows => Polish ? "Jak w Windows" : "Same as Windows";
     public static string Autostart => Polish ? "Uruchamiaj razem z Windows" : "Start with Windows";
 
+    public static string AutoUpdate => Polish ? "Automatyczne aktualizacje" : "Automatic updates";
+    public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
+
+    public static string InstallUpdate(string version) => Polish ? $"Zainstaluj wersję {version}" : $"Install version {version}";
+
     public static string ShortcutTaken(string shortcut) => Polish ? $"Zajęty skrót {shortcut}" : $"{shortcut} is in use";
 }
