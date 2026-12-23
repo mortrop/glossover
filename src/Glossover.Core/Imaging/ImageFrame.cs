@@ -45,5 +45,13 @@ public sealed class ImageFrame
         return new ImageFrame(pixels, area.Width, area.Height, stride);
     }
 
+    /// <summary>Copies an area to the same place in a frame of the same size.</summary>
+    public void CopyTo(ImageFrame target, PixelRect area)
+    {
+        int start = area.X * BytesPerPixel, length = area.Width * BytesPerPixel;
+        for (var y = area.Y; y < area.Bottom; y++)
+            Row(y).Slice(start, length).CopyTo(target.Pixels.AsSpan(y * target.Stride + start));
+    }
+
     public ReadOnlySpan<byte> Row(int y) => Pixels.AsSpan(y * Stride, Width * BytesPerPixel);
 }
