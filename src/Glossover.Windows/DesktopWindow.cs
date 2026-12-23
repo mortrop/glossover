@@ -68,7 +68,8 @@ public sealed class DesktopWindow
                     Y = area.Y + area.Height * (2 * row + 1) / (2 * CoverChecks),
                 };
                 _ = GetWindowThreadProcessId(WindowFromPoint(point), out var process);
-                if (process != _process && ++covered > AllowedCovered) return false;
+                var isCovered = process != _process && process != Environment.ProcessId;
+                if (isCovered && ++covered > AllowedCovered) return false;
             }
         }
 

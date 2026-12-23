@@ -14,20 +14,31 @@ public static class ScreenCapture
     /// <summary>The same monitor without the taskbar.</summary>
     public static PixelRect CurrentWorkArea() => ToPixelRect(CurrentMonitorInfo().WorkArea);
 
+    /// <summary>The monitor that contains the middle of an area.</summary>
+    public static PixelRect MonitorOf(PixelRect area) => ToPixelRect(
+        InfoAt(new Point { X = area.X + area.Width / 2, Y = area.Y + area.Height / 2 }).Bounds);
+
     private static PixelRect ToPixelRect(Rect rect) =>
         PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom);
 
     private static MonitorInfo CurrentMonitorInfo()
     {
-        const uint nearest = 2;
         GetCursorPos(out var point);
+        return InfoAt(point);
+    }
+
+    private static MonitorInfo InfoAt(Point point)
+    {
+        const uint nearest = 2;
         var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         if (!GetMonitorInfo(MonitorFromPoint(point, nearest), ref info)) throw new Win32Exception();
         return info;
     }
 
     /// <summary>Takes a picture of any part of the desktop.</summary>
-    public static unsafe ImageFrame Take(PixelRect area)
+    /// <param name="area">What to capture.</param>
+    /// <param name="reuse">An old frame that may be overwritten if it has the same size.</param>
+    public static unsafe ImageFrame Take(PixelRect area, ImageFrame? reuse = null)
     {
         var header = new BitmapInfoHeader
         {
@@ -53,8 +64,11 @@ public static class ScreenCapture
             if (!copied) throw new Win32Exception(error);
 
             var stride = area.Width * ImageFrame.BytesPerPixel;
-            var pixels = new ReadOnlySpan<byte>(bits, stride * area.Height).ToArray();
-            return new ImageFrame(pixels, area.Width, area.Height, stride);
+            var frame = reuse is not null && (reuse.Width, reuse.Height) == (area.Width, area.Height)
+                ? reuse
+                : new ImageFrame(new byte[stride * area.Height], area.Width, area.Height, stride);
+            new ReadOnlySpan<byte>(bits, stride * area.Height).CopyTo(frame.Pixels);
+            return frame;
         }
         finally
         {
