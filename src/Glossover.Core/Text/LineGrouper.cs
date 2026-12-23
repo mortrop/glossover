@@ -11,13 +11,14 @@ public static class LineGrouper
 {
     private const double MaxHeightRatio = 1.4;
     private const double MaxGap = 0.9;
+    private const double MaxGapInRow = 0.25;
     private const int MinCharsOfWrappedLine = 20;
 
     public static IReadOnlyList<TextBlock> Group(IEnumerable<TextLine> lines)
     {
         var groups = new List<List<TextLine>>();
 
-        foreach (var line in lines.OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X))
+        foreach (var line in JoinRows(lines).OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X))
         {
             var group = groups
                 .Where(g => IsDirectlyBelow(g[^1], line) && Continues(g, line))
@@ -28,6 +29,40 @@ public static class LineGrouper
         }
 
         return groups.ConvertAll(ToBlock);
+    }
+
+    // Sometimes the words of one line are found separately
+    private static List<TextLine> JoinRows(IEnumerable<TextLine> lines)
+    {
+        var result = new List<TextLine>();
+        foreach (var line in lines.OrderBy(l => l.Bounds.X))
+        {
+            var index = result.FindIndex(left => IsNextInRow(left.Bounds, line.Bounds));
+            if (index < 0)
+            {
+                result.Add(line);
+                continue;
+            }
+
+            var before = result[index];
+            var text = new StringBuilder(before.Text.Trim());
+            Append(text, line.Text.Trim());
+            result[index] = new TextLine(
+                text.ToString(), before.Bounds.Union(line.Bounds), Math.Min(before.Confidence, line.Confidence));
+        }
+
+        return result;
+    }
+
+    private static bool IsNextInRow(PixelRect left, PixelRect right)
+    {
+        double small = Math.Min(left.Height, right.Height), large = Math.Max(left.Height, right.Height);
+        var gap = right.X - left.Right;
+        var shared = Math.Min(left.Bottom, right.Bottom) - Math.Max(left.Y, right.Y);
+        return large <= small * MaxHeightRatio
+            && shared >= 0.7 * small
+            && gap >= -large // the areas have margins, so they can overlap
+            && gap <= MaxGapInRow * large;
     }
 
     private static bool IsDirectlyBelow(TextLine above, TextLine below)

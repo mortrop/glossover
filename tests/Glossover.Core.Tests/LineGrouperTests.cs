@@ -73,5 +73,18 @@ public class LineGrouperTests
             Group(Line("北の門の衛兵は通", 0), Line("してくれません", 1)));
 
     [Fact]
+    public void Words_found_separately_are_joined()
+    {
+        TextLine[] words =
+        [
+            new("game", new PixelRect(83, 118, 60, 21)),
+            new("Load", new PixelRect(39, 118, 54, 18)),
+            new("Help", new PixelRect(160, 118, 54, 18)),
+        ];
+
+        Assert.Equal(["Load game", "Help"], Group(words));
+    }
+
+    [Fact]
     public void No_lines_give_no_blocks() => Assert.Empty(Group());
 }
