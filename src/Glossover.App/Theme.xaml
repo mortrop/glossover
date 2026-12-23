@@ -221,7 +221,7 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Back" CornerRadius="8" Background="{StaticResource Control}" BorderThickness="1"
                             BorderBrush="Transparent">
-                        <Grid Margin="8,0">
+                        <Grid Margin="8,6">
                             <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Margin="3,0"
                                        Style="{StaticResource Label}" Foreground="{StaticResource SecondaryText}"
                                        Visibility="Collapsed" />

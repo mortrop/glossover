@@ -76,7 +76,8 @@ online only to download models and to look for updates. There is no telemetry.
 - [x] Settings, installer and automatic updates
 - [x] Languages and place remembered for each app
 - [x] Glossaries
-- [ ] Correcting translations and history
+- [x] Correcting translations
+- [ ] History of translations
 - [ ] Optional online engines and larger local models
 - [ ] Release 1.0
 

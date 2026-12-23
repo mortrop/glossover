@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Glossover.App.Services;
 using Glossover.Core.Imaging;
+using Glossover.Core.Translation;
 using Glossover.Windows;
 
 namespace Glossover.App.Snapshot;
@@ -47,6 +48,9 @@ public sealed class SnapshotWindow : Window
     /// <summary>The user chose what to translate live. In screen coordinates.</summary>
     public event Action<Target>? LiveRequested;
 
+    /// <summary>The user has written a better translation of one text.</summary>
+    public event Action<Term>? Corrected;
+
     private nint Handle => new WindowInteropHelper(this).Handle;
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -62,6 +66,7 @@ public sealed class SnapshotWindow : Window
             FocusVisualStyle = null,
         };
         view.CloseRequested += Close;
+        view.Corrected += term => Corrected?.Invoke(term);
         view.LiveRequested += target =>
         {
             Close();
