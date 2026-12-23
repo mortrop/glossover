@@ -9,6 +9,7 @@
         <Canvas x:Name="Blocks" IsHitTestVisible="False" />
         <Path x:Name="Shade" Fill="#66000000" IsHitTestVisible="False" />
         <Path x:Name="Outline" Stroke="#D9FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+        <Path x:Name="BlockOutline" Stroke="{StaticResource AccentHover}" StrokeThickness="2" IsHitTestVisible="False" />
 
         <Grid x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0" Cursor="Arrow">
             <Border Style="{StaticResource BarShadow}" />
@@ -46,6 +47,24 @@
                         </StackPanel>
                         <Button Style="{StaticResource BarExitButton}" Tag="Esc" Click="OnCloseClick"
                                 Content="{x:Static services:Strings.Close}" />
+                    </StackPanel>
+                </controls:GlassPanel>
+            </Grid>
+            <Grid x:Name="Editor" Visibility="Hidden" Cursor="Arrow" Width="400">
+                <Border Style="{StaticResource BarShadow}" />
+                <controls:GlassPanel x:Name="EditorGlass" Padding="8" CornerRadius="16">
+                    <StackPanel>
+                        <TextBlock x:Name="EditorSource" Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis" MaxHeight="64" Margin="12,8" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="32"
+                                    VerticalAlignment="Bottom" Margin="8,0,0,0"
+                                    Content="{x:Static services:Strings.Save}"
+                                    Click="OnSaveClick" />
+                            <TextBox x:Name="EditorBox" Cursor="IBeam" Height="NaN" MinHeight="32" MaxHeight="120"
+                                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     AutomationProperties.Name="{x:Static services:Strings.Translation}" />
+                        </DockPanel>
                     </StackPanel>
                 </controls:GlassPanel>
             </Grid>

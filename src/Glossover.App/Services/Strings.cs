@@ -60,6 +60,8 @@ public static class Strings
     public static string Glossary => Polish ? "Słownik" : "Glossary";
     public static string GlossaryHelp => Polish ? "Nazwy i słowa, które mają być zawsze tłumaczone po Twojemu. Kliknij wpis, żeby go poprawić." : "Names and words that should always be translated your way. Click an entry to change it.";
     public static string NoTerms => Polish ? "Nie ma jeszcze żadnych wpisów" : "No entries yet";
+    public static string Save => Polish ? "Zapisz" : "Save";
+    public static string AddedToGlossary => Polish ? "Dodano do słownika" : "Added to the glossary";
     public static string Add => Polish ? "Dodaj" : "Add";
     public static string Import => Polish ? "Importuj" : "Import";
     public static string Export => Polish ? "Eksportuj" : "Export";

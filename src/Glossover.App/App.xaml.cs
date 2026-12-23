@@ -164,6 +164,7 @@ public partial class App : Application
             DesktopWindow.All(),
             isForLive,
             (picture, token) => _translation.TranslateAsync(picture, from, to, token));
+        _snapshot.Corrected += term => _glossaries.Save(from, to, _glossaries.Load(from, to).With([term]));
         _snapshot.LiveRequested += target =>
         {
             _stoppedApp = null;

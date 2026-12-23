@@ -40,6 +40,9 @@ Press **Alt+Q**. The screen freezes, and you can:
 | | Live | Keeps translating this place live |
 | **Esc** | Close | Closes the translation |
 
+To correct a translation, click it, write your own and press **Enter**. It goes to
+the [glossary](#glossary), so the same text will be translated your way next time.
+
 ## Translating live
 
 Press **Alt+W** and mark a place in the same way. The translation appears over

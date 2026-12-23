@@ -8,6 +8,7 @@ using Glossover.App.Controls;
 using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
+using Glossover.Core.Translation;
 
 namespace Glossover.App.Snapshot;
 
@@ -35,6 +36,8 @@ public partial class SnapshotView : UserControl
     private Rect _selection;
     private Target? _hovered;
     private Target? _chosen;
+    private PixelRect _area;
+    private TranslatedBlock? _edited;
 
     /// <param name="picture">The whole monitor.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
@@ -60,13 +63,14 @@ public partial class SnapshotView : UserControl
 
         HintText.Text = isForLive ? Strings.LiveHint : Strings.SelectHint;
         Picture.Source = picture.ToBitmap();
-        HintGlass.Backdrop = ToolbarGlass.Backdrop =
+        HintGlass.Backdrop = ToolbarGlass.Backdrop = EditorGlass.Backdrop =
             Blur.Shrink(picture, BlurFactor, radius: 3).ToBitmap();
         SizeChanged += (_, _) => UpdateSelection(_selection);
         LayoutUpdated += (_, _) =>
         {
             AlignBackdrop(HintGlass);
             AlignBackdrop(ToolbarGlass);
+            AlignBackdrop(EditorGlass);
         };
         Shade.BeginAnimation(OpacityProperty, Fade(0, 1));
     }
@@ -75,6 +79,9 @@ public partial class SnapshotView : UserControl
 
     /// <summary>The user wants to keep translating this place. Relative to the picture.</summary>
     public event Action<Target>? LiveRequested;
+
+    /// <summary>The user has written a better translation of one text.</summary>
+    public event Action<Term>? Corrected;
 
     /// <summary>Marks a place and translates it, or passes it on for live translation.</summary>
     public async Task SelectAsync(Target target)
@@ -87,7 +94,7 @@ public partial class SnapshotView : UserControl
             return;
         }
 
-        var area = target.Area;
+        var area = _area = target.Area;
         _work.Cancel();
         _work = new CancellationTokenSource();
         var token = _work.Token;
@@ -117,7 +124,13 @@ public partial class SnapshotView : UserControl
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (Toolbar.IsMouseOver || Hint.IsMouseOver) return;
+        if (Toolbar.IsMouseOver || Hint.IsMouseOver || Editor.IsMouseOver) return;
+        if (_edited is not null)
+        {
+            CloseEditor();
+            return;
+        }
+
         _dragStart = e.GetPosition(this);
         CaptureMouse();
     }
@@ -128,6 +141,7 @@ public partial class SnapshotView : UserControl
         if (_dragStart is not { } start)
         {
             if (_chosen is null && !Hint.IsMouseOver) Hover(e.GetPosition(this));
+            else if (_edited is null) OutlineBlock(BlockAt(e.GetPosition(this)));
             return;
         }
 
@@ -139,6 +153,7 @@ public partial class SnapshotView : UserControl
         _chosen = null;
         _hovered = null;
         Blocks.Children.Clear();
+        OutlineBlock(null);
         Hint.Visibility = Visibility.Collapsed;
         Toolbar.Visibility = Visibility.Hidden;
         UpdateSelection(area);
@@ -155,6 +170,7 @@ public partial class SnapshotView : UserControl
         if (Math.Abs(end.X - start.X) < MinSelection || Math.Abs(end.Y - start.Y) < MinSelection)
         {
             if (_hovered is { } window) await SelectAsync(window);
+            else if (BlockAt(end) is { } block) OpenEditor(block);
             else CloseRequested?.Invoke();
             return;
         }
@@ -173,7 +189,12 @@ public partial class SnapshotView : UserControl
     protected override async void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Escape) CloseRequested?.Invoke();
+        if (_edited is not null)
+        {
+            if (e.Key == Key.Escape) CloseEditor();
+            else if (e.Key == Key.Enter) SaveCorrection();
+        }
+        else if (e.Key == Key.Escape) CloseRequested?.Invoke();
         else if (e.Key == Key.Space && !e.IsRepeat) Peek(true);
         else if (e.Key == Key.Enter) await SelectAsync(new Target(_picture.Bounds));
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) CopyResult();
@@ -182,7 +203,7 @@ public partial class SnapshotView : UserControl
     protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
-        if (e.Key == Key.Space) Peek(false);
+        if (e.Key == Key.Space && _edited is null) Peek(false);
     }
 
     private static DoubleAnimation Fade(double from, double to) =>
@@ -204,15 +225,80 @@ public partial class SnapshotView : UserControl
     private void ShowResult(IReadOnlyList<TranslatedBlock> result, PixelRect area)
     {
         _result = result;
+        DrawBlocks(area);
+        Blocks.BeginAnimation(OpacityProperty, Fade(0, 1));
+        ShowStatus(result.Count == 0 ? Strings.NothingFound : _languages, canUse: result.Count > 0);
+    }
+
+    private void DrawBlocks(PixelRect area)
+    {
         Blocks.Children.Clear();
-        foreach (var block in result)
+        foreach (var block in _result)
         {
             Blocks.Children.Add(TranslationText.Create(
                 block, area.X, area.Y, _scale, VisualTreeHelper.GetDpi(this).PixelsPerDip));
         }
+    }
 
-        Blocks.BeginAnimation(OpacityProperty, Fade(0, 1));
-        ShowStatus(result.Count == 0 ? Strings.NothingFound : _languages, canUse: result.Count > 0);
+    private TranslatedBlock? BlockAt(Point point)
+    {
+        if (Toolbar.IsMouseOver) return null;
+        var pixel = new PixelRect((int)(point.X * _scale) - _area.X, (int)(point.Y * _scale) - _area.Y, 1, 1);
+        return _result.FirstOrDefault(block => !block.Area.Intersect(pixel).IsEmpty);
+    }
+
+    private void OutlineBlock(TranslatedBlock? block)
+    {
+        Cursor = block is null ? Cursors.Cross : Cursors.Hand;
+        BlockOutline.Data = block is null ? null : new RectangleGeometry(PlaceOf(block), Corner / 2, Corner / 2);
+    }
+
+    private Rect PlaceOf(TranslatedBlock block)
+    {
+        var place = block.Area.Offset(_area.X, _area.Y).Inflate(2, 2);
+        return new Rect(place.X / _scale, place.Y / _scale, place.Width / _scale, place.Height / _scale);
+    }
+
+    private void OpenEditor(TranslatedBlock block)
+    {
+        _edited = block;
+        OutlineBlock(block);
+        EditorSource.Text = block.Source.Text;
+        EditorBox.Text = block.Translation;
+        Editor.Visibility = Visibility.Visible;
+        Editor.UpdateLayout();
+        PlaceNear(PlaceOf(block), Editor);
+        EditorBox.Focus();
+        EditorBox.SelectAll();
+    }
+
+    private void CloseEditor()
+    {
+        _edited = null;
+        OutlineBlock(null);
+        Editor.Visibility = Visibility.Hidden;
+        Focus();
+    }
+
+    private void SaveCorrection()
+    {
+        var translation = EditorBox.Text.Trim();
+        if (_edited is not { } edited || translation.Length == 0) return;
+        CloseEditor();
+        if (translation == edited.Translation) return;
+
+        _result = [.. _result.Select(block =>
+            block.Source.Text == edited.Source.Text ? block with { Translation = translation } : block)];
+        DrawBlocks(_area);
+        try
+        {
+            Corrected?.Invoke(new Term(edited.Source.Text, translation));
+            Status.Text = Strings.AddedToGlossary;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Status.Text = Strings.FileFailed;
+        }
     }
 
     private void ShowStatus(string text, bool canUse)
@@ -232,17 +318,19 @@ public partial class SnapshotView : UserControl
         PlaceToolbar();
     }
 
-    // Below the selection, above it when there is no room, or inside when it fills the screen
-    private void PlaceToolbar()
-    {
-        double width = Toolbar.ActualWidth, height = Toolbar.ActualHeight;
-        var x = _selection.Left + (_selection.Width - width) / 2;
-        var y = _selection.Bottom + Gap;
-        if (y + height + Gap > ActualHeight) y = _selection.Top - Gap - height;
-        if (y < Gap) y = _selection.Bottom - Gap - height;
+    private void PlaceToolbar() => PlaceNear(_selection, Toolbar);
 
-        Canvas.SetLeft(Toolbar, Math.Round(Math.Max(Gap, Math.Min(x, ActualWidth - width - Gap))));
-        Canvas.SetTop(Toolbar, Math.Round(y));
+    // Below the place, above it when there is no room, or inside when it fills the screen
+    private void PlaceNear(Rect place, FrameworkElement panel)
+    {
+        double width = panel.ActualWidth, height = panel.ActualHeight;
+        var x = place.Left + (place.Width - width) / 2;
+        var y = place.Bottom + Gap;
+        if (y + height + Gap > ActualHeight) y = place.Top - Gap - height;
+        if (y < Gap) y = place.Bottom - Gap - height;
+
+        Canvas.SetLeft(panel, Math.Round(Math.Max(Gap, Math.Min(x, ActualWidth - width - Gap))));
+        Canvas.SetTop(panel, Math.Round(y));
     }
 
     private void AlignBackdrop(GlassPanel panel)
@@ -284,6 +372,8 @@ public partial class SnapshotView : UserControl
     {
         if (_chosen is { } target) LiveRequested?.Invoke(target);
     }
+
+    private void OnSaveClick(object sender, RoutedEventArgs e) => SaveCorrection();
 
     private void OnPeekStart(object sender, MouseButtonEventArgs e) => Peek(true);
 
