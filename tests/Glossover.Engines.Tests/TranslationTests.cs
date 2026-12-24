@@ -5,6 +5,8 @@ namespace Glossover.Engines.Tests;
 
 public class TranslationTests
 {
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
     [Fact]
     public void Pairs_without_a_direct_model_go_through_English()
     {
@@ -20,9 +22,9 @@ public class TranslationTests
     public async Task Translates_several_texts_in_order()
     {
         using var translator = await FirefoxTranslator.CreateAsync(
-            "en", "pl", TestModels.Store, cancellationToken: TestContext.Current.CancellationToken);
+            "en", "pl", TestModels.Store, cancellationToken: Token);
 
-        var result = translator.Translate(["The door is locked.", "I need a doctor."]);
+        var result = translator.Translate(["The door is locked.", "I need a doctor."], Token);
 
         Assert.Equal(2, result.Count);
         Assert.Contains("drzwi", result[0], StringComparison.OrdinalIgnoreCase);
@@ -34,10 +36,10 @@ public class TranslationTests
     {
         using var translator = new TermTranslator(
             await FirefoxTranslator.CreateAsync(
-                "en", "pl", TestModels.Store, cancellationToken: TestContext.Current.CancellationToken),
+                "en", "pl", TestModels.Store, cancellationToken: Token),
             new Glossary([new("Shrine", "Kapliczka"), new("Hollow Knight", "Hollow Knight")]));
 
-        var result = translator.Translate(["Go to the Shrine.", "The Hollow Knight is waiting in the old tower."]);
+        var result = translator.Translate(["Go to the Shrine.", "The Hollow Knight is waiting in the old tower."], Token);
 
         Assert.Contains("Kapliczk", result[0]);
         Assert.Contains("Hollow Knight", result[1]);
@@ -55,16 +57,16 @@ public class TranslationTests
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                 File.Copy(
                     await TestModels.Store.GetAsync(
-                        file, cancellationToken: TestContext.Current.CancellationToken),
+                        file, cancellationToken: Token),
                     copy);
             }
 
             using var translator = await FirefoxTranslator.CreateAsync(
                 "en", "pl", new(folder, new HttpClient()),
-                cancellationToken: TestContext.Current.CancellationToken);
+                cancellationToken: Token);
 
             Assert.Contains(
-                "drzwi", translator.Translate(["The door is locked."])[0], StringComparison.OrdinalIgnoreCase);
+                "drzwi", translator.Translate(["The door is locked."], Token)[0], StringComparison.OrdinalIgnoreCase);
         }
         finally
         {

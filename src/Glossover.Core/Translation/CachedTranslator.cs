@@ -10,7 +10,7 @@ public sealed class CachedTranslator(ITranslator engine, PhraseBook phrases, int
     private readonly Dictionary<string, LinkedListNode<(string Text, string Translation)>> _cache = [];
     private readonly LinkedList<(string Text, string Translation)> _recent = new();
 
-    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts)
+    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         lock (_lock)
         {
@@ -23,7 +23,7 @@ public sealed class CachedTranslator(ITranslator engine, PhraseBook phrases, int
             var missing = texts.Distinct().Where(text => !found.ContainsKey(text)).ToList();
             if (missing.Count > 0)
             {
-                var translations = engine.Translate(missing.ConvertAll(PrepareCase));
+                var translations = engine.Translate(missing.ConvertAll(PrepareCase), cancellationToken);
                 for (var i = 0; i < missing.Count; i++)
                 {
                     found[missing[i]] = RestoreCase(missing[i], translations[i]);

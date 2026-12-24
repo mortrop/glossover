@@ -87,6 +87,13 @@ offline on an ordinary CPU and need 30 to 70 MB per direction. Pairs without a
 direct model go through English, which costs some quality for pairs such as Japanese to Polish.
 Other engines can be added behind the same interface.
 
+**Online translation: the chat format of OpenAI.** Most services and programs that run
+models on the user's own computer understand it, so one engine covers them all. The texts go
+as a numbered JSON object, which even small models return complete, and a text that
+is missing is asked for again. Thinking is turned off, because it makes a translation of one
+subtitle take seconds. When the service fails, the offline models translate and the
+service is tried again after half a minute.
+
 **Glossary: own words inside the source text.** The engine has a dictionary, but it
 replaces words by alignment, which leaves remains of longer names. The models copy
 words that they do not know and often inflect them correctly, so the translation

@@ -32,7 +32,7 @@ public sealed class FirefoxTranslator : ITranslator
             cancellationToken);
     }
 
-    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts)
+    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         if (texts.Count == 0) return [];
         lock (_lock) return [.. _service.Translate(texts)];

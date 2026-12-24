@@ -4,6 +4,8 @@ namespace Glossover.Core.Tests;
 
 public class TermTranslatorTests
 {
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
     [Theory]
     [InlineData("Go to the Shrine now.", "Go to the Kapliczka now.")]
     [InlineData("shrine", "Kapliczka")]
@@ -16,7 +18,7 @@ public class TermTranslatorTests
     {
         var engine = new Engine(sent => sent);
 
-        Assert.Equal([expected], Create(engine).Translate([text]));
+        Assert.Equal([expected], Create(engine).Translate([text], Token));
     }
 
     [Fact]
@@ -24,7 +26,7 @@ public class TermTranslatorTests
     {
         var engine = new Engine(sent => sent.Replace("Kapliczka", "Kapliczki"));
 
-        Assert.Equal(["Go to Kapliczki"], Create(engine).Translate(["Go to Shrine"]));
+        Assert.Equal(["Go to Kapliczki"], Create(engine).Translate(["Go to Shrine"], Token));
         Assert.Equal(1, engine.Calls);
     }
 
@@ -35,7 +37,7 @@ public class TermTranslatorTests
 
         Assert.Equal(
             ["Go to Kapliczka", "Nothing here", "X7 and Kapliczka"],
-            Create(engine).Translate(["Go to Shrine", "Nothing here", "X7 and Shrine"]));
+            Create(engine).Translate(["Go to Shrine", "Nothing here", "X7 and Shrine"], Token));
         Assert.Equal(2, engine.Calls);
     }
 
@@ -44,7 +46,7 @@ public class TermTranslatorTests
     {
         var engine = new Engine(_ => "nothing useful");
 
-        Assert.Equal(["nothing useful"], Create(engine).Translate(["Go to Shrine"]));
+        Assert.Equal(["nothing useful"], Create(engine).Translate(["Go to Shrine"], Token));
     }
 
     private static TermTranslator Create(ITranslator engine) => new(engine, new Glossary(
@@ -57,7 +59,7 @@ public class TermTranslatorTests
     {
         public int Calls { get; private set; }
 
-        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts)
+        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
         {
             Calls++;
             return [.. texts.Select(translate)];
