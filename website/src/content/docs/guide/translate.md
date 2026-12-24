@@ -22,3 +22,5 @@ Press **Alt+Q**. The screen freezes, and you can:
 
 To correct a translation, click it, write your own and press **Enter**. It goes to
 the [glossary](/glossover/guide/glossary/), so the same text will be translated your way next time.
+
+![A small box for correcting a translated paragraph](../../../../../assets/correct.png)

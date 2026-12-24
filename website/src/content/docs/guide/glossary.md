@@ -8,6 +8,8 @@ They are used in whole sentences too, and the ending is often adjusted to the
 sentence: with the entry *Shrine → Kapliczka*, "Go to the Shrine" becomes "Idź do
 Kapliczki".
 
+![The glossary with names and their translations](../../../../../assets/glossary.png)
+
 - To keep a name in the original, enter the same text twice, for example *Hollow
   Knight → Hollow Knight*.
 - Letter case does not matter, except for abbreviations such as *US*.
