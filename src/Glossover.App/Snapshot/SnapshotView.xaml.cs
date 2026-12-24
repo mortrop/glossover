@@ -247,10 +247,11 @@ public partial class SnapshotView : UserControl
     private void DrawBlocks(PixelRect area)
     {
         Blocks.Children.Clear();
-        foreach (var block in _result)
+        var limit = new PixelRect(0, 0, area.Width, area.Height);
+        foreach (var element in TranslationOverlay.Draw(_result, limit, _scale, usesPlates: false))
         {
-            Blocks.Children.Add(TranslationText.Create(
-                block, area.X, area.Y, _scale, VisualTreeHelper.GetDpi(this).PixelsPerDip));
+            TranslationOverlay.Move(element, area.X / _scale, area.Y / _scale);
+            Blocks.Children.Add(element);
         }
     }
 

@@ -55,6 +55,56 @@ public class LineGrouperTests
             Group(Line("New game", 0), Line("Load game", 1), Line("Settings", 2), Line("Exit", 3)));
 
     [Fact]
+    public void Long_entries_of_a_list_stay_separate()
+    {
+        string[] tasks =
+        [
+            "Return the stolen sword to the smith",
+            "Collect five healing herbs in the wood",
+            "Speak to the guard at the northern gate",
+        ];
+
+        Assert.Equal(tasks, Group([.. tasks.Select((task, row) => Line(task, row))]));
+    }
+
+    [Fact]
+    public void Lines_of_a_chat_stay_separate()
+    {
+        string[] lines =
+        [
+            "You receive item: [Red Mageweave Bag]",
+            "You receive item: [Red Mageweave Bag]",
+            "You receive loot: [Tough Hunk of Bread]",
+        ];
+
+        Assert.Equal(lines, Group([.. lines.Select((line, row) => Line(line, row))]));
+    }
+
+    [Fact]
+    public void Numbered_titles_stay_separate()
+    {
+        string[] titles = ["43 The Ogres of the Old Mountain", "45 A New Cloak", "46 Return to the Witch Doctor"];
+
+        Assert.Equal(titles, Group([.. titles.Select((title, row) => Line(title, row))]));
+    }
+
+    [Fact]
+    public void German_paragraph_is_joined() =>
+        Assert.Single(Group(
+            Line("Die Wache am Tor lässt dich ohne", 0),
+            Line("Brief des Kapitäns im Hafen nicht", 1),
+            Line("Durch das Tor gehen.", 2)));
+
+    [Fact]
+    public void Paragraph_with_a_name_at_the_start_of_a_line_is_joined() =>
+        Assert.Single(Group(
+            Line("You should go and speak to", 0), Line("Margaret or perhaps to the", 1), Line("guard about it.", 2)));
+
+    [Fact]
+    public void Number_after_a_sentence_stays_separate() =>
+        Assert.Equal(["40 We have been robbed!", "41"], Group(Line("40 We have been robbed!", 0), Line("41", 1)));
+
+    [Fact]
     public void Two_speakers_stay_separate() =>
         Assert.Equal(
             ["- Where have you been all day?", "- At the harbour, as usual."],

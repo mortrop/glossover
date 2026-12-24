@@ -16,13 +16,21 @@ internal static class TranslationText
     private const double Corner = 3;
     private const double PlateCorner = 8;
     private const double MinPlateFont = 14;
+    private const double MinCrowdedFont = 9;
+    private const double NarrowLine = 1.1;
+
+    private static readonly Thickness WidePadding = new(12, 4, 12, 4);
+    private static readonly Thickness NarrowPadding = new(6, 0, 6, 0);
     private const double MinPlateLimit = 320;
 
     private static readonly Brush PlateBrush = new Rgb(20, 20, 24).ToBrush();
     private static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
 
-    public static FrameworkElement Create(
-        TranslatedBlock block, int offsetX, int offsetY, double scale, double pixelsPerDip)
+    /// <param name="block">What to draw.</param>
+    /// <param name="room">The cover must not be higher, in physical pixels.</param>
+    /// <param name="lineRoom">The most space that one line should take, in physical pixels.</param>
+    /// <param name="scale">Physical pixels per WPF unit.</param>
+    public static FrameworkElement Create(TranslatedBlock block, PixelRect room, double lineRoom, double scale)
     {
         var original = block.Source.Bounds;
         double width = block.Area.Width / scale, height = original.Height / scale;
@@ -42,8 +50,10 @@ internal static class TranslationText
         var weight = block.Source.IsBold ? FontWeights.Bold : FontWeights.Normal;
         var face = new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal);
         var text = new FormattedText(
-            block.Translation, CultureInfo.CurrentUICulture, direction, face, 10, Brushes.Black, pixelsPerDip);
+            block.Translation, CultureInfo.CurrentUICulture, direction, face, 10, Brushes.Black, pixelsPerDip: scale);
         var largest = block.FontSize / scale;
+        double roomTop = room.Y / scale, roomHeight = room.Height / scale;
+        if (isLabel) largest = Math.Min(largest, lineRoom / scale / NarrowLine);
         var size = largest;
         for (; size > largest * MinShrink; size -= 0.5)
         {
@@ -83,7 +93,14 @@ internal static class TranslationText
         }
 
         // Letters like "g" need room even if the original had none of them
-        var coverHeight = Math.Max(height, size * Font.LineSpacing);
+        var coverHeight = Math.Min(roomHeight, Math.Max(height, size * Font.LineSpacing));
+        if (isLabel)
+        {
+            // Between close neighbours the empty space of the font sticks out of the cover
+            var extra = Math.Min(0, (coverHeight - size * Font.LineSpacing) / 2);
+            label.Margin = new Thickness(padding, extra, padding, extra);
+        }
+
         var needed = isLabel ? text.WidthIncludingTrailingWhitespace + 2 * padding + 1 : width;
         var cover = new Border
         {
@@ -95,51 +112,98 @@ internal static class TranslationText
         };
         var left = original.X / scale;
         if (TextDirection.Of(block.Source.Text) == FlowDirection.RightToLeft) left = original.Right / scale - cover.Width;
-        Canvas.SetLeft(cover, offsetX / scale + left);
-        Canvas.SetTop(cover, (offsetY + original.Y) / scale - (coverHeight - height) / 2);
+        Canvas.SetLeft(cover, left);
+        Canvas.SetTop(cover, KeepIn(original.Y / scale - (coverHeight - height) / 2, coverHeight, roomTop, roomHeight));
         return cover;
     }
+
+    /// <summary>How much wider than the original a plate may be on each side, in WPF units.</summary>
+    public static double PlateGrowth(double width) => Math.Max(width * 1.5, MinPlateLimit) - width;
 
     /// <summary>
     /// Draws a translation on a dark plate. Used over moving pictures, where a cover in
     /// the colour of the background would never fit.
     /// </summary>
     /// <param name="block">What to draw.</param>
+    /// <param name="room">The plate must not be larger, in physical pixels.</param>
+    /// <param name="lineRoom">The most space that one line should take, in physical pixels.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
-    /// <param name="availableWidth">Width of the translated place, in WPF units.</param>
-    public static FrameworkElement CreatePlate(TranslatedBlock block, double scale, double availableWidth)
+    /// <param name="isInColumn">Whether other texts above or below start at the same edge.</param>
+    public static FrameworkElement CreatePlate(
+        TranslatedBlock block, PixelRect room, double lineRoom, double scale, bool isInColumn)
     {
-        var original = block.Source.Bounds;
+        var original = block.Source.Bounds.Intersect(room);
         double width = original.Width / scale, height = original.Height / scale;
+        double roomWidth = room.Width / scale, roomHeight = room.Height / scale;
+        var direction = TextDirection.Of(block.Translation);
+        var isCentered = block.Source.Lines.Count == 1 ? !isInColumn : block.Source.CanBeCentered;
+
+        // The letters begin where the original ones did, if both languages begin on the left
+        var keepsEdge = !isCentered && direction == FlowDirection.LeftToRight
+            && TextDirection.Of(block.Source.Text) == FlowDirection.LeftToRight;
+        var text = new TextBlock
+        {
+            Text = block.Translation,
+            FontFamily = Font,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = Brushes.White,
+            TextWrapping = TextWrapping.Wrap,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            FlowDirection = direction,
+            TextAlignment = isCentered ? TextAlignment.Center : TextAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         var plate = new Border
         {
             Background = PlateBrush,
-            CornerRadius = new CornerRadius(PlateCorner),
-            Padding = new Thickness(12, 4, 12, 4),
-            MinWidth = width,
             MinHeight = height,
-            MaxWidth = Math.Max(width, Math.Min(availableWidth, Math.Max(width * 1.5, MinPlateLimit))),
-            Child = new TextBlock
-            {
-                Text = block.Translation,
-                FontFamily = Font,
-                FontSize = Math.Max(MinPlateFont, block.FontSize / scale),
-                FontWeight = FontWeights.SemiBold,
-                Foreground = Brushes.White,
-                TextWrapping = TextWrapping.Wrap,
-                FlowDirection = TextDirection.Of(block.Translation),
-                TextAlignment = TextAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
+            MaxWidth = Math.Min(roomWidth, width + PlateGrowth(width)),
+            Child = text,
         };
 
-        plate.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var size = plate.DesiredSize;
-        var left = original.X / scale + (width - size.Width) / 2;
-        Canvas.SetLeft(plate, Math.Max(0, Math.Min(left, availableWidth - size.Width)));
-        Canvas.SetTop(plate, original.Y / scale + (height - size.Height) / 2);
+        // Between close neighbours first the edges become thinner, then the letters smaller
+        var preferred = Math.Floor(Math.Min(Math.Max(MinPlateFont, block.FontSize / scale), lineRoom / scale / NarrowLine));
+        var smallest = Math.Min(MinCrowdedFont, preferred);
+        for (var size = preferred; ; size = Math.Max(smallest, size - 1))
+        {
+            text.FontSize = size;
+            if ((!isInColumn && Fits(WidePadding, PlateCorner)) || Fits(NarrowPadding, Corner)) break;
+            if (size > smallest) continue;
+            plate.MaxHeight = Math.Max(roomHeight, height);
+            Fits(NarrowPadding, Corner);
+            break;
+        }
+
+        bool Fits(Thickness padding, double corner)
+        {
+            plate.Padding = padding;
+            plate.MinWidth = Math.Min(plate.MaxWidth, keepsEdge ? width + padding.Left : width);
+            plate.CornerRadius = new CornerRadius(corner);
+
+            // Letters do not need all the space that the font leaves above and below them
+            text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+            text.LineHeight = Math.Ceiling(text.FontSize * (padding.Top > 0 ? Font.LineSpacing : NarrowLine));
+            plate.Measure(new Size(roomWidth, double.PositiveInfinity));
+            return plate.DesiredSize.Height <= roomHeight + 0.5
+                && LongestWord(text) + padding.Left + padding.Right <= plate.MaxWidth;
+        }
+
+        double needed = plate.DesiredSize.Width, x = original.X / scale;
+        var left = keepsEdge ? x - plate.Padding.Left : x + (width - needed) / 2;
+        var top = original.Y / scale + (height - plate.DesiredSize.Height) / 2;
+        Canvas.SetLeft(plate, KeepIn(left, needed, room.X / scale, roomWidth));
+        Canvas.SetTop(plate, KeepIn(top, plate.DesiredSize.Height, room.Y / scale, roomHeight));
         return plate;
     }
+
+    // Words must not be broken in the middle
+    private static double LongestWord(TextBlock text) => new FormattedText(
+        text.Text, CultureInfo.CurrentUICulture, text.FlowDirection,
+        new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch),
+        text.FontSize, text.Foreground, pixelsPerDip: 1).MinWidth;
+
+    private static double KeepIn(double start, double length, double roomStart, double roomLength) =>
+        Math.Max(roomStart, Math.Min(start, roomStart + roomLength - length));
 
     private static int LineCount(FormattedText text) =>
         (int)Math.Round(text.Height / (text.Baseline / Font.Baseline * Font.LineSpacing));

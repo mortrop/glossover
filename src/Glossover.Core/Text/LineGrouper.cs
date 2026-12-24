@@ -13,15 +13,21 @@ public static class LineGrouper
     private const double MaxGap = 0.9;
     private const double MaxGapInRow = 0.25;
     private const int MinCharsOfWrappedLine = 20;
+    private const int MinCjkCharsOfWrappedLine = 6;
+    private const int MinEntries = 3;
 
     public static IReadOnlyList<TextBlock> Group(IEnumerable<TextLine> lines)
     {
         var groups = new List<List<TextLine>>();
+        var ordered = JoinRows(lines).OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X).ToList();
+        var entries = FindEntries(ordered);
 
-        foreach (var line in JoinRows(lines).OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X))
+        foreach (var line in ordered)
         {
             var group = groups
-                .Where(g => IsDirectlyBelow(g[^1], line) && Continues(g, line))
+                .Where(g => IsDirectlyBelow(g[^1], line)
+                    && !(entries.Contains(g[^1]) && entries.Contains(line))
+                    && Continues(g, line))
                 .MinBy(g => line.Bounds.Y - g[^1].Bounds.Bottom);
 
             if (group is null) groups.Add([line]);
@@ -29,6 +35,63 @@ public static class LineGrouper
         }
 
         return groups.ConvertAll(ToBlock);
+    }
+
+    /// <summary>
+    /// Finds lists such as tasks in a game or lines of a chat. They look like a wrapped paragraph
+    /// when all entries have a similar length, but there every line would not begin with a
+    /// capital letter.
+    /// </summary>
+    private static HashSet<TextLine> FindEntries(List<TextLine> lines)
+    {
+        var entries = new HashSet<TextLine>(ReferenceEqualityComparer.Instance);
+        var free = lines.Where(IsEntry).ToList();
+        while (free.Count > 0)
+        {
+            var list = new List<TextLine> { free[0] };
+            free.RemoveAt(0);
+            while (free.Find(line => IsInNextRow(list[^1].Bounds, line.Bounds)) is { } next)
+            {
+                list.Add(next);
+                free.Remove(next);
+            }
+
+            if (IsList(list)) entries.UnionWith(list);
+        }
+
+        return entries;
+    }
+
+    // In German every second word can have a capital letter, so capitals alone are not enough
+    private static bool IsList(List<TextLine> lines)
+    {
+        if (lines.Count < MinEntries) return false;
+
+        var words = lines.ConvertAll(line => line.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var others = words.SelectMany(line => line.Skip(1)).ToList();
+        var capitals = others.Count(word => char.IsUpper(word[0]));
+        if (capitals * 4 <= others.Count || words.Zip(words.Skip(1)).Any(pair => pair.First[0] == pair.Second[0])) return true;
+
+        var width = lines.Max(line => line.Bounds.Width);
+        return lines.Zip(lines.Skip(1)).Any(pair => !IsFull(pair.First, pair.Second, width));
+    }
+
+    // A number, a bullet or a bracket can come first
+    private static bool IsEntry(TextLine line)
+    {
+        var text = line.Text.Trim();
+        return text.FirstOrDefault(char.IsLetter) is var first && char.IsUpper(first) && !",;-–—".Contains(text[^1]);
+    }
+
+    // Unlike lines of a paragraph, entries can start at different places
+    private static bool IsInNextRow(PixelRect above, PixelRect below)
+    {
+        double small = Math.Min(above.Height, below.Height), large = Math.Max(above.Height, below.Height);
+        var gap = below.Y - above.Bottom;
+        var shared = Math.Min(above.Right, below.Right) - Math.Max(above.X, below.X);
+        return large <= small * MaxHeightRatio
+            && gap >= -0.4 * small && gap <= MaxGap * large
+            && shared * 2 >= Math.Min(above.Width, below.Width);
     }
 
     // Sometimes the words of one line are found separately
@@ -94,18 +157,25 @@ public static class LineGrouper
         if ("-–—•*".Contains(below[0])) return false;
         if (char.IsLower(below[0])) return true;
 
+        // A number after a whole sentence belongs to something else
+        if (!below.Any(char.IsLetter) && ".!?…".Contains(above[^1])) return false;
+
         // A heading next to ordinary text
         if (group[^1].IsBold is { } isBold && next.IsBold == !isBold) return false;
 
         // The line above was wrapped only if the next word did not fit in it.
         var blockWidth = Math.Max(group.Max(l => l.Bounds.Width), next.Bounds.Width);
-        var charWidth = (double)next.Bounds.Width / below.Length;
-        if (IsCjk(below[0]))
-            return above.Length >= 6 && group[^1].Bounds.Width + 2 * charWidth > blockWidth;
+        return above.Length >= (IsCjk(below[0]) ? MinCjkCharsOfWrappedLine : MinCharsOfWrappedLine)
+            && IsFull(group[^1], next, blockWidth);
+    }
 
-        var firstWord = below.IndexOf(' ') is var space and > 0 ? space : below.Length;
-        return above.Length >= MinCharsOfWrappedLine
-            && group[^1].Bounds.Width + (firstWord + 1) * charWidth > blockWidth;
+    // Tells whether the first word of the next line would not fit at the end of this one
+    private static bool IsFull(TextLine line, TextLine next, int blockWidth)
+    {
+        var text = next.Text.TrimStart();
+        var charWidth = (double)next.Bounds.Width / text.Length;
+        var firstWord = IsCjk(text[0]) ? 1 : text.IndexOf(' ') is var space and > 0 ? space : text.Length;
+        return line.Bounds.Width + (firstWord + 1) * charWidth > blockWidth;
     }
 
     private static TextBlock ToBlock(List<TextLine> lines)
