@@ -55,6 +55,8 @@ public partial class TrayPanel : Window
 
     public event Action? HistoryRequested;
 
+    public event Action? OnlineRequested;
+
     public event Action? SettingsRequested;
 
     public event Action? UpdateRequested;
@@ -158,6 +160,12 @@ public partial class TrayPanel : Window
     {
         Close();
         HistoryRequested?.Invoke();
+    }
+
+    private void OnOnlineClick(object sender, RoutedEventArgs e)
+    {
+        Close();
+        OnlineRequested?.Invoke();
     }
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)

@@ -34,6 +34,7 @@ export default defineConfig({
           page('guide/reply', 'Write a reply', 'Pisanie odpowiedzi'),
           page('guide/glossary', 'Glossary', 'Słownik'),
           page('guide/history', 'History', 'Historia'),
+          page('guide/online', 'Online translation', 'Tłumaczenie online'),
           page('guide/settings', 'Settings', 'Ustawienia'),
         ]),
         group('Good to know', 'Warto wiedzieć', [

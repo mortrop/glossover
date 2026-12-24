@@ -63,6 +63,8 @@
                         HorizontalContentAlignment="Left" Click="OnGlossaryClick" />
                 <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.History}"
                         HorizontalContentAlignment="Left" Click="OnHistoryClick" />
+                <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Online}"
+                        HorizontalContentAlignment="Left" Click="OnOnlineClick" />
                 <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Settings}"
                         HorizontalContentAlignment="Left" Click="OnSettingsClick" />
                 <Button Style="{StaticResource FlatButton}" Content="{x:Static services:Strings.Quit}" Margin="0,0,0,-8"

@@ -30,7 +30,8 @@ text larger. Handwriting and heavily decorated fonts are the hardest.
 The offline models know nothing about the game or
 the film, so names, jokes and single words can come out strange. Marking whole
 sentences instead of single lines helps. Names and words that come back often can
-be added to the [glossary](/glossover/guide/glossary/).
+be added to the [glossary](/glossover/guide/glossary/). A language model can be used
+instead in [online translation](/glossover/guide/online/).
 
 ## Live translation is slow
 

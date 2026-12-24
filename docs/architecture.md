@@ -120,6 +120,8 @@ Uninstalling removes downloaded models from the default folder and keeps setting
 - Frames stay in memory and are never written to disk or sent anywhere.
 - The app connects to the internet to download models and to look for updates,
   which can be turned off.
-- Online engines are off by default. When enabled, they receive text only.
+- Online translation is off by default. When enabled, the service receives text only, over
+  https. Keys are encrypted by Windows and tied to the address of the service, so a changed
+  address never gets the key of another one.
 - The app keeps no logs. Translations are remembered in memory only.
 - Downloaded models are checked against known SHA-256 hashes before loading.

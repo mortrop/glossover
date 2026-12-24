@@ -1,0 +1,99 @@
+<controls:GlassWindow x:Class="Glossover.App.Preferences.OnlineWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="clr-namespace:Glossover.App.Controls"
+                      xmlns:services="clr-namespace:Glossover.App.Services"
+                      Title="{x:Static services:Strings.Online}">
+    <!-- The margin leaves room for the shadow -->
+    <Grid Margin="24" Width="480">
+        <Border Style="{StaticResource BarShadow}" />
+        <controls:GlassPanel x:Name="Glass" Padding="16" CornerRadius="16">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Width="32" Padding="0"
+                            Content="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                            AutomationProperties.Name="{x:Static services:Strings.Close}" Click="OnCloseClick" />
+                    <TextBlock Text="{x:Static services:Strings.Online}" Style="{StaticResource Label}"
+                               FontSize="17" FontWeight="SemiBold" Margin="12,0" />
+                </DockPanel>
+
+                <Border Style="{StaticResource Group}" Margin="0,16,0,0">
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="OnlineSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                  Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.TranslateOnline}" />
+                        <StackPanel Margin="0,12">
+                            <TextBlock Text="{x:Static services:Strings.TranslateOnline}" Style="{StaticResource Label}" />
+                            <TextBlock Text="{x:Static services:Strings.OnlineHelp}" Style="{StaticResource SecondaryLabel}"
+                                       TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <!-- Always one line high, so that the window does not jump -->
+                <TextBlock x:Name="Message" Style="{StaticResource SecondaryLabel}" MinHeight="16" Margin="12,8,12,0"
+                           TextTrimming="CharacterEllipsis" />
+
+                <TextBlock Text="{x:Static services:Strings.Connection}" Style="{StaticResource GroupTitle}"
+                           Margin="12,16,12,8" />
+                <Border Style="{StaticResource Group}">
+                    <StackPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <ComboBox x:Name="ServiceList" DockPanel.Dock="Right" Width="264"
+                                      AutomationProperties.Name="{x:Static services:Strings.Service}" />
+                            <TextBlock Text="{x:Static services:Strings.Service}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="AddressBox" DockPanel.Dock="Right" Width="264"
+                                     AutomationProperties.Name="{x:Static services:Strings.Address}" />
+                            <TextBlock Text="{x:Static services:Strings.Address}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBox x:Name="ModelBox" DockPanel.Dock="Right" Width="264"
+                                     AutomationProperties.Name="{x:Static services:Strings.Model}" />
+                            <TextBlock Text="{x:Static services:Strings.Model}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <PasswordBox x:Name="KeyBox" DockPanel.Dock="Right" Width="264"
+                                         AutomationProperties.Name="{x:Static services:Strings.Key}" />
+                            <StackPanel x:Name="SavedKey" DockPanel.Dock="Right" Orientation="Horizontal">
+                                <TextBlock Text="{x:Static services:Strings.KeySaved}" Style="{StaticResource SecondaryLabel}" />
+                                <Button Style="{StaticResource ValueButton}" MinWidth="0" Margin="16,0,0,0"
+                                        Content="{x:Static services:Strings.Remove}" Click="OnRemoveKeyClick" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Static services:Strings.Key}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <DockPanel Margin="12,4,0,0">
+                    <Button x:Name="KeyPageButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}"
+                            Foreground="{StaticResource AccentText}" VerticalAlignment="Top" Margin="8,0,0,0"
+                            Content="{x:Static services:Strings.GetKey}" Click="OnKeyPageClick" />
+                    <!-- Services have notes of different length -->
+                    <TextBlock x:Name="ServiceHelp" Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap"
+                               MinHeight="48" Margin="0,4,0,0" />
+                </DockPanel>
+
+                <TextBlock Text="{x:Static services:Strings.Usage}" Style="{StaticResource GroupTitle}"
+                           Margin="12,16,12,8" />
+                <Border Style="{StaticResource Group}">
+                    <StackPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="UsedText" DockPanel.Dock="Right" Style="{StaticResource Label}" />
+                            <TextBlock Text="{x:Static services:Strings.ThisMonth}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <ComboBox x:Name="LimitList" DockPanel.Dock="Right" Width="160" DisplayMemberPath="Name"
+                                      AutomationProperties.Name="{x:Static services:Strings.MonthlyLimit}" />
+                            <TextBlock Text="{x:Static services:Strings.MonthlyLimit}" Style="{StaticResource Label}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{x:Static services:Strings.LimitHelp}" Style="{StaticResource SecondaryLabel}"
+                           TextWrapping="Wrap" Margin="12,8,12,0" />
+            </StackPanel>
+        </controls:GlassPanel>
+    </Grid>
+</controls:GlassWindow>
