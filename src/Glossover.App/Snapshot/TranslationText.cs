@@ -93,7 +93,9 @@ internal static class TranslationText
             Height = coverHeight,
             Child = label,
         };
-        Canvas.SetLeft(cover, (offsetX + original.X) / scale);
+        var left = original.X / scale;
+        if (TextDirection.Of(block.Source.Text) == FlowDirection.RightToLeft) left = original.Right / scale - cover.Width;
+        Canvas.SetLeft(cover, offsetX / scale + left);
         Canvas.SetTop(cover, (offsetY + original.Y) / scale - (coverHeight - height) / 2);
         return cover;
     }

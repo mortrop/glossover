@@ -1,16 +1,22 @@
+using System.Text.RegularExpressions;
 using Glossover.Core.Imaging;
 using Glossover.Core.Text;
 
 namespace Glossover.Core.Overlay;
 
 /// <summary>Estimates how large the letters of a text are, in pixels per em.</summary>
-public static class FontSizes
+public static partial class FontSizes
 {
     // Typical proportions of a sans serif font, as parts of the font size
     private const double CapitalHeight = 0.71;
     private const double SmallHeight = 0.52;
     private const double Descent = 0.21;
     private const double CjkHeight = 0.88;
+
+    private const double ArabicTallHeight = 0.75;
+    private const double ArabicSmallHeight = 0.55;
+    private const double ArabicDescent = 0.25;
+    private const double ArabicDotDescent = 0.17;
 
     // Used when letters cannot be told apart from the background
     private const double AreaToFont = 0.72;
@@ -64,11 +70,24 @@ public static class FontSizes
 
     private static double InkHeight(string text)
     {
+        if (ReadingDirection.IsRightToLeft(text)) return ArabicInkHeight(text);
         if (text.Any(c => c >= '\u2e80')) return CjkHeight;
         var hasTall = text.Any(c => char.IsUpper(c) || char.IsDigit(c) || "bdfhijklt!?()/".Contains(c));
         var hasDescent = text.Any("gjpqy()".Contains);
         return (hasTall ? CapitalHeight : SmallHeight) + (hasDescent ? Descent : 0);
     }
+
+    private static double ArabicInkHeight(string text)
+    {
+        var hasTall = text.Any(c => char.IsDigit(c) || "اأإآلكکگطظ".Contains(c));
+        var hasDots = text.Any("بپيیجچإ".Contains);
+        return (hasTall ? ArabicTallHeight : ArabicSmallHeight)
+            + (DeepArabicLetter().IsMatch(text) ? ArabicDescent : hasDots ? ArabicDotDescent : 0);
+    }
+
+    // Many letters have a tail only at the end of a word
+    [GeneratedRegex(@"[رزژوؤ]|[جچحخعغيىینمقلسشصض]\b")]
+    private static partial Regex DeepArabicLetter();
 
     private static double Median(IEnumerable<double> values)
     {

@@ -45,8 +45,10 @@ public static class LineGrouper
             }
 
             var before = result[index];
-            var text = new StringBuilder(before.Text.Trim());
-            Append(text, line.Text.Trim());
+            var isReversed = ReadingDirection.IsRightToLeft(before.Text) || ReadingDirection.IsRightToLeft(line.Text);
+            var (first, second) = isReversed ? (line, before) : (before, line);
+            var text = new StringBuilder(first.Text.Trim());
+            Append(text, second.Text.Trim());
             result[index] = before with
             {
                 Text = text.ToString(),
@@ -78,9 +80,11 @@ public static class LineGrouper
         var gap = b.Y - a.Bottom;
         if (gap < -0.4 * small || gap > MaxGap * large) return false;
 
-        var sameLeftEdge = Math.Abs(a.X - b.X) <= large;
+        var sameStart = ReadingDirection.IsRightToLeft(below.Text)
+            ? Math.Abs(a.Right - b.Right) <= large
+            : Math.Abs(a.X - b.X) <= large;
         var sameCenter = Math.Abs(a.X + a.Right - b.X - b.Right) / 2 <= large;
-        return sameLeftEdge || sameCenter;
+        return sameStart || sameCenter;
     }
 
     private static bool Continues(List<TextLine> group, TextLine next)

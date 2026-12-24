@@ -33,6 +33,22 @@ public class LineGrouperTests
             Group(Line("You should go and speak to", 0), Line("Margaret about it.", 1)));
 
     [Fact]
+    public void Lines_that_start_on_the_right_are_joined()
+    {
+        const string First = "الحارس لن يسمح لك بالمرور من", Second = "هنا بدون رسالة";
+
+        var block = Assert.Single(LineGrouper.Group(
+            [Line(First, 0, x: 100), Line(Second, 1, x: 100 + 10 * (First.Length - Second.Length))]));
+
+        Assert.Equal($"{First} {Second}", block.Text);
+        Assert.False(block.IsCentered);
+    }
+
+    [Fact]
+    public void Parts_of_a_row_are_joined_from_the_right() =>
+        Assert.Equal(["ابحث عن المفتاح"], Group(Line("المفتاح", 0), Line("ابحث عن", 0, x: 72)));
+
+    [Fact]
     public void Menu_entries_stay_separate() =>
         Assert.Equal(
             ["New game", "Load game", "Settings", "Exit"],

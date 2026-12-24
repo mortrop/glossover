@@ -15,6 +15,7 @@ public sealed class PaddleTextReader : ITextReader
     private const int MaxLineWidth = 3200;
     private const float MinConfidence = 0.5f;
 
+    private static readonly Letter Space = new(" ", 0, 0, 1);
     private static readonly int Threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
 
     private readonly InferenceSession _detector;
@@ -29,6 +30,12 @@ public sealed class PaddleTextReader : ITextReader
         var characters = _recognizer.ModelMetadata.CustomMetadataMap["character"];
         _alphabet = ["", .. characters.TrimEnd('\n').Split('\n'), " "];
     }
+
+    /// <summary>
+    /// Persian writes two letters with codes of their own. They look like the Arabic ones,
+    /// so the model mixes them up.
+    /// </summary>
+    public bool UsesPersianLetters { get; set; }
 
     public IReadOnlyList<TextLine> Read(
         ImageFrame frame, bool isQuick = false, CancellationToken cancellationToken = default)
@@ -78,13 +85,55 @@ public sealed class PaddleTextReader : ITextReader
 
     private TextLine ReadLine(ImageFrame frame, PixelRect area)
     {
+        var letters = ReadLetters(frame, area, out var steps);
+        var text = Join(letters);
+        if (ReadingDirection.IsRightToLeft(text))
+            text = ReadingDirection.FromVisual(Join(FillGaps(frame, area, letters, steps)));
+
+        if (UsesPersianLetters) text = text.Replace('\u064a', '\u06cc').Replace('\u0649', '\u06cc').Replace('\u0643', '\u06a9');
+        return new TextLine(text.Trim(), area, Confidence(letters));
+    }
+
+    private List<Letter> ReadLetters(ImageFrame frame, PixelRect area, out int steps)
+    {
         var width = Math.Clamp(
             (int)Math.Ceiling((double)area.Width * LineHeight / area.Height), 16, MaxLineWidth);
         using var output = Run(
             _recognizer, ImageTensor.Resize(frame, area, width, LineHeight), width, LineHeight);
-        var (text, confidence) = CtcDecoder.Decode(output[0].GetTensorDataAsSpan<float>(), _alphabet);
-        return new TextLine(text.Trim(), area, confidence);
+        var scores = output[0].GetTensorDataAsSpan<float>();
+        steps = scores.Length / _alphabet.Length;
+        return CtcDecoder.Decode(scores, _alphabet);
     }
+
+    private List<Letter> FillGaps(ImageFrame frame, PixelRect area, List<Letter> letters, int steps)
+    {
+        var result = new List<Letter>();
+        var next = 0;
+        foreach (var (index, start, end) in LineGaps.Find(letters, steps))
+        {
+            int left = area.X + (start * area.Width / steps), right = area.X + (end * area.Width / steps);
+            var found = ReadLetters(frame, area with { X = left, Width = right - left }, out _);
+            if (Confidence(found) < MinConfidence) continue;
+
+            result.AddRange(letters[next..index]);
+
+            // Only a part of a longer foreign word may have been skipped
+            if (index > 0 && !IsLatin(letters[index - 1])) result.Add(Space);
+            result.AddRange(found);
+            if (index < letters.Count && !IsLatin(letters[index])) result.Add(Space);
+            next = index;
+        }
+
+        result.AddRange(letters[next..]);
+        return result;
+    }
+
+    private static bool IsLatin(Letter letter) => char.IsAsciiLetterOrDigit(letter.Text[0]);
+
+    private static string Join(List<Letter> letters) => string.Concat(letters.Select(letter => letter.Text));
+
+    private static float Confidence(List<Letter> letters) =>
+        letters.Count == 0 ? 0 : letters.Average(letter => letter.Confidence);
 
     private static IDisposableReadOnlyCollection<OrtValue> Run(
         InferenceSession session, float[] pixels, int width, int height)

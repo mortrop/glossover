@@ -13,11 +13,14 @@ public static class LetterStrokes
     private const double BoldThickness = 0.155;
     private const double Smoothing = 0.6;
 
-    /// <summary>Null for text over a picture, where strokes cannot be measured.</summary>
+    /// <summary>
+    /// Null for text over a picture, where strokes cannot be measured, and for Arabic letters,
+    /// which are as thick in some regular fonts as in others that are bold.
+    /// </summary>
     public static bool? IsBold(ImageFrame frame, TextLine line)
     {
         var area = line.Bounds.Intersect(frame.Bounds);
-        if (area.IsEmpty) return null;
+        if (area.IsEmpty || ReadingDirection.IsRightToLeft(line.Text)) return null;
 
         var colors = TextColors.Sample(frame, area);
         if (!colors.IsPlain(frame, area)) return null;

@@ -34,12 +34,19 @@ public static class PaddleModels
         7_940_361,
         "d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e");
 
+    private static readonly ModelFile Arabic = Model(
+        "PP-OCRv5/rec/arabic_PP-OCRv5_rec_mobile.onnx",
+        8_023_828,
+        "c1192e632d0baa9146ae5b756a0e635e3dc63c1733737ebfd1629e87144e9295");
+
     // Languages that the fast model cannot read, or reads with many mistakes
     private static readonly Dictionary<string, ModelFile> Special = new()
     {
         ["ja"] = AccurateRecognizer,
         ["zh_hant"] = AccurateRecognizer,
         ["ro"] = AccurateRecognizer,
+        ["ar"] = Arabic,
+        ["fa"] = Arabic,
         ["be"] = Cyrillic,
         ["bg"] = Cyrillic,
         ["ru"] = Cyrillic,
@@ -68,9 +75,9 @@ public static class PaddleModels
             "de541dd83161c241ff426f7ecfd602a0ba77d686cf3ab9a6c255ea82fd08006e"),
     };
 
-    // Right to left scripts, and scripts without a good model
+    // Scripts without a good model. The Arabic one misses too many letters of Urdu and Uyghur.
     private static readonly HashSet<string> Unreadable =
-        ["ar", "bn", "fa", "gu", "he", "kn", "ml", "ug", "ur", "vi"];
+        ["bn", "gu", "he", "kn", "ml", "ug", "ur", "vi"];
 
     public static bool CanRead(string language) => !Unreadable.Contains(language);
 

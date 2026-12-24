@@ -10,6 +10,7 @@ Glossover tłumaczy **z** tych języków:
 | Łacińskie | afrikaans, albański, angielski, baskijski, chorwacki, czeski, duński, estoński, filipiński, fiński, francuski, galicyjski, hiszpański, indonezyjski, islandzki, kataloński, litewski, łotewski, malajski, niderlandzki, niemiecki, norweski, polski, portugalski, rumuński, słowacki, słoweński, szwedzki, turecki, węgierski, włoski |
 | Cyrylica | białoruski, bułgarski, rosyjski, ukraiński |
 | Wschodnioazjatyckie | chiński (uproszczony i tradycyjny), japoński, koreański |
+| Arabskie | arabski, perski |
 | Inne | grecki, hindi, marathi, tajski, tamilski, telugu |
 
 ## Wykrywanie języka
@@ -28,8 +29,10 @@ są w Twoim języku, zostawia w spokoju, co przydaje się w grach z międzynarod
 
 ## Języki tłumaczenia
 
-Tłumaczy **na** wszystkie z nich, a także na arabski, azerski, bengalski, bośniacki, gudżarati,
-hebrajski, kannada, malajalam, perski, serbski, ujgurski, urdu i wietnamski.
+Tłumaczy **na** wszystkie z nich, a także na azerski, bengalski, bośniacki, gudżarati,
+hebrajski, kannada, malajalam, serbski, ujgurski, urdu i wietnamski.
+
+W arabskim i perskim zdarza się, że liczby i obce słowa w środku zdania zostaną pominięte albo źle odczytane.
 
 Chorwacki, serbski i bośniacki mają na liście języków źródłowych jedną wspólną pozycję,
 Srpskohrvatski. Glossover czyta je tylko w alfabecie łacińskim.
