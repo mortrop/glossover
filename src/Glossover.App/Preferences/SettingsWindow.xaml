@@ -9,8 +9,8 @@
     <Grid Margin="24" Width="480">
         <Border Style="{StaticResource BarShadow}" />
         <controls:GlassPanel x:Name="Glass" Padding="16" CornerRadius="16">
-            <StackPanel>
-                <DockPanel>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
                     <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Width="32" Padding="0"
                             Content="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="11"
                             AutomationProperties.Name="{x:Static services:Strings.Close}" Click="OnCloseClick" />
@@ -20,121 +20,129 @@
                                FontSize="17" FontWeight="SemiBold" Margin="12,0" />
                 </DockPanel>
 
-                <TextBlock Text="{x:Static services:Strings.Shortcuts}" Style="{StaticResource GroupTitle}"
-                           Margin="12,16,12,8" />
-                <Border Style="{StaticResource Group}">
-                    <StackPanel>
-                        <DockPanel Style="{StaticResource Row}">
-                            <local:ShortcutBox x:Name="AreaBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
-                                               AutomationProperties.Name="{x:Static services:Strings.TranslateArea}" />
-                            <TextBlock Text="{x:Static services:Strings.TranslateArea}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                        <Border Style="{StaticResource RowLine}" />
-                        <DockPanel Style="{StaticResource Row}">
-                            <local:ShortcutBox x:Name="LiveBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
-                                               AutomationProperties.Name="{x:Static services:Strings.TranslateLive}" />
-                            <TextBlock Text="{x:Static services:Strings.TranslateLive}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                        <Border Style="{StaticResource RowLine}" />
-                        <DockPanel Style="{StaticResource Row}">
-                            <local:ShortcutBox x:Name="ReplyBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
-                                               AutomationProperties.Name="{x:Static services:Strings.Reply}" />
-                            <TextBlock Text="{x:Static services:Strings.Reply}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                    </StackPanel>
-                </Border>
-                <!-- Always two lines high, so that the window does not jump -->
-                <TextBlock x:Name="ShortcutMessage" Text="{x:Static services:Strings.ShortcutHelp}"
-                           Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" MinHeight="32" Margin="12,8,12,0" />
+                <!-- Scrolls on small screens. The bar lies in the margin of the window. -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-12,0">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <StackPanel Width="448" HorizontalAlignment="Left">
+                        <TextBlock Text="{x:Static services:Strings.Shortcuts}" Style="{StaticResource GroupTitle}"
+                                   Margin="12,0,12,8" />
+                        <Border Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <local:ShortcutBox x:Name="AreaBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
+                                                       AutomationProperties.Name="{x:Static services:Strings.TranslateArea}" />
+                                    <TextBlock Text="{x:Static services:Strings.TranslateArea}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <local:ShortcutBox x:Name="LiveBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
+                                                       AutomationProperties.Name="{x:Static services:Strings.TranslateLive}" />
+                                    <TextBlock Text="{x:Static services:Strings.TranslateLive}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <local:ShortcutBox x:Name="ReplyBox" DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
+                                                       AutomationProperties.Name="{x:Static services:Strings.Reply}" />
+                                    <TextBlock Text="{x:Static services:Strings.Reply}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <!-- Always two lines high, so that the window does not jump -->
+                        <TextBlock x:Name="ShortcutMessage" Text="{x:Static services:Strings.ShortcutHelp}"
+                                   Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" MinHeight="32" Margin="12,8,12,0" />
 
-                <TextBlock Text="{x:Static services:Strings.Reading}" Style="{StaticResource GroupTitle}"
-                           Margin="12,8,12,8" />
-                <Border Style="{StaticResource Group}">
-                    <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="AccurateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
-                                  Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.Accurate}" />
-                        <StackPanel Margin="0,12">
-                            <TextBlock Text="{x:Static services:Strings.Accurate}" Style="{StaticResource Label}" />
-                            <TextBlock Text="{x:Static services:Strings.AccurateHelp}" Style="{StaticResource SecondaryLabel}"
-                                       TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static services:Strings.Reading}" Style="{StaticResource GroupTitle}"
+                                   Margin="12,8,12,8" />
+                        <Border Style="{StaticResource Group}">
+                            <DockPanel Style="{StaticResource Row}">
+                                <CheckBox x:Name="AccurateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                          Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.Accurate}" />
+                                <StackPanel Margin="0,12">
+                                    <TextBlock Text="{x:Static services:Strings.Accurate}" Style="{StaticResource Label}" />
+                                    <TextBlock Text="{x:Static services:Strings.AccurateHelp}" Style="{StaticResource SecondaryLabel}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <StackPanel x:Name="AppsGroup">
+                            <TextBlock Text="{x:Static services:Strings.Apps}" Style="{StaticResource GroupTitle}" />
+                            <Border Style="{StaticResource Group}" Padding="12,0,4,0">
+                                <ScrollViewer MaxHeight="146" VerticalScrollBarVisibility="Auto">
+                                    <ScrollViewer.Resources>
+                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                                    </ScrollViewer.Resources>
+                                    <ItemsControl x:Name="AppList" Focusable="False" Margin="0,0,8,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <Border x:Name="Line" Style="{StaticResource RowLine}" />
+                                                    <DockPanel Style="{StaticResource Row}" ToolTip="{Binding App}">
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
+                                                                MinWidth="0" Margin="16,0,0,0" Click="OnRemoveAppClick"
+                                                                Content="{x:Static services:Strings.Remove}" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Languages}"
+                                                                   Style="{StaticResource SecondaryLabel}" Margin="16,0,0,0" />
+                                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Label}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}"
+                                                                 Value="{x:Null}">
+                                                        <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                            <TextBlock Text="{x:Static services:Strings.AppsHelp}" Style="{StaticResource SecondaryLabel}"
+                                       Margin="12,8,12,0" />
                         </StackPanel>
-                    </DockPanel>
-                </Border>
 
-                <StackPanel x:Name="AppsGroup">
-                    <TextBlock Text="{x:Static services:Strings.Apps}" Style="{StaticResource GroupTitle}" />
-                    <Border Style="{StaticResource Group}" Padding="12,0,4,0">
-                        <ScrollViewer MaxHeight="146" VerticalScrollBarVisibility="Auto">
-                            <ScrollViewer.Resources>
-                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
-                            </ScrollViewer.Resources>
-                            <ItemsControl x:Name="AppList" Focusable="False" Margin="0,0,8,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <Border x:Name="Line" Style="{StaticResource RowLine}" />
-                                            <DockPanel Style="{StaticResource Row}" ToolTip="{Binding App}">
-                                                <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}"
-                                                        MinWidth="0" Margin="16,0,0,0" Click="OnRemoveAppClick"
-                                                        Content="{x:Static services:Strings.Remove}" />
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Languages}"
-                                                           Style="{StaticResource SecondaryLabel}" Margin="16,0,0,0" />
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Label}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </DockPanel>
-                                        </StackPanel>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}"
-                                                         Value="{x:Null}">
-                                                <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Border>
-                    <TextBlock Text="{x:Static services:Strings.AppsHelp}" Style="{StaticResource SecondaryLabel}"
-                               Margin="12,8,12,0" />
-                </StackPanel>
-
-                <TextBlock Text="{x:Static services:Strings.General}" Style="{StaticResource GroupTitle}" />
-                <Border Style="{StaticResource Group}">
-                    <StackPanel>
-                        <DockPanel Style="{StaticResource Row}">
-                            <ComboBox x:Name="LanguageList" DockPanel.Dock="Right" Width="160" DisplayMemberPath="Name"
-                                      AutomationProperties.Name="{x:Static services:Strings.InterfaceLanguage}" />
-                            <TextBlock Text="{x:Static services:Strings.InterfaceLanguage}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                        <Border Style="{StaticResource RowLine}" />
-                        <DockPanel Style="{StaticResource Row}">
-                            <CheckBox x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
-                                      AutomationProperties.Name="{x:Static services:Strings.Autostart}" />
-                            <TextBlock Text="{x:Static services:Strings.Autostart}" Style="{StaticResource Label}" />
-                        </DockPanel>
-                        <Border Style="{StaticResource RowLine}" />
-                        <DockPanel Style="{StaticResource Row}">
-                            <CheckBox x:Name="UpdateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
-                                      Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.AutoUpdate}" />
-                            <StackPanel Margin="0,12">
-                                <TextBlock Text="{x:Static services:Strings.AutoUpdate}" Style="{StaticResource Label}" />
-                                <TextBlock Text="{x:Static services:Strings.AutoUpdateHelp}"
-                                           Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static services:Strings.General}" Style="{StaticResource GroupTitle}" />
+                        <Border Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <ComboBox x:Name="LanguageList" DockPanel.Dock="Right" Width="160" DisplayMemberPath="Name"
+                                              AutomationProperties.Name="{x:Static services:Strings.InterfaceLanguage}" />
+                                    <TextBlock Text="{x:Static services:Strings.InterfaceLanguage}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <CheckBox x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                              AutomationProperties.Name="{x:Static services:Strings.Autostart}" />
+                                    <TextBlock Text="{x:Static services:Strings.Autostart}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <CheckBox x:Name="UpdateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                              Margin="16,0,0,0" AutomationProperties.Name="{x:Static services:Strings.AutoUpdate}" />
+                                    <StackPanel Margin="0,12">
+                                        <TextBlock Text="{x:Static services:Strings.AutoUpdate}" Style="{StaticResource Label}" />
+                                        <TextBlock Text="{x:Static services:Strings.AutoUpdateHelp}"
+                                                   Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}" MinWidth="0"
+                                            Margin="16,0,0,0" Content="{x:Static services:Strings.Open}" Click="OnTutorialClick" />
+                                    <StackPanel Margin="0,12">
+                                        <TextBlock Text="{x:Static services:Strings.Tutorial}" Style="{StaticResource Label}" />
+                                        <TextBlock Text="{x:Static services:Strings.TutorialHelp}"
+                                                   Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
                             </StackPanel>
-                        </DockPanel>
-                        <Border Style="{StaticResource RowLine}" />
-                        <DockPanel Style="{StaticResource Row}">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}" MinWidth="0"
-                                    Margin="16,0,0,0" Content="{x:Static services:Strings.Open}" Click="OnTutorialClick" />
-                            <StackPanel Margin="0,12">
-                                <TextBlock Text="{x:Static services:Strings.Tutorial}" Style="{StaticResource Label}" />
-                                <TextBlock Text="{x:Static services:Strings.TutorialHelp}"
-                                           Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </DockPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
-            </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </controls:GlassPanel>
     </Grid>
 </controls:GlassWindow>
