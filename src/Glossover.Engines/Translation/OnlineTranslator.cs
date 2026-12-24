@@ -53,11 +53,19 @@ public sealed class OnlineTranslator : ITranslator
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    // Earlier lines of a dialogue tell who is speaking, which decides about many endings.
+    // They are sent again every time, so only a few short ones are kept.
+    private const int LongestMemory = 4;
+    private const int LongestRemembered = 400;
+    private static readonly TimeSpan MemoryTime = TimeSpan.FromMinutes(1);
+
     private readonly HttpClient _http;
     private readonly OnlineModel _model;
     private readonly IUsageMeter _usage;
     private readonly Uri _address;
     private readonly string _instructions;
+    private readonly TimeProvider? _clock;
+    private readonly Queue<Exchange> _earlier = new();
     private int _effort;
 
     /// <param name="http">Sends the requests. Its timeout decides how long to wait for an answer.</param>
@@ -65,13 +73,16 @@ public sealed class OnlineTranslator : ITranslator
     /// <param name="usage">Counts the tokens.</param>
     /// <param name="from">Language of the texts.</param>
     /// <param name="to">Language of the translation.</param>
-    public OnlineTranslator(HttpClient http, OnlineModel model, IUsageMeter usage, string from, string to)
+    /// <param name="dialogueClock">Given when the texts follow each other, so the last ones should help with the next.</param>
+    public OnlineTranslator(
+        HttpClient http, OnlineModel model, IUsageMeter usage, string from, string to, TimeProvider? dialogueClock = null)
     {
         if (!OnlineModel.IsSafe(model.Address)) throw new ArgumentException("The address must start with https.", nameof(model));
 
         _http = http;
         _model = model;
         _usage = usage;
+        _clock = dialogueClock;
         _address = new Uri(model.Address.AbsoluteUri.TrimEnd('/') + "/chat/completions");
         _instructions = $"""
             Translate texts from the screen of a computer from {NameOf(from)} to {NameOf(to)}.
@@ -85,8 +96,12 @@ public sealed class OnlineTranslator : ITranslator
     /// <exception cref="TranslationUnavailableException">The service did not translate the texts.</exception>
     public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
+        while (_earlier.TryPeek(out var oldest) && _clock!.GetElapsedTime(oldest.Time) > MemoryTime) _earlier.Dequeue();
+
         var batches = Split(texts).Select(batch => TranslateAsync(batch, cancellationToken)).ToList();
-        return [.. Task.WhenAll(batches).GetAwaiter().GetResult().SelectMany(batch => batch)];
+        string[] result = [.. Task.WhenAll(batches).GetAwaiter().GetResult().SelectMany(batch => batch)];
+        Remember(texts, result);
+        return result;
     }
 
     public void Dispose()
@@ -113,10 +128,21 @@ public sealed class OnlineTranslator : ITranslator
         if (batch.Count > 0) yield return batch;
     }
 
+    private static string ToJson(IEnumerable<string> texts) =>
+        JsonSerializer.Serialize(texts.Index().ToDictionary(text => NumberOf(text.Index), text => text.Item), Json);
+
+    private static string NumberOf(int index) => (index + 1).ToString(CultureInfo.InvariantCulture);
+
+    private void Remember(IReadOnlyList<string> texts, string[] translations)
+    {
+        if (_clock is null || texts.Count == 0 || texts.Sum(text => text.Length) > LongestRemembered) return;
+        if (_earlier.Count == LongestMemory) _earlier.Dequeue();
+        _earlier.Enqueue(new Exchange(ToJson(texts), ToJson(translations), _clock.GetTimestamp()));
+    }
+
     private async Task<string[]> TranslateAsync(List<string> texts, CancellationToken cancellationToken)
     {
-        var waiting = Enumerable.Range(1, texts.Count).ToDictionary(
-            number => number.ToString(CultureInfo.InvariantCulture), number => texts[number - 1]);
+        var waiting = texts.Index().ToDictionary(text => NumberOf(text.Index), text => text.Item);
         var result = new string[texts.Count];
 
         // Small models sometimes skip a text, so the missing ones are sent once more
@@ -144,7 +170,7 @@ public sealed class OnlineTranslator : ITranslator
                 using var request = new HttpRequestMessage(HttpMethod.Post, _address);
                 if (_model.Key is { } key) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
                 request.Content = JsonContent.Create(
-                    new Request(_model.Model, [new("system", _instructions), new("user", texts)], Efforts[effort]),
+                    new Request(_model.Model, CreateMessages(texts), Efforts[effort]),
                     options: Json);
 
                 using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
@@ -173,6 +199,13 @@ public sealed class OnlineTranslator : ITranslator
             throw new TranslationUnavailableException(OnlineProblem.Unreachable, e);
         }
     }
+
+    private Message[] CreateMessages(string texts) =>
+    [
+        new("system", _instructions),
+        .. _earlier.SelectMany(exchange => new Message[] { new("user", exchange.Texts), new("assistant", exchange.Answer) }),
+        new("user", texts),
+    ];
 
     private static OnlineProblem ProblemOf(HttpStatusCode status) => status switch
     {
@@ -206,6 +239,8 @@ public sealed class OnlineTranslator : ITranslator
             return [];
         }
     }
+
+    private sealed record Exchange(string Texts, string Answer, long Time);
 
     private sealed record Request(string Model, Message[] Messages, string? ReasoningEffort);
 

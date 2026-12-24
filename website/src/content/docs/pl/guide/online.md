@@ -28,7 +28,8 @@ Adres musi zaczynać się od `https`. Tylko programy na tym komputerze mogą uż
 ## Koszt
 
 Usługa pobiera opłaty z Twojego konta. Okno pokazuje, ile tokenów poszło w tym miesiącu,
-według odpowiedzi usługi. Token to kawałek słowa, a liczy się i tekst, i tłumaczenie. Po
+według odpowiedzi usługi. Token to kawałek słowa, a liczy się i tekst, i tłumaczenie. W tłumaczeniu na żywo z
+każdym nowym napisem idzie jeszcze raz kilka ostatnich, żeby model wiedział, kto mówi. Po
 przekroczeniu **limitu miesięcznego** do końca miesiąca tłumaczą modele na tym komputerze. Ustaw
 też limit po stronie usługi, bo Glossover nie widzi, ile zużywają inne programy.
 

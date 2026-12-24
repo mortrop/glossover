@@ -196,7 +196,7 @@ public sealed class TranslationService : IDisposable
         CachedTranslator Complete(ITranslator translator) => new(new TermTranslator(translator, glossary), phrases);
 
         var offline = Complete(engine);
-        _fallback = _online.Create(_loaded.From, _loaded.To) is { } online
+        _fallback = _online.Create(_loaded.From, _loaded.To, isDialogue: true) is { } online
             ? new FallbackTranslator(Complete(online), offline, TimeProvider.System)
             : null;
         _translator = _fallback is null ? offline : _fallback;

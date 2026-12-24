@@ -91,7 +91,8 @@ Other engines can be added behind the same interface.
 models on the user's own computer understand it, so one engine covers them all. The texts go
 as a numbered JSON object, which even small models return complete, and a text that
 is missing is asked for again. Thinking is turned off, because it makes a translation of one
-subtitle take seconds. When the service fails, the offline models translate and the
+subtitle take seconds. The last four short exchanges are sent along with a new text, because
+the gender of the speaker decides about many endings. When the service fails, the offline models translate and the
 service is tried again after half a minute.
 
 **Glossary: own words inside the source text.** The engine has a dictionary, but it

@@ -30,7 +30,8 @@ An address has to start with `https`. Only programs on this computer can use `ht
 
 The service charges your account. The window shows how many tokens you have used this
 month, counted from the answers of the service. A token is a part of a word, and both the
-text and the translation count. After the **monthly limit** the models on
+text and the translation count. In live translation the last few lines are sent again
+with every new one, so that the model knows who is speaking. After the **monthly limit** the models on
 this computer translate until the end of the month. Set a limit on the side of the service
 too, because Glossover does not see what other programs use.
 
