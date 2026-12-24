@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -101,27 +102,27 @@ public partial class TrayPanel : Window
         WindowPlacement.MoveTopmost(handle, area);
     }
 
+    // Closing also deactivates the window, which must not close it again
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        _isReady = false;
+    }
+
     protected override void OnDeactivated(EventArgs e)
     {
         base.OnDeactivated(e);
-        if (_isReady) Dismiss();
+        if (_isReady) Close();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Escape) Dismiss();
+        if (e.Key == Key.Escape) Close();
     }
 
     private static List<LanguageOption> Languages(IEnumerable<string> codes) =>
         [.. codes.Select(LanguageOption.FromCode).OrderBy(language => language.Name, StringComparer.CurrentCulture)];
-
-    // Closing also deactivates the window, which must not close it again
-    private void Dismiss()
-    {
-        _isReady = false;
-        Close();
-    }
 
     private void OnLanguagesChanged()
     {
@@ -131,37 +132,37 @@ public partial class TrayPanel : Window
 
     private void OnTranslateClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         TranslateRequested?.Invoke();
     }
 
     private void OnLiveClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         LiveRequested?.Invoke();
     }
 
     private void OnReplyClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         ReplyRequested?.Invoke();
     }
 
     private void OnGlossaryClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         GlossaryRequested?.Invoke();
     }
 
     private void OnHistoryClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         HistoryRequested?.Invoke();
     }
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
-        Dismiss();
+        Close();
         SettingsRequested?.Invoke();
     }
 
