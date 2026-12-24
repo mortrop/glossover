@@ -49,3 +49,8 @@ downloaded. Languages that you have used before still work.
 The installer is not signed yet. If
 you have built it yourself, or downloaded it from this repository, choose **More
 info** and **Run anyway**.
+
+## Something else
+
+[Report it on GitHub](https://github.com/mortrop/glossover/issues/new/choose). A screenshot
+and the steps to repeat it help the most.

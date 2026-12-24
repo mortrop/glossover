@@ -1,0 +1,16 @@
+name: Idea
+description: Something that Glossover could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation in which it would help you.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could it work?
+      description: Leave it empty if you do not have a solution in mind.
