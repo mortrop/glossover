@@ -65,6 +65,8 @@ installing it, use `dotnet run --project src/Glossover.App`.
 
 Games have to run in windowed or borderless mode.
 
+The tutorial that opens at the first start lets you try all of this on a practice text.
+
 The [user guide](https://mortrop.github.io/glossover/start/first-steps/) covers the
 rest: shortcuts, settings, the list of languages and what to do when something does
 not work. It is also [in Polish](https://mortrop.github.io/glossover/pl/start/first-steps/).
