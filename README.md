@@ -5,7 +5,7 @@
 Glossover translates text on your screen and puts the translation where the
 original was. It works with anything you can see: games, films, desktop apps,
 scanned documents, websites. Nothing has to be installed in the program you are
-translating, and the text never leaves your computer.
+translating, and the text stays on your computer unless you choose an online service.
 
 | Original | Translated live |
 |---|---|
@@ -30,7 +30,10 @@ translating, and the text never leaves your computer.
   inside sentences. It can be shared as a CSV file.
 - **Offline.** Text recognition and translation run on your processor. No
   graphics card, account or subscription is needed.
-- **Many languages.** It reads about 45 languages and translates into almost 60.
+- **Online if you want.** With your own key it can use OpenAI, Gemini, OpenRouter or a
+  language model on your own computer instead.
+- **Many languages.** It reads about 45 languages, translates into almost 60 and can
+  detect most of those in Latin script.
 - **Safe for games.** It only looks at the picture on the screen. It does not
   inject code or read the memory of a game.
 
