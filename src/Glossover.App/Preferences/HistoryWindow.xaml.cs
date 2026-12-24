@@ -3,22 +3,15 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Input;
-using System.Windows.Interop;
 using Glossover.App.Controls;
 using Glossover.App.Services;
-using Glossover.Core.Imaging;
 using Glossover.Core.Translation;
-using Glossover.Windows;
 
 namespace Glossover.App.Preferences;
 
 /// <summary>Translations made since the app was started. Follows new ones while it is open.</summary>
-public partial class HistoryWindow : Window
+public partial class HistoryWindow : GlassWindow
 {
-    private const double ShadowMargin = 24;
-    private const int BlurFactor = 8;
-
     private readonly TranslationHistory _history;
     private readonly ListCollectionView _view;
 
@@ -32,28 +25,6 @@ public partial class HistoryWindow : Window
         Closed += (_, _) => _view.DetachFromSourceCollection();
         ShowState();
         SearchBox.Focus();
-    }
-
-    /// <summary>Uses a blurred picture as the background of the window.</summary>
-    /// <param name="behind">What is on the screen under the whole window.</param>
-    public void SetBackdrop(ImageFrame behind)
-    {
-        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
-        Glass.Backdrop = Blur.Shrink(behind, BlurFactor, radius: 3).ToBitmap();
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        UpdateLayout();
-        var area = WindowPlacement.GetBounds(new WindowInteropHelper(this).Handle);
-        if (!area.IsEmpty) SetBackdrop(ScreenCapture.Take(area));
-    }
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Key == Key.Escape && !e.Handled) Close();
     }
 
     private bool IsFound(object item)
@@ -90,8 +61,4 @@ public partial class HistoryWindow : Window
     }
 
     private void OnClearClick(object sender, RoutedEventArgs e) => _history.Clear();
-
-    private void OnDragStart(object sender, MouseButtonEventArgs e) => DragMove();
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }

@@ -1,22 +1,16 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Interop;
 using Glossover.App.Controls;
 using Glossover.App.Services;
-using Glossover.Core.Imaging;
 using Glossover.Core.Translation;
-using Glossover.Windows;
 using Microsoft.Win32;
 
 namespace Glossover.App.Preferences;
 
 /// <summary>The user's own translations for one pair of languages. Changes work at once.</summary>
-public partial class GlossaryWindow : Window
+public partial class GlossaryWindow : GlassWindow
 {
-    private const double ShadowMargin = 24;
-    private const int BlurFactor = 8;
     private const string FileFilter = "CSV|*.csv;*.txt;*.tsv";
 
     private readonly GlossaryStore _store;
@@ -37,28 +31,6 @@ public partial class GlossaryWindow : Window
     public string From { get; }
 
     public string To { get; }
-
-    /// <summary>Uses a blurred picture as the background of the window.</summary>
-    /// <param name="behind">What is on the screen under the whole window.</param>
-    public void SetBackdrop(ImageFrame behind)
-    {
-        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
-        Glass.Backdrop = Blur.Shrink(behind, BlurFactor, radius: 3).ToBitmap();
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        UpdateLayout();
-        var area = WindowPlacement.GetBounds(new WindowInteropHelper(this).Handle);
-        if (!area.IsEmpty) SetBackdrop(ScreenCapture.Take(area));
-    }
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Key == Key.Escape && !e.Handled) Close();
-    }
 
     private void ShowTerms()
     {
@@ -132,8 +104,4 @@ public partial class GlossaryWindow : Window
         var separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator is ";" ? ';' : ',';
         TryWithFile(() => GlossaryStore.Write(dialog.FileName, _glossary, separator));
     }
-
-    private void OnDragStart(object sender, MouseButtonEventArgs e) => DragMove();
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }

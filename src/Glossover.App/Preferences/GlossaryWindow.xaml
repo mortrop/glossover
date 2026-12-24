@@ -1,13 +1,11 @@
-<Window x:Class="Glossover.App.Preferences.GlossaryWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:Glossover.App.Controls"
-        xmlns:services="clr-namespace:Glossover.App.Services"
-        Title="{x:Static services:Strings.Glossary}" Icon="/Glossover;component/Glossover.ico"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanMinimize"
-        WindowStartupLocation="CenterScreen" SizeToContent="WidthAndHeight" UseLayoutRounding="True">
+<controls:GlassWindow x:Class="Glossover.App.Preferences.GlossaryWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="clr-namespace:Glossover.App.Controls"
+                      xmlns:services="clr-namespace:Glossover.App.Services"
+                      Title="{x:Static services:Strings.Glossary}">
     <!-- The margin leaves room for the shadow -->
-    <Grid Margin="24" Width="480" MouseLeftButtonDown="OnDragStart">
+    <Grid Margin="24" Width="480">
         <Border Style="{StaticResource BarShadow}" />
         <controls:GlassPanel x:Name="Glass" Padding="16" CornerRadius="16">
             <StackPanel>
@@ -78,4 +76,4 @@
             </StackPanel>
         </controls:GlassPanel>
     </Grid>
-</Window>
+</controls:GlassWindow>
