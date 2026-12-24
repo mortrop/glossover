@@ -19,3 +19,4 @@ Otwórz je z panelu przy zegarze.
 - **Język aplikacji.** Polski albo angielski.
 - **Uruchamiaj razem z Windows.** Program włącza się po cichu, bez otwierania panelu.
 - **Automatyczne aktualizacje.** Raz dziennie sprawdza, czy jest nowa wersja.
+- **Samouczek.** Otwiera jeszcze raz samouczek z pierwszego uruchomienia.
