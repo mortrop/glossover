@@ -24,7 +24,7 @@ public static class LineGrouper
 
         foreach (var line in ordered)
         {
-            var group = groups
+            var group = StartsRow(line, ordered) ? null : groups
                 .Where(g => IsDirectlyBelow(g[^1], line)
                     && !(entries.Contains(g[^1]) && entries.Contains(line))
                     && Continues(g, line))
@@ -100,7 +100,7 @@ public static class LineGrouper
         var result = new List<TextLine>();
         foreach (var line in lines.OrderBy(l => l.Bounds.X))
         {
-            var index = result.FindIndex(left => IsNextInRow(left.Bounds, line.Bounds));
+            var index = result.FindIndex(left => IsNextInRow(left.Bounds, line.Bounds) && !AreCells(left, line));
             if (index < 0)
             {
                 result.Add(line);
@@ -122,6 +122,20 @@ public static class LineGrouper
 
         return result;
     }
+
+    // A level before a title and a badge after it are not parts of the same sentence
+    private static bool AreCells(TextLine left, TextLine right) =>
+        !left.Text.Any(char.IsLetter)
+        || (right.Bounds.X >= left.Bounds.Right && IsInCapitals(left.Text) != IsInCapitals(right.Text));
+
+    private static bool IsInCapitals(string text) => text.Any(char.IsUpper) && !text.Any(char.IsLower);
+
+    // Then a number does not belong to the line above either
+    private static bool StartsRow(TextLine line, List<TextLine> lines) =>
+        !line.Text.Any(char.IsLetter)
+        && lines.Exists(other => other != line
+            && Math.Abs(other.Bounds.X - line.Bounds.Right) <= line.Bounds.Height
+            && Math.Abs(other.Bounds.Y - line.Bounds.Y) <= line.Bounds.Height / 2);
 
     private static bool IsNextInRow(PixelRect left, PixelRect right)
     {

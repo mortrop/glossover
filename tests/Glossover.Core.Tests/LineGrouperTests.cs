@@ -89,6 +89,14 @@ public class LineGrouperTests
     }
 
     [Fact]
+    public void Numbers_and_badges_in_a_list_stay_separate() =>
+        Assert.Equal(
+            ["41", "The Crown of Will", "ELITE", "42", "Skullsplitter Tusks"],
+            Group(
+                Line("41", 0), Line("The Crown of Will", 0, x: 22), Line("ELITE", 0, x: 194),
+                Line("42", 1), Line("Skullsplitter Tusks", 1, x: 22)));
+
+    [Fact]
     public void German_paragraph_is_joined() =>
         Assert.Single(Group(
             Line("Die Wache am Tor lässt dich ohne", 0),

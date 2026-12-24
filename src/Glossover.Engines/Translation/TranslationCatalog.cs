@@ -6,10 +6,10 @@ namespace Glossover.Engines.Translation;
 
 /// <summary>Files of one model, which translates in one direction.</summary>
 public sealed record TranslationModel(
-    ModelFile Model, ModelFile Shortlist, ModelFile SourceVocabulary, ModelFile TargetVocabulary)
+    ModelFile Model, ModelFile SourceVocabulary, ModelFile TargetVocabulary)
 {
     public IReadOnlyCollection<ModelFile> Files =>
-        [.. new[] { Model, Shortlist, SourceVocabulary, TargetVocabulary }.Distinct()];
+        [.. new[] { Model, SourceVocabulary, TargetVocabulary }.Distinct()];
 }
 
 /// <summary>Language pairs that the Firefox Translations models can handle.</summary>
@@ -30,7 +30,6 @@ public sealed class TranslationCatalog
             var source = ToModelFile(pair, entry.SourceVocabulary);
             _models[pair] = new TranslationModel(
                 ToModelFile(pair, entry.Model),
-                ToModelFile(pair, entry.Shortlist),
                 source,
                 entry.TargetVocabulary is { } target ? ToModelFile(pair, target) : source);
         }
@@ -64,8 +63,7 @@ public sealed class TranslationCatalog
         $"mt/{pair}/{Path.GetFileNameWithoutExtension(file.Path)}",
         new Uri(Host + file.Path), file.Size, file.Sha256);
 
-    private sealed record Entry(
-        EntryFile Model, EntryFile Shortlist, EntryFile SourceVocabulary, EntryFile? TargetVocabulary);
+    private sealed record Entry(EntryFile Model, EntryFile SourceVocabulary, EntryFile? TargetVocabulary);
 
     private sealed record EntryFile(string Path, long Size, string Sha256);
 }
