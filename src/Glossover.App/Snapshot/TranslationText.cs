@@ -74,7 +74,11 @@ internal static class TranslationText
         };
         if (!isLabel)
         {
-            label.LineHeight = lineHeight;
+            // The last line has to fit completely, or everything after the line before it is cut.
+            // Whole pixels, because the height of the text is rounded too.
+            var lines = LineCount(text);
+            if (lines * lineHeight <= height + 1) lineHeight = Math.Min(lineHeight, height / lines);
+            label.LineHeight = Math.Floor(lineHeight * scale) / scale;
             label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         }
 
