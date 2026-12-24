@@ -15,6 +15,8 @@ The text found on the screen is then sent to the service, also in apps in which 
 translation starts by itself. Pictures are never sent. Read how the service treats the texts:
 Google, for example, may use those from its free plan to improve its products.
 
+![The window with the service, the key and the tokens used](../../../../../assets/online.png)
+
 ## Services
 
 | Service | What you need |

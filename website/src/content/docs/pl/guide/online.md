@@ -14,6 +14,8 @@ Od tej chwili tekst znaleziony na ekranie trafia do usługi, także w programach
 tłumaczenie na żywo włącza się samo. Obraz nigdy nie jest wysyłany. Sprawdź, co usługa robi z
 tekstami: Google może na przykład używać tych z darmowego planu do ulepszania swoich produktów.
 
+![Okno z usługą, kluczem i liczbą zużytych tokenów](../../../../../../assets/online.png)
+
 ## Usługi
 
 | Usługa | Czego potrzebujesz |

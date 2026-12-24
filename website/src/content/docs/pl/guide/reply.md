@@ -8,5 +8,7 @@ tym, **na** który tłumaczysz. Tłumaczenie pojawia się w trakcie pisania. **E
 je i zamyka okienko, więc wystarczy wkleić je przez **Ctrl+V**. **Esc** zamyka okienko bez
 kopiowania.
 
+![Małe okienko ze zdaniem po polsku i jego angielskim tłumaczeniem](../../../../../../assets/reply.png)
+
 Za pierwszym razem program pobierze model dla odwrotnego kierunku, zwykle 30–70 MB. Wpisy
 z Twojego [słownika](/glossover/pl/guide/glossary/) działają też tutaj.
