@@ -165,11 +165,15 @@ public partial class SnapshotView : UserControl
     {
         base.OnMouseLeftButtonUp(e);
         if (_dragStart is not { } start) return;
-        _dragStart = null;
-        ReleaseMouseCapture();
-
         var end = e.GetPosition(this);
-        if (Math.Abs(end.X - start.X) < MinSelection || Math.Abs(end.Y - start.Y) < MinSelection)
+
+        // Releasing the mouse reports a move at once. It still belongs to the drag, otherwise
+        // the window under the pointer would replace the marked area.
+        ReleaseMouseCapture();
+        _dragStart = null;
+
+        var area = Rect.Intersect(new Rect(start, end), new Rect(RenderSize));
+        if (area.IsEmpty || Math.Max(area.Width, area.Height) < MinSelection)
         {
             if (_hovered is { } window) await SelectAsync(window);
             else if (BlockAt(end) is { } block) OpenEditor(block);
@@ -177,9 +181,17 @@ public partial class SnapshotView : UserControl
             return;
         }
 
+        // Too thin for any text, so let the user try again
+        if (Math.Min(area.Width, area.Height) < MinSelection)
+        {
+            UpdateSelection(default);
+            Hint.Visibility = Visibility.Visible;
+            return;
+        }
+
         await SelectAsync(new Target(PixelRect.FromEdges(
-            (int)(_selection.Left * _scale), (int)(_selection.Top * _scale),
-            (int)(_selection.Right * _scale), (int)(_selection.Bottom * _scale)).Intersect(_picture.Bounds)));
+            (int)(area.Left * _scale), (int)(area.Top * _scale),
+            (int)(area.Right * _scale), (int)(area.Bottom * _scale)).Intersect(_picture.Bounds)));
     }
 
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
