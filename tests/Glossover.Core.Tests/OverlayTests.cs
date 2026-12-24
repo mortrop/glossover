@@ -30,6 +30,17 @@ public class OverlayTests
     }
 
     [Fact]
+    public void A_dark_picture_is_not_a_black_one()
+    {
+        var black = new ImageFrame(new byte[30 * 20 * 4], 30, 20, 30 * 4);
+        Fill(black, black.Bounds, new Rgb(0, 0, 0));
+        Assert.True(black.IsBlack());
+
+        Fill(black, new PixelRect(29, 19, 1, 1), new Rgb(0, 0, 1));
+        Assert.False(black.IsBlack());
+    }
+
+    [Fact]
     public void Text_grows_until_the_next_obstacle()
     {
         var frame = Picture(300, 40);
