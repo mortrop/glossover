@@ -201,7 +201,11 @@ public partial class App : Application
                 Remember(result);
                 return result;
             });
-        _snapshot.Corrected += term => _glossaries.Save(from, to, _glossaries.Load(from, to).With([term]));
+        _snapshot.Corrected += term =>
+        {
+            var source = _translation.Resolve(from);
+            _glossaries.Save(source, to, _glossaries.Load(source, to).With([term]));
+        };
         _snapshot.LiveRequested += target =>
         {
             _stoppedApp = null;
@@ -321,7 +325,7 @@ public partial class App : Application
         _panel.ReplyRequested += OpenReply;
         _panel.HistoryRequested += OpenHistory;
         _panel.OnlineRequested += OpenOnline;
-        _panel.GlossaryRequested += () => OpenGlossary(Languages.From, Languages.To);
+        _panel.GlossaryRequested += () => OpenGlossary(_translation.Resolve(Languages.From), Languages.To);
         _panel.UpdateRequested += () =>
         {
             _updates.InstallAfterExit();
@@ -391,7 +395,8 @@ public partial class App : Application
         }
 
         // From the language of the user to the language of the program in front
-        var (to, from) = LanguagesInFront();
+        var (other, from) = LanguagesInFront();
+        var to = _translation.Resolve(other);
         _replyWindow = new ReplyWindow(
             $"{from} → {to}".ToUpperInvariant(),
             (text, download, token) => _replies.TranslateAsync(text, from, to, download, token));

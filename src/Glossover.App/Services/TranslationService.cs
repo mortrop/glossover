@@ -5,6 +5,7 @@ using Glossover.Core.Translation;
 using Glossover.Engines.Models;
 using Glossover.Engines.Ocr;
 using Glossover.Engines.Translation;
+using Glossover.Windows;
 
 namespace Glossover.App.Services;
 
@@ -14,6 +15,11 @@ namespace Glossover.App.Services;
 /// </summary>
 public sealed class TranslationService : IDisposable
 {
+    /// <summary>Used instead of a source language to recognise it from the text.</summary>
+    public const string Detect = "auto";
+
+    private const string FirstGuess = "en";
+
     private readonly TimeSpan _idleTime;
     private readonly Timer _idleTimer;
     private readonly ModelStore _store;
@@ -24,6 +30,7 @@ public sealed class TranslationService : IDisposable
     private readonly OnlineEngine _online;
     private ITranslator? _translator;
     private FallbackTranslator? _fallback;
+    private readonly LanguageFollower _follower;
     private ModelFile? _recognizer;
     private (string From, string To) _loaded;
     private string _status = "";
@@ -32,6 +39,7 @@ public sealed class TranslationService : IDisposable
     {
         _glossaries = glossaries;
         _online = online;
+        _follower = new LanguageFollower(LanguageDetector.Detect, CanTranslate, FirstGuess);
         _store = new ModelStore(modelsFolder, new HttpClient());
         _idleTime = idleTime;
         _idleTimer = new Timer(_ => UnloadIfFree());
@@ -39,6 +47,9 @@ public sealed class TranslationService : IDisposable
 
     /// <summary>Whether to read with the larger model from now on, if the language has one.</summary>
     public bool IsAccurate { get; set; }
+
+    /// <summary>Replaces <see cref="Detect"/> with the language that was found last.</summary>
+    public string Resolve(string from) => from == Detect ? _follower.Language : from;
 
     /// <summary>The last text sent to <see cref="StatusChanged"/>.</summary>
     public string Status => _status;
@@ -55,7 +66,11 @@ public sealed class TranslationService : IDisposable
         try
         {
             var recognizer = PaddleModels.RecognizerFor(from, IsAccurate);
-            if (_reader is not null && _recognizer == recognizer && _loaded == (from, to))
+            var pair = (From: Resolve(from), To: to);
+
+            // The detected language can be the one of the user. Then there is nothing to load yet.
+            var isPairReady = _loaded == pair || (from == Detect && pair.From == to);
+            if (_reader is not null && _recognizer == recognizer && isPairReady)
             {
                 SetStatus(ReadyStatus);
                 return;
@@ -70,29 +85,12 @@ public sealed class TranslationService : IDisposable
                 _recognizer = recognizer;
             }
 
-            if (_loaded == (from, to))
-            {
-                SetStatus(ReadyStatus);
-                return;
-            }
-
-            // Two sets of models would take twice the memory
-            UnloadTranslator();
-            var engine = await FirefoxTranslator.CreateAsync(from, to, _store, new DownloadStatus(this));
-            await Task.Run(() => engine.Translate(["Hello"]));
-            _engine = engine;
-            _loaded = (from, to);
-            Connect(engine);
+            if (!isPairReady) await LoadTranslatorAsync(pair.From, pair.To);
             SetStatus(ReadyStatus);
         }
         catch (Exception e)
         {
-            SetStatus(e switch
-            {
-                HttpRequestException => Strings.Offline,
-                NotSupportedException => Strings.NotSupported,
-                _ => Strings.Failed,
-            });
+            ShowProblem(e);
             throw;
         }
         finally
@@ -135,7 +133,8 @@ public sealed class TranslationService : IDisposable
         _idleTimer.Change(_idleTime, Timeout.InfiniteTimeSpan);
         try
         {
-            var result = await Task.Run(() => work(_reader!, _translator!), cancellationToken);
+            var result = await Task.Run(
+                () => work(_reader!, from == Detect ? new DetectingTranslator(this, to) : _translator!), cancellationToken);
             SetStatus(ReadyStatus);
             return result;
         }
@@ -180,6 +179,27 @@ public sealed class TranslationService : IDisposable
         UnloadTranslator();
     }
 
+    private bool CanTranslate(string language) =>
+        PaddleModels.CanDetect(language, IsAccurate) && TranslationCatalog.Default.SourceLanguages.Contains(language);
+
+    private void ShowProblem(Exception exception) => SetStatus(exception switch
+    {
+        HttpRequestException => Strings.Offline,
+        NotSupportedException => Strings.NotSupported,
+        _ => Strings.Failed,
+    });
+
+    private async Task LoadTranslatorAsync(string from, string to)
+    {
+        // Two sets of models would take twice the memory
+        UnloadTranslator();
+        var engine = await FirefoxTranslator.CreateAsync(from, to, _store, new DownloadStatus(this));
+        await Task.Run(() => engine.Translate(["Hello"]));
+        _engine = engine;
+        _loaded = (from, to);
+        Connect(engine);
+    }
+
     private void UnloadTranslator()
     {
         _translator?.Dispose();
@@ -213,6 +233,39 @@ public sealed class TranslationService : IDisposable
             reader.Read(new ImageFrame(new byte[640 * 320 * 4], 640, 320, 640 * 4));
             return reader;
         });
+    }
+
+    // Runs in the background while the service is locked, so it may change the models
+    private sealed class DetectingTranslator(TranslationService service, string to) : ITranslator
+    {
+        public IReadOnlyList<string> Translate(
+            IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
+        {
+            var isForeign = service._follower.Follow(texts, to);
+            var foreign = texts.Where((_, index) => isForeign[index]).ToList();
+            var from = service._follower.Language;
+            if (foreign.Count == 0 || from == to) return texts;
+
+            if (service._loaded != (from, to))
+            {
+                try
+                {
+                    service.LoadTranslatorAsync(from, to).GetAwaiter().GetResult();
+                }
+                catch (Exception e)
+                {
+                    service.ShowProblem(e);
+                    throw;
+                }
+            }
+
+            var translations = new Queue<string>(service._translator!.Translate(foreign, cancellationToken));
+            return [.. texts.Select((text, index) => isForeign[index] ? translations.Dequeue() : text)];
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class DownloadStatus(TranslationService service) : IProgress<double>

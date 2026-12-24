@@ -34,9 +34,10 @@ public partial class TrayPanel : Window
             LiveButton.Style = (Style)FindResource("PrimaryButton");
             AreaButton.Style = (Style)FindResource("FlatButton");
         }
-        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages.Where(PaddleModels.CanRead));
+        var detect = new LanguageOption(TranslationService.Detect, Strings.DetectLanguage);
+        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages.Where(PaddleModels.CanRead)).Prepend(detect);
         ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
-        FromList.SelectedItem = LanguageOption.FromCode(settings.From);
+        FromList.SelectedItem = settings.From == detect.Code ? detect : LanguageOption.FromCode(settings.From);
         ToList.SelectedItem = LanguageOption.FromCode(settings.To);
         FromList.SelectionChanged += (_, _) => OnLanguagesChanged();
         ToList.SelectionChanged += (_, _) => OnLanguagesChanged();

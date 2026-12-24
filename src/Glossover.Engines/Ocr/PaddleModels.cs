@@ -84,6 +84,13 @@ public static class PaddleModels
         return Special.GetValueOrDefault(language, isAccurate ? AccurateRecognizer : FastRecognizer);
     }
 
+    /// <summary>
+    /// Whether this language can be found by detection. The model has to be chosen before
+    /// anything is read, so it must be one of the two that read many languages.
+    /// </summary>
+    public static bool CanDetect(string language, bool isAccurate) =>
+        CanRead(language) && RecognizerFor(language, isAccurate) == (isAccurate ? AccurateRecognizer : FastRecognizer);
+
     private static ModelFile Model(string path, long size, string sha256) =>
         new($"ocr/{Path.GetFileName(path)}", new Uri(Host + path), size, sha256);
 }

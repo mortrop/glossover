@@ -12,6 +12,23 @@ Glossover can translate **from** these languages:
 | East Asian | Chinese (simplified and traditional), Japanese, Korean |
 | Other | Greek, Hindi, Marathi, Tamil, Telugu, Thai |
 
+## Detecting the language
+
+Choose **Detect** at the top of the **From** list, and Glossover recognises the language by itself.
+Texts that already are in your language are left alone, which helps in games with
+an international chat.
+
+- It works for simplified Chinese and for languages in Latin script except Romanian. With
+  **More accurate** turned on also for Romanian, Japanese and traditional Chinese. Choose
+  the others from the list.
+- It needs a sentence. Single words are translated from the language found before,
+  at first from English.
+- Similar languages, such as Croatian and Slovenian, can be mistaken for each other. Choosing the
+  language yourself is always more certain.
+- The first text in a new language can take a while, because its model has to be downloaded.
+
+## Languages of the translation
+
 It can translate **to** all of them and also to Arabic, Azerbaijani, Bengali,
 Bosnian, Gujarati, Hebrew, Kannada, Malayalam, Persian, Serbian, Urdu, Uyghur and
 Vietnamese.
