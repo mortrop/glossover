@@ -25,6 +25,7 @@ public abstract class GlassWindow : Window
         ResizeMode = ResizeMode.CanMinimize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         SizeToContent = SizeToContent.WidthAndHeight;
+        MaxHeight = SystemParameters.WorkArea.Height;
         UseLayoutRounding = true;
         Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Glossover;component/Glossover.ico"));
     }
