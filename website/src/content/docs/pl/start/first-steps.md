@@ -1,24 +1,75 @@
 ---
 title: Pierwsze kroki
-description: Gdzie znaleźć Glossover i jak wybrać języki.
+description: Krótki samouczek. Wypróbuj każdy skrót i zobacz, gdzie co jest.
 ---
 
-Glossover nie ma głównego okna. Jego ikona jest na pasku zadań obok zegara. Jeśli jej nie
-widzisz, kliknij strzałkę, która pokazuje ukryte ikony. Panel otworzy się też, gdy
-uruchomisz program jeszcze raz z menu Start.
+Przy pierwszym uruchomieniu Glossovera otwiera się samouczek. Każdy skrót można w nim
+wypróbować na przygotowanym tekście. Żeby zobaczyć go jeszcze raz, otwórz **Ustawienia** i
+kliknij **Otwórz** obok napisu **Samouczek**. Ta strona pokazuje te same kroki.
+
+![Samouczek z listem do przetłumaczenia i klawiszami Alt i Q](../../../../../../assets/tutorial.png)
+
+## 1. Wybierz języki
 
 W polu **Z** wybierz język, który czytasz, a w polu **Na** język tłumaczenia. Modele dla
 tej pary pobiorą się raz i potem działają bez internetu. Pary bez angielskiego
 przechodzą przez angielski, więc potrzebują dwóch modeli i zajmują do 150 MB.
 
-Gdy w panelu widać **Gotowe**, możesz zaczynać.
+Gdy widać **Gotowe**, możesz zaczynać.
 
-## Trzy skróty
+## 2. Przetłumacz fragment: Alt+Q
 
-| Skrót | Co robi |
+1. Naciśnij **Alt+Q**. Obraz się zatrzyma.
+2. Przytrzymaj lewy przycisk myszy i przeciągnij po tekście albo kliknij okno, żeby
+   przetłumaczyć je całe.
+3. Przeczytaj tłumaczenie. Przytrzymaj **Spację**, żeby zobaczyć oryginał.
+4. Naciśnij **Esc**, żeby je zamknąć.
+
+![Przetłumaczony fragment ekranu z małym paskiem pod spodem](../../../../../../assets/area.png)
+
+Jeśli tłumaczenie jest złe, kliknij je i wpisz własne.
+[Więcej o tłumaczeniu fragmentu](/glossover/pl/guide/translate/)
+
+## 3. Tłumacz na żywo: Alt+W
+
+To tryb do napisów, dialogów i gier.
+
+1. Naciśnij **Alt+W**.
+2. Przeciągnij po miejscu, w którym zmienia się tekst, albo kliknij okno gry.
+3. Tłumaczenie nadąża za tekstem, dopóki nie naciśniesz **Alt+W** jeszcze raz.
+
+![Gra z menu, listem i napisami przetłumaczonymi na żywo](../../../../../../assets/live.png)
+
+Gra musi działać w oknie lub w trybie bez ramki. Kliknij **Zapamiętaj** na pasku u góry,
+a następnym razem tłumaczenie włączy się w tej grze samo.
+[Więcej o tłumaczeniu na żywo](/glossover/pl/guide/live/)
+
+## 4. Napisz odpowiedź: Alt+E
+
+1. Naciśnij **Alt+E** i napisz coś po swojemu.
+2. Naciśnij **Enter**, żeby skopiować tłumaczenie.
+3. Wróć do gry lub czatu i naciśnij **Ctrl+V**.
+
+![Małe okno ze zdaniem po polsku i jego angielskim tłumaczeniem](../../../../../../assets/reply.png)
+
+[Więcej o odpowiedziach](/glossover/pl/guide/reply/)
+
+## 5. Gdzie co jest
+
+Glossover nie ma głównego okna. Kliknij jego ikonę obok zegara, a otworzy się ten panel.
+Jeśli jej nie widzisz, kliknij strzałkę, która pokazuje ukryte ikony. Panel otworzy się
+też, gdy uruchomisz program jeszcze raz z menu Start.
+
+![Panel z językami, trzema sposobami tłumaczenia i menu](../../../../../../assets/panel.png)
+
+| W panelu | Do czego służy |
 |---|---|
-| **Alt+Q** | [Tłumaczy fragment raz](/glossover/pl/guide/translate/) |
-| **Alt+W** | [Tłumaczy na żywo](/glossover/pl/guide/live/): napisy, dialogi, gry |
-| **Alt+E** | [Tłumaczy Twoją odpowiedź](/glossover/pl/guide/reply/) |
+| **Z** i **Na** | Języki tłumaczenia |
+| **Przetłumacz fragment**, **Tłumacz na żywo**, **Napisz odpowiedź** | To samo co skróty |
+| [**Słownik**](/glossover/pl/guide/glossary/) | Nazwy i słowa tłumaczone zawsze po Twojemu |
+| [**Historia**](/glossover/pl/guide/history/) | Ostatnie tłumaczenia, do przeszukania i skopiowania |
+| [**Tłumaczenie online**](/glossover/pl/guide/online/) | Dokładniejsze tłumaczenie z własnym kluczem |
+| [**Ustawienia**](/glossover/pl/guide/settings/) | Skróty, język aplikacji, start z Windows i samouczek |
 
-Skróty możesz zmienić w [ustawieniach](/glossover/pl/guide/settings/).
+Gdy coś nie działa, zajrzyj do
+[listy częstych problemów](/glossover/pl/reference/troubleshooting/).

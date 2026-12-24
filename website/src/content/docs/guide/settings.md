@@ -19,3 +19,4 @@ Open them from the tray panel.
 - **App language.** English or Polish.
 - **Start with Windows.** The app starts quietly in the tray.
 - **Automatic updates.** Looks for a new version once a day.
+- **Tutorial.** Opens the tutorial from the first start again.
