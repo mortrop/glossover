@@ -12,6 +12,7 @@ public class LiveTests
 
     private readonly ManualClock _clock = new();
     private readonly FakeReader _reader;
+    private readonly FakeTranslator _translator = new();
     private readonly LiveTranslator _live;
 
     public LiveTests()
@@ -139,6 +140,140 @@ public class LiveTests
     }
 
     [Fact]
+    public void One_changed_letter_in_a_long_text_is_noticed()
+    {
+        _reader.Show(Top, "Gold: 1500");
+        Settle(Screen(top: 1));
+        _reader.Show(Top, "Gold: 1501");
+        Settle(Screen(top: 1, isLastLetterOther: true));
+
+        Assert.Equal(["<Gold: 1501>"], Shown());
+    }
+
+    [Fact]
+    public void Letters_that_stay_are_enough_to_show_a_translation()
+    {
+        _reader.Show(Top, "Hello there");
+        Step(Screen(top: 1, noise: 1));
+
+        for (var noise = 2; noise < 5; noise++)
+        {
+            _clock.Advance(40);
+            _live.Glance(Screen(top: 1, noise: noise));
+        }
+
+        // The picture never stops, but there is nothing more to read
+        Assert.True(_live.Glance(Screen(top: 1, noise: 6)));
+        _live.Process(Screen(top: 1, noise: 6), _reader, _translator, TestContext.Current.CancellationToken);
+        Assert.Equal(["<Hello there>"], Shown());
+    }
+
+    [Fact]
+    public void Translations_follow_moving_texts()
+    {
+        _reader.Show(Top, "Old fisherman");
+        Settle(Screen(top: 1));
+
+        for (var x = 7; x < 70; x += 7)
+        {
+            _live.Glance(Screen(top: 1, moveX: x, moveY: x / 7));
+            var shown = Assert.Single(_live.Visible);
+            Assert.True(_live.IsMoving);
+            Assert.Equal((Top.X + x, Top.Y + x / 7), (shown.Source.Bounds.X, shown.Source.Bounds.Y));
+            Assert.Equal(shown.Source.Bounds, shown.Area.Intersect(shown.Source.Bounds));
+        }
+
+        _live.Glance(Screen(top: 1, moveX: 63, moveY: 9));
+        Assert.False(_live.IsMoving);
+        Assert.Equal(1, _reader.Readings);
+        Assert.Equal(1, _translator.Calls);
+    }
+
+    [Fact]
+    public void A_text_found_far_away_is_not_translated_again()
+    {
+        _reader.Show(Top, "Old fisherman");
+        Settle(Screen(top: 1));
+
+        _reader.Clear();
+        _reader.Show(Top with { Y = 270 }, "Old fisherman");
+        Step(Screen(top: 1, moveY: 250));
+
+        Assert.Equal(270, Assert.Single(_live.Visible).Source.Bounds.Y);
+        Assert.Equal(1, _translator.Calls);
+    }
+
+    [Fact]
+    public void A_text_that_comes_back_does_not_have_to_wait()
+    {
+        _reader.Show(Top, "Old fisherman");
+        Settle(Screen(top: 1));
+        _reader.Clear();
+        Settle(Screen());
+        Assert.Empty(_live.Visible);
+
+        _reader.Show(Bottom, "Old fisherman");
+        Step(Screen(bottom: 1));
+
+        Assert.Equal(["<Old fisherman>"], Shown());
+    }
+
+    [Fact]
+    public void Many_texts_appear_a_few_at_a_time()
+    {
+        _reader.Show(Top, "Hello there");
+        _reader.Show(Bottom, "Second text");
+        _translator.BatchSize = 1;
+        var seen = new List<int>();
+        _translator.Translating += () => seen.Add(_live.Visible.Count);
+
+        Settle(Screen(top: 1, bottom: 1));
+
+        Assert.Equal([0, 1], seen);
+        Assert.Equal(2, _live.Visible.Count);
+    }
+
+    [Fact]
+    public void Texts_move_while_they_are_translated()
+    {
+        _reader.Show(Top, "Old fisherman");
+        _translator.Translating += () => Assert.False(_live.Glance(Screen(top: 1, moveX: 12)));
+
+        Settle(Screen(top: 1));
+
+        Assert.Equal(Top.X + 12, Assert.Single(_live.Visible).Source.Bounds.X);
+    }
+
+    [Fact]
+    public void Nothing_is_shown_when_reset_during_the_work()
+    {
+        _reader.Show(Top, "Old fisherman");
+        _translator.Translating += () => _live.Reset();
+
+        Settle(Screen(top: 1));
+
+        Assert.Empty(_live.Visible);
+    }
+
+    [Fact]
+    public void Words_joined_by_a_quick_reading_are_corrected()
+    {
+        // Large enough to be read quickly at first
+        var frame = Screen(top: 1, size: 1100);
+        _reader.Show(Top, "Magicring");
+        Settle(frame);
+        Assert.Equal(["<Magicring>"], Shown());
+
+        _reader.Clear();
+        _reader.Show(Top with { Width = 204 }, "Magic ring");
+        Settle(frame);
+        Assert.Equal(["<Magic ring>"], Shown());
+
+        _clock.Advance(10_000);
+        Assert.False(_live.Glance(frame));
+    }
+
+    [Fact]
     public void Starts_over_when_the_size_changes()
     {
         _reader.Show(Top, "Hello there");
@@ -160,13 +295,21 @@ public class LiveTests
     private void Step(ImageFrame frame)
     {
         _clock.Advance(3000);
-        if (_live.Glance(frame)) _live.Process(frame, _reader, new FakeTranslator());
+        if (_live.Glance(frame)) _live.Process(frame, _reader, _translator);
     }
 
-    // Light bars stand for letters. The number decides where they are, 0 means none.
-    private static ImageFrame Screen(int top = 0, int bottom = 0, int noise = 0, bool nearby = false)
+    // Light bars stand for letters. The number decides how they look, 0 means none.
+    private static ImageFrame Screen(
+        int top = 0,
+        int bottom = 0,
+        int noise = 0,
+        bool nearby = false,
+        int moveX = 0,
+        int moveY = 0,
+        bool isLastLetterOther = false,
+        int size = 320)
     {
-        const int width = 320, height = 320;
+        int width = size, height = size;
         var frame = new ImageFrame(new byte[width * height * 4], width, height, width * 4);
         Array.Fill(frame.Pixels, (byte)30);
         if (noise > 0)
@@ -177,14 +320,17 @@ public class LiveTests
 
         void Draw(PixelRect area, int text)
         {
-            for (var i = 0; i < 10 && text > 0; i++)
+            var random = new Random(text);
+            for (var i = 0; i < 12 && text > 0; i++)
             {
-                for (var y = area.Y + 5; y < area.Bottom - 5; y++)
-                    Array.Fill(frame.Pixels, (byte)250, y * frame.Stride + (area.X + 5 + i * 15 + text * 5) * 4, 5 * 4);
+                var (left, top, end) = (area.X + 5 + i * 16 + random.Next(8), random.Next(5, 12), random.Next(5, 12));
+                if (i == 11 && isLastLetterOther) end -= 4;
+                for (var y = area.Y + top; y < area.Bottom - end; y++)
+                    Array.Fill(frame.Pixels, (byte)250, y * frame.Stride + left * 4, 3 * 4);
             }
         }
 
-        Draw(Top, top);
+        Draw(Top.Offset(moveX, moveY), top);
         Draw(Bottom, bottom);
 
         if (nearby) Array.Fill(frame.Pixels, (byte)200, 80 * frame.Stride + 100, 400);
@@ -220,14 +366,21 @@ public class LiveTests
 
         public void Clear() => _texts.Clear();
 
-        public IReadOnlyList<TextLine> Read(ImageFrame frame, bool isQuick, CancellationToken cancellationToken)
+        public IReadOnlyList<TextLine> Read(
+            ImageFrame frame,
+            bool isQuick,
+            Func<IReadOnlyList<PixelRect>, List<PixelRect>>? choose,
+            CancellationToken cancellationToken)
         {
             clock.Advance(Cost);
             Readings++;
             LastArea = new PixelRect(frame.Pixels[3] * 2, frame.Pixels[7] * 2, frame.Width, frame.Height);
-            return [.. _texts
+            var lines = _texts
                 .Where(text => !text.Key.Intersect(LastArea).IsEmpty)
-                .Select(text => new TextLine(text.Value, text.Key.Offset(-LastArea.X, -LastArea.Y)))];
+                .Select(text => new TextLine(text.Value, text.Key.Offset(-LastArea.X, -LastArea.Y)))
+                .ToList();
+            var chosen = choose?.Invoke(lines.ConvertAll(line => line.Bounds));
+            return chosen is null ? lines : lines.FindAll(line => chosen.Contains(line.Bounds));
         }
 
         public void Dispose()
@@ -237,8 +390,18 @@ public class LiveTests
 
     private sealed class FakeTranslator : ITranslator
     {
-        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default) =>
-            [.. texts.Select(text => $"<{text}>")];
+        public event Action? Translating;
+
+        public int BatchSize { get; set; } = int.MaxValue;
+
+        public int Calls { get; private set; }
+
+        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            Translating?.Invoke();
+            return [.. texts.Select(text => $"<{text}>")];
+        }
 
         public void Dispose()
         {

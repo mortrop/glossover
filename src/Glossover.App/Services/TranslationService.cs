@@ -240,6 +240,8 @@ public sealed class TranslationService : IDisposable
     // Runs in the background while the service is locked, so it may change the models
     private sealed class DetectingTranslator(TranslationService service, string to) : ITranslator
     {
+        public int BatchSize => service._translator?.BatchSize ?? int.MaxValue;
+
         public IReadOnlyList<string> Translate(
             IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
         {

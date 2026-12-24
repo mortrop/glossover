@@ -30,6 +30,8 @@ public sealed class TermTranslator : ITranslator
         _pattern = new Regex(string.Join('|', terms.Select(ToPattern)), RegexOptions.CultureInvariant);
     }
 
+    public int BatchSize => _engine.BatchSize;
+
     public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         if (_pattern is null) return _engine.Translate(texts, cancellationToken);

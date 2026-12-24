@@ -30,7 +30,7 @@ public class PaddleTextReaderTests
         using var reader = await CreateReader();
         var picture = Load("dialogue.png");
 
-        var lines = reader.Read(picture, isQuick: true, TestContext.Current.CancellationToken);
+        var lines = reader.Read(picture, isQuick: true, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(
             ["The guard at the north gate will not", "let you pass without a letter.", "Continue", "Settings"],

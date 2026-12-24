@@ -23,23 +23,32 @@ usually ready before the selection is, and freed after two idle minutes.
 flowchart LR
   A[Capture the place] --> B{Pixels changed?}
   B -- no --> A
-  B -- yes --> C[Hide texts that are gone]
-  C --> D[Read the changed parts]
-  D --> E{Text settled?}
-  E -- no --> A
-  E -- yes --> F[Translate and draw]
+  B -- yes --> C[Move or hide translations]
+  C --> A
+  C -. in the background .-> D[Read the changed parts]
+  D --> E{Letters still there?}
+  E -- yes --> F[Translate a few texts at a time]
   F --> A
 ```
 
-- Only the changed parts are read, and the app rests between readings in
-  proportion to how long the last one took.
+- Reading and translating run in the background. Meanwhile the app still takes
+  pictures and moves every translation with its text.
+- Only the changed parts are read, without the texts whose letters all look the
+  same as before. The app rests between readings in proportion to how long the
+  last one took.
 - When most of the screen moves, as in a game, the app looks for text in a
   picture of half the size. That takes a fifth of the processor time and misses
-  only small letters over a busy background.
+  only small letters over a busy background. Those are read when the picture
+  stops, or every five seconds.
 - Behind subtitles the picture changes all the time, so the app compares just
   the pixels in the colour of the letters.
-- A text is translated after it was found twice, or when its surroundings stop
-  changing. This skips fades and dialogues that appear letter by letter.
+- The app remembers the places of about 240 points of the letters of each text.
+  When they are gone, it looks for the same points up to 160 pixels around, and
+  first where other texts have moved. This finds names over the heads of
+  characters and scrolled pages without reading them again.
+- A text is translated when its letters are still there after 0.1 s and no new
+  ones have appeared next to them. This skips fades and dialogues that appear
+  letter by letter.
 - Text on one colour is covered with that colour. Text over a picture gets a
   dark plate.
 - Windows leaves the overlay out of screen captures, so the app never reads its

@@ -16,4 +16,7 @@ public sealed record TranslatedBlock(
     PixelRect Area,
     double FontSize,
     TextColors Colors,
-    bool IsPlain);
+    bool IsPlain)
+{
+    public TranslatedBlock Offset(int x, int y) => this with { Source = Source.Offset(x, y), Area = Area.Offset(x, y) };
+}

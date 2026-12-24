@@ -14,9 +14,13 @@ internal static class TextSimilarity
     }
 
     // In short texts and in numbers every character matters
-    private static bool AreSame(string a, string b)
+    public static bool AreSame(string a, string b)
     {
         if (a == b) return true;
+
+        // Spaces between small letters are the easiest to miss
+        a = a.Replace(" ", "", StringComparison.Ordinal);
+        b = b.Replace(" ", "", StringComparison.Ordinal);
         var allowed = Math.Min(a.Length, b.Length) / 10;
         return Math.Abs(a.Length - b.Length) <= allowed
             && a.Where(char.IsDigit).SequenceEqual(b.Where(char.IsDigit))
