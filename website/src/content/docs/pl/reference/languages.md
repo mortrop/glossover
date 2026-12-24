@@ -12,6 +12,22 @@ Glossover tłumaczy **z** tych języków:
 | Wschodnioazjatyckie | chiński (uproszczony i tradycyjny), japoński, koreański |
 | Inne | grecki, hindi, marathi, tajski, tamilski, telugu |
 
+## Wykrywanie języka
+
+Wybierz **Wykryj język** na początku listy **Z**, a Glossover sam rozpozna język. Teksty, które już
+są w Twoim języku, zostawia w spokoju, co przydaje się w grach z międzynarodowym czatem.
+
+- Działa dla chińskiego uproszczonego i języków z alfabetem łacińskim oprócz rumuńskiego. Po włączeniu
+  dokładniejszego odczytu także dla rumuńskiego, japońskiego i chińskiego tradycyjnego. Pozostałe trzeba
+  wybrać z listy.
+- Potrzebuje całego zdania. Pojedyncze słowa tłumaczy z języka znalezionego wcześniej, a na
+  początku z angielskiego.
+- Podobne języki, na przykład chorwacki i słoweński, może ze sobą pomylić. Samodzielny wybór
+  języka jest zawsze pewniejszy.
+- Pierwszy tekst w nowym języku może potrwać dłużej, bo trzeba pobrać jego model.
+
+## Języki tłumaczenia
+
 Tłumaczy **na** wszystkie z nich, a także na arabski, azerski, bengalski, bośniacki, gudżarati,
 hebrajski, kannada, malajalam, perski, serbski, ujgurski, urdu i wietnamski.
 

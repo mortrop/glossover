@@ -95,6 +95,11 @@ subtitle take seconds. The last four short exchanges are sent along with a new t
 the gender of the speaker decides about many endings. When the service fails, the offline models translate and the
 service is tried again after half a minute.
 
+**Language detection: Windows.** Its service answers in a fraction of a millisecond and adds nothing
+to the size of the app. It needs a sentence, so shorter texts keep the last language, and similar
+languages do not replace each other. The recognition model has to be chosen
+before anything is read, which limits detection to languages that share one model.
+
 **Glossary: own words inside the source text.** The engine has a dictionary, but it
 replaces words by alignment, which leaves remains of longer names. The models copy
 words that they do not know and often inflect them correctly, so the translation

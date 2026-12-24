@@ -35,6 +35,7 @@ public static class Strings
     public static string Failed => Polish ? "Nie udało się przetłumaczyć" : "The translation failed";
     public static string TranslateArea => Polish ? "Przetłumacz fragment" : "Translate area";
     public static string From => Polish ? "Z" : "From";
+    public static string DetectLanguage => Polish ? "Wykryj język" : "Detect";
     public static string To => Polish ? "Na" : "To";
     public static string Quit => Polish ? "Zamknij program" : "Quit";
     public static string Ready => Polish ? "Gotowe" : "Ready";
