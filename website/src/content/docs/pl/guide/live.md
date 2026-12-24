@@ -4,7 +4,7 @@ description: Napisy, dialogi i gry tłumaczone na bieżąco.
 ---
 
 Naciśnij **Alt+W** i zaznacz miejsce tak samo jak przy tłumaczeniu jednorazowym.
-Tłumaczenie pojawi się na oryginale i będzie się zmieniać razem z nim.
+Tłumaczenie pojawi się na oryginale i będzie się przesuwać i zmieniać razem z nim.
 
 - **Napisy:** zaznacz cały pas, w którym się pojawiają, z zapasem na dłuższe wiersze.
 - **Gra:** kliknij jej okno albo wybierz cały ekran. Gra musi działać w oknie lub w
@@ -33,5 +33,6 @@ pokazuje wiele z nich jako jeden program.
 
 ## Warto wiedzieć
 
-Mniejsze miejsce tłumaczy się szybciej i mniej obciąża procesor. Tłumaczenia na żywo nie
-widać na zrzutach ekranu, nagraniach ani przy udostępnianiu ekranu.
+Mniejsze miejsce tłumaczy się szybciej i mniej obciąża procesor. Na pełnym ekranie najpierw
+pojawiają się większe teksty, a najmniejsze wtedy, gdy obraz na chwilę się zatrzyma.
+Tłumaczenia na żywo nie widać na zrzutach ekranu, nagraniach ani przy udostępnianiu ekranu.

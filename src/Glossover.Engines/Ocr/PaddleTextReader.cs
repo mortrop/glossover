@@ -38,9 +38,13 @@ public sealed class PaddleTextReader : ITextReader
     public bool UsesPersianLetters { get; set; }
 
     public IReadOnlyList<TextLine> Read(
-        ImageFrame frame, bool isQuick = false, CancellationToken cancellationToken = default)
+        ImageFrame frame,
+        bool isQuick = false,
+        Func<IReadOnlyList<PixelRect>, List<PixelRect>>? choose = null,
+        CancellationToken cancellationToken = default)
     {
         var areas = isQuick ? FindLinesQuickly(frame) : FindLines(frame);
+        if (choose is not null) areas = choose(areas);
         var lines = new TextLine[areas.Count];
         var options = new ParallelOptions
         {

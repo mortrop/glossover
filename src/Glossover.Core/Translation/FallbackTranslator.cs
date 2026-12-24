@@ -13,6 +13,8 @@ public sealed class FallbackTranslator(ITranslator online, ITranslator offline, 
     /// <summary>The reason why texts are translated offline now, or null.</summary>
     public OnlineProblem? Problem { get; private set; }
 
+    public int BatchSize => Problem is null ? online.BatchSize : offline.BatchSize;
+
     public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         if (Problem is null || clock.GetElapsedTime(_failedAt) >= Pause)

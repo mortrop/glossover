@@ -14,6 +14,8 @@ public sealed class FirefoxTranslator : ITranslator
         ? new BlockingService(configs[0])
         : new BlockingService(configs[0], configs[1]);
 
+    public int BatchSize => 12;
+
     /// <summary>Downloads the models if needed and loads them.</summary>
     /// <exception cref="NotSupportedException">There is no model for this pair.</exception>
     public static async Task<FirefoxTranslator> CreateAsync(

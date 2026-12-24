@@ -10,6 +10,8 @@ public sealed class CachedTranslator(ITranslator engine, PhraseBook phrases, int
     private readonly Dictionary<string, LinkedListNode<(string Text, string Translation)>> _cache = [];
     private readonly LinkedList<(string Text, string Translation)> _recent = new();
 
+    public int BatchSize => engine.BatchSize;
+
     public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         lock (_lock)

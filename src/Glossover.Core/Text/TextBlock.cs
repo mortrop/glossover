@@ -5,6 +5,12 @@ namespace Glossover.Core.Text;
 /// <summary>Lines that belong together and are translated as one text.</summary>
 public sealed record TextBlock(string Text, PixelRect Bounds, IReadOnlyList<TextLine> Lines)
 {
+    public TextBlock Offset(int x, int y) => this with
+    {
+        Bounds = Bounds.Offset(x, y),
+        Lines = [.. Lines.Select(line => line with { Bounds = line.Bounds.Offset(x, y) })],
+    };
+
     public double LineHeight => Lines.Average(line => line.Bounds.Height);
 
     public bool IsBold => Lines.Count(line => line.IsBold == true) > Lines.Count / 2;

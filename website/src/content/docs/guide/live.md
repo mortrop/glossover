@@ -4,7 +4,7 @@ description: Subtitles, dialogues and games translated as they change.
 ---
 
 Press **Alt+W** and mark a place in the same way. The translation appears over
-the original and follows it when it changes.
+the original and follows it when it moves or changes.
 
 - For **subtitles**, mark the whole strip where they appear, with some space for
   longer lines.
@@ -35,5 +35,7 @@ Windows shows many of them as one program.
 
 ## Good to know
 
-A smaller place is translated faster and uses less of the processor. The overlay
+A smaller place is translated faster and uses less of the processor. On a full
+screen the larger texts appear first and the smallest ones when the picture stops
+moving for a moment. The overlay
 is hidden from screenshots, recordings and screen sharing.

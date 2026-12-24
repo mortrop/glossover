@@ -24,7 +24,9 @@ public partial class LiveWindow : Window
     // Room for translations longer than a small place, in WPF units
     private const double Margins = 56;
 
-    private static readonly TimeSpan ShortestWait = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan CalmWait = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan BusyWait = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan MovingWait = TimeSpan.FromMilliseconds(16);
     private static readonly TimeSpan OutlineTime = TimeSpan.FromSeconds(3);
 
     private readonly Target _target;
@@ -34,8 +36,14 @@ public partial class LiveWindow : Window
     private readonly LiveBar _bar = new();
 
     private IReadOnlyList<TranslatedBlock> _shown = [];
+    private List<FrameworkElement> _elements = [];
+    private bool _mustArrange;
     private PixelRect _place;
     private bool _mustRestart;
+
+    // One picture is being read while the next ones are taken
+    private Task _reading = Task.CompletedTask;
+    private ImageFrame? _readFrame;
     private ImageFrame? _buffer;
 
     public LiveWindow(Target target, ProcessFrame process)
@@ -120,8 +128,11 @@ public partial class LiveWindow : Window
         while (_target.Window is null or { IsOpen: true })
         {
             // Large areas take longer to capture, so they are checked less often
-            var wait = await StepAsync(cancellationToken) * 4;
-            await Task.Delay(wait > ShortestWait ? wait : ShortestWait, cancellationToken);
+            var cost = await StepAsync(cancellationToken);
+            var (wait, shortest) = _live.IsMoving ? (cost, MovingWait)
+                : !_reading.IsCompleted ? (cost * 2, BusyWait)
+                : (cost * 4, CalmWait);
+            await Task.Delay(wait > shortest ? wait : shortest, cancellationToken);
         }
     }
 
@@ -153,27 +164,64 @@ public partial class LiveWindow : Window
         var hasWork = await Task.Run(() => _live.Glance(frame), cancellationToken);
         var cost = watch.Elapsed;
         ShowBlocks();
-        if (!hasWork) return cost;
-
-        await _process(_live, frame, cancellationToken);
-        ShowBlocks();
+        await StartReadingAsync(frame, hasWork, cancellationToken);
         return cost;
+    }
+
+    // Translations have to move with their texts also during the reading, so it is not awaited
+    private async Task StartReadingAsync(ImageFrame frame, bool hasWork, CancellationToken cancellationToken)
+    {
+        if (!_reading.IsCompleted) return;
+
+        // Throws if it has failed
+        await _reading;
+        if (!hasWork) return;
+
+        _buffer = _readFrame;
+        _readFrame = frame;
+        _reading = _process(_live, frame, cancellationToken);
     }
 
     private void ShowBlocks()
     {
-        if (ReferenceEquals(_shown, _live.Visible)) return;
-        var added = _live.Visible.Except(_shown, ReferenceEqualityComparer.Instance).Cast<TranslatedBlock>().ToList();
+        var (previous, isMoving) = (_shown, _live.IsMoving);
         _shown = _live.Visible;
+        if (ReferenceEquals(previous, _shown) && (isMoving || !_mustArrange)) return;
+        if (isMoving && TryMove(previous, _shown)) return;
 
-        Blocks.Children.Clear();
+        _mustArrange = isMoving;
         var limit = new PixelRect(0, 0, _place.Width, _place.Height).Inflate(0, (int)(Margins * Scale));
-        foreach (var element in TranslationOverlay.Draw(_shown, limit, Scale, usesPlates: true)) Blocks.Children.Add(element);
+        _elements = TranslationOverlay.Draw(_shown, limit, Scale, usesPlates: true);
+        Blocks.Children.Clear();
+        _elements.ForEach(element => Blocks.Children.Add(element));
 
         // Some games put themselves on top again
         MoveTo(_place);
         _bar.BringToFront();
-        Translated?.Invoke(added);
+
+        var known = previous.Select(block => (block.Source.Text, block.Translation)).ToHashSet();
+        Translated?.Invoke(_shown.Where(block => !known.Contains((block.Source.Text, block.Translation))));
+    }
+
+    // Arranging everything again would be slow, and translations would change their size on the way
+    private bool TryMove(IReadOnlyList<TranslatedBlock> before, IReadOnlyList<TranslatedBlock> after)
+    {
+        static bool IsSame((TranslatedBlock Before, TranslatedBlock After) pair) =>
+            pair.Before.Translation == pair.After.Translation
+            && pair.Before.IsPlain == pair.After.IsPlain
+            && pair.Before.Colors == pair.After.Colors
+            && pair.Before.Source.Bounds with { X = 0, Y = 0 } == pair.After.Source.Bounds with { X = 0, Y = 0 };
+
+        if (before.Count != after.Count || !before.Zip(after).All(IsSame)) return false;
+
+        for (var i = 0; i < after.Count; i++)
+        {
+            PixelRect from = before[i].Source.Bounds, to = after[i].Source.Bounds;
+            if (from != to) TranslationOverlay.Move(_elements[i], (to.X - from.X) / Scale, (to.Y - from.Y) / Scale);
+        }
+
+        _mustArrange = true;
+        return true;
     }
 
     private void MoveTo(PixelRect place)
