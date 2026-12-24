@@ -8,6 +8,7 @@ can see: games, films, desktop apps, scanned documents, websites. Nothing has to
 the program you are translating, and the text stays on your computer unless you choose an online
 service.
 
+[![Release](https://img.shields.io/github/v/release/mortrop/glossover?color=2563eb)](https://github.com/mortrop/glossover/releases/latest)
 [![CI](https://github.com/mortrop/glossover/actions/workflows/ci.yml/badge.svg)](https://github.com/mortrop/glossover/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2563eb)
@@ -16,10 +17,9 @@ service.
 |---|---|
 | ![A game with an English menu, letter and subtitles](assets/original.png) | ![The same game with everything in Polish](assets/live.png) |
 
-> [!NOTE]
-> Glossover is in development. The first public release will be 1.0. Until then
-> you can [build it yourself](#installing), and everything described here
-> already works.
+**[Download for Windows](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Setup.exe)** ·
+[User guide](https://mortrop.github.io/glossover/) ·
+[What is new](CHANGELOG.md)
 
 ## Features
 
@@ -50,18 +50,11 @@ service.
 You need 64-bit Windows 10 (version 2004) or newer and an internet connection for
 the first use of each language.
 
-There is no download yet. To make the installer, get the .NET SDK in the version
-from [global.json](global.json) and run this in PowerShell:
+[Download the installer](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Setup.exe) and open it. It installs
+Glossover for your account and adds it to the Start menu. The installer is not signed yet, so
+Windows may show a warning: choose **More info** and then **Run anyway**.
 
-```powershell
-git clone https://github.com/mortrop/glossover
-cd glossover
-.\tools\pack.ps1
-```
-
-Then open `artifacts\releases\Glossover.App-win-Setup.exe`. It installs Glossover
-for your account and adds it to the Start menu. To run the app without
-installing it, use `dotnet run --project src/Glossover.App`.
+To build it yourself, see [Contributing](CONTRIBUTING.md).
 
 ## Quick start
 
@@ -96,7 +89,8 @@ on online translation with your own key. There is no telemetry.
 - [x] Correcting translations
 - [x] History of translations and translating replies
 - [x] Optional online translation with your own key or a larger local model
-- [ ] Release 1.0
+- [x] Release 1.0
+- [ ] Signed installer
 
 ## Documentation
 

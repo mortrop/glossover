@@ -132,10 +132,10 @@ Uninstalling removes downloaded models from the default folder and keeps setting
 
 ## Releasing
 
-1. Set the version in `Directory.Build.props` and merge it.
+1. Set the version in `Directory.Build.props`, describe it in `CHANGELOG.md` and merge both.
 2. Push a tag with the same version, for example `v1.0.0`.
 3. The release workflow runs the tests, builds the installer and prepares a draft
-   release. Try the installer, write the notes and publish the draft.
+   release with the description from the changelog. Try the installer and publish the draft.
 
 ## Privacy
 

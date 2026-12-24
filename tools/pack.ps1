@@ -18,6 +18,12 @@ if ($UpdateSource) { $properties += "-p:UpdateSource=$UpdateSource" }
 dotnet publish src/Glossover.App -c Release --self-contained -o $app @properties
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The part of the changelog about this version becomes the description of the release
+$changelog = [IO.File]::ReadAllText((Join-Path (Get-Location) 'CHANGELOG.md'))
+$section = [regex]::Match($changelog, "(?ms)^## $([regex]::Escape($Version))\r?\n(.*?)(?=^## |\z)")
+$notes = 'artifacts/notes.md'
+[IO.File]::WriteAllText((Join-Path (Get-Location) $notes), $section.Groups[1].Value.Trim())
+
 # The id is also the name of the install folder in %LocalAppData%. It must not be
 # "Glossover", because settings and models are there and uninstalling would delete them.
 dotnet tool restore
@@ -33,5 +39,6 @@ dotnet vpk pack `
     --icon src/Glossover.App/Glossover.ico `
     --framework vcredist144-x64 `
     --shortcuts StartMenuRoot `
+    --releaseNotes $notes `
     --outputDir artifacts/releases
 exit $LASTEXITCODE
