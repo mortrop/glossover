@@ -111,6 +111,32 @@ public static class Strings
     public static string AutoUpdate => Polish ? "Automatyczne aktualizacje" : "Automatic updates";
     public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
 
+    public static string Tutorial => Polish ? "Samouczek" : "Tutorial";
+    public static string TutorialHelp => Polish ? "Pokazuje, jak tłumaczyć i gdzie co jest." : "Shows how to translate and where things are.";
+    public static string Open => Polish ? "Otwórz" : "Open";
+    public static string Back => Polish ? "Wstecz" : "Back";
+    public static string Next => Polish ? "Dalej" : "Next";
+    public static string Finish => Polish ? "Gotowe" : "Done";
+    public static string WellDone => Polish ? "Udało się" : "Well done";
+    public static string TryHere => Polish ? "Kliknij tutaj" : "Click here";
+    public static string OrTryHere => Polish ? "albo kliknij tutaj" : "or click here";
+    public static string Welcome => Polish ? "Witaj w Glossoverze" : "Welcome to Glossover";
+    public static string WelcomeHelp => Polish ? "Tłumaczy tekst z gier, filmów i programów prosto na ekranie. Wybierz język, który czytasz, i ten, w którym chcesz czytać. Modele pobiorą się raz, potem działają bez internetu." : "It translates text in games, films and apps right on the screen. Choose the language you see and the one you want to read. The models are downloaded once and then work offline.";
+    public static string AreaLesson => Polish ? "Naciśnij skrót i przeciągnij myszą po tekście. W innych programach możesz też kliknąć całe okno. Kliknięcie tłumaczenia pozwala je poprawić, a Esc je zamyka." : "Press the shortcut and drag over the text. In other apps you can also click a whole window. Click a translation to correct it. Esc closes it.";
+    public static string LiveLesson => Polish ? "Dla napisów i gier. Naciśnij skrót i zaznacz miejsce, w którym zmieniają się napisy. Ten sam skrót kończy tłumaczenie. Gra musi działać w oknie lub w trybie bez ramki." : "For subtitles and games. Press the shortcut and mark the place where the subtitles change. The same shortcut stops it. A game has to run in a window or in borderless mode.";
+    public static string ReplyLesson => Polish ? "Naciśnij skrót i odpisz po swojemu. Enter kopiuje tłumaczenie, a Ctrl+V wkleja je do czatu lub do pola poniżej." : "Press the shortcut and answer in your own language. Enter copies the translation, and Ctrl+V pastes it into a chat or the box below.";
+    public static string PasteAnswer => Polish ? "Wklej tutaj odpowiedź (Ctrl+V)" : "Paste the answer here (Ctrl+V)";
+    public static string Places => Polish ? "Gdzie co jest" : "Where things are";
+    public static string PlacesHelp => Polish ? "Glossover nie ma głównego okna. Wszystko otwierasz z jego ikony na pasku zadań." : "Glossover has no main window. Everything opens from its icon on the taskbar.";
+    public static string TrayIcon => Polish ? "Ikona obok zegara" : "The icon next to the clock";
+    public static string TrayIconHelp => Polish ? "Języki i całe menu. Nie widać jej? Kliknij strzałkę obok zegara." : "Languages and the whole menu. If you cannot see it, click the arrow next to the clock.";
+    public static string GlossaryPlace => Polish ? "Nazwy i słowa tłumaczone zawsze po Twojemu." : "Names and words that are always translated your way.";
+    public static string HistoryPlace => Polish ? "Ostatnie tłumaczenia, do przeszukania i skopiowania." : "Recent translations to search and copy.";
+    public static string OnlinePlace => Polish ? "Dokładniejsze, z własnym kluczem do wybranej usługi." : "More accurate, with your own key to a chosen service.";
+    public static string SettingsPlace => Polish ? "Zmiana skrótów, start z Windows i ten samouczek." : "Shortcuts, starting with Windows and this tutorial.";
+    public static string FullGuide => Polish ? "Cały poradnik" : "Full guide";
+    public static string GuideAddress => Polish ? "https://mortrop.github.io/glossover/pl/start/first-steps/" : "https://mortrop.github.io/glossover/start/first-steps/";
+
     /// <summary>A short status, when the service does not work and texts are translated offline.</summary>
     public static string WorksOffline(OnlineProblem problem) => $"Offline: {Explain(problem)}";
 
@@ -127,6 +153,8 @@ public static class Strings
     public static string OnlineWorks(string text, string translation) => Polish ? $"Działa: {text} → {translation}" : $"It works: {text} → {translation}";
 
     public static string OnlineFails(OnlineProblem problem) => Polish ? $"Nie działa: {Explain(problem)}" : $"It does not work: {Explain(problem)}";
+
+    public static string PracticeOnOwnText(string language) => Polish ? $"Otwórz obok coś, co chcesz przeczytać ({language}), i zaznacz tam tekst." : $"Open something you want to read ({language}) next to this window and mark the text there.";
 
     public static string Tokens(long count) => Polish ? $"{count:N0} tokenów" : $"{count:N0} tokens";
 

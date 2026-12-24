@@ -7,6 +7,7 @@ using Glossover.App.Reply;
 using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
+using Glossover.App.Tutorial;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Translation;
@@ -57,6 +58,7 @@ public partial class App : Application
     private HistoryWindow? _historyWindow;
     private OnlineWindow? _onlineWindow;
     private ReplyWindow? _replyWindow;
+    private TutorialWindow? _tutorial;
     private string _status = Strings.Loading;
 
     /// <summary>Do not open the panel, because the app was not started by the user.</summary>
@@ -117,7 +119,9 @@ public partial class App : Application
 
         Prepare();
         StartInRememberedApp();
-        if (!IsQuiet) TogglePanel();
+        if (IsQuiet) return;
+        if (_settings.HasSeenTutorial) TogglePanel();
+        else OpenTutorial();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -199,6 +203,7 @@ public partial class App : Application
             {
                 var result = await _translation.TranslateAsync(picture, from, to, token);
                 Remember(result);
+                if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                 return result;
             });
         _snapshot.Corrected += term =>
@@ -259,7 +264,9 @@ public partial class App : Application
         _live.ShowShortcut(_settings.LiveShortcut?.ToString());
         _live.Translated += blocks =>
         {
-            Remember(blocks);
+            var added = blocks.ToList();
+            Remember(added);
+            if (added.Count > 0) _tutorial?.Complete(TutorialStep.Live);
             _replyWindow?.BringToFront();
         };
         _live.RememberChanged += isRemembered =>
@@ -361,6 +368,7 @@ public partial class App : Application
         {
             _settings = _settings with { From = from, To = to };
             _settings.Save();
+            _tutorial?.ShowSettings(_settings);
         }
 
         _live?.Restart();
@@ -404,6 +412,35 @@ public partial class App : Application
         _replyWindow.Show();
     }
 
+    private void OpenTutorial()
+    {
+        if (_tutorial is null)
+        {
+            _tutorial = new TutorialWindow(_settings, _status);
+            _tutorial.LanguagesChanged += ChangeLanguages;
+            _tutorial.TranslateRequested += () => TakeSnapshot(isForLive: false);
+            _tutorial.LiveRequested += ToggleLive;
+            _tutorial.ReplyRequested += OpenReply;
+            _tutorial.PracticeEnded += () =>
+            {
+                if (_liveApp is null) _live?.Close();
+            };
+
+            // This also shows where the panel is
+            _tutorial.Finished += TogglePanel;
+            _tutorial.Closed += (_, _) =>
+            {
+                _tutorial = null;
+                _settings = _settings with { HasSeenTutorial = true };
+                _settings.Save();
+            };
+            PauseLiveUnder(_tutorial);
+            _tutorial.Show();
+        }
+
+        _tutorial.Activate();
+    }
+
     private void OpenHistory()
     {
         if (_historyWindow is null)
@@ -430,12 +467,13 @@ public partial class App : Application
         _onlineWindow.Activate();
     }
 
-    // The live translation lies on top of everything, so it would cover the window
+    // The live translation lies on top of everything, so it would cover the window. One without
+    // another app was started in a window of this app, where the user is trying it.
     private void PauseLiveUnder(Window window)
     {
         void Pause(bool isPaused)
         {
-            if (_live is not null && _snapshot is null) _live.IsPaused = isPaused;
+            if (_live is not null && _snapshot is null) _live.IsPaused = isPaused && _liveApp is not null;
         }
 
         window.Activated += (_, _) => Pause(true);
@@ -462,6 +500,7 @@ public partial class App : Application
             else UseNewShortcuts();
         };
         window.Changed += ApplySettings;
+        window.TutorialRequested += OpenTutorial;
         window.Closed += (_, _) =>
         {
             _settingsWindow = null;
@@ -478,6 +517,7 @@ public partial class App : Application
     {
         RegisterShortcuts();
         _live?.ShowShortcut(_settings.LiveShortcut?.ToString());
+        _tutorial?.ShowSettings(_settings);
         ShowStatus(_translation.Status);
     }
 
@@ -486,7 +526,12 @@ public partial class App : Application
         var previous = _settings;
 
         // The languages may have been changed in the tray panel in the meantime
-        _settings = settings with { From = previous.From, To = previous.To };
+        _settings = settings with
+        {
+            From = previous.From,
+            To = previous.To,
+            HasSeenTutorial = previous.HasSeenTutorial,
+        };
         _settings.Save();
 
         if (settings.InterfaceLanguage != previous.InterfaceLanguage)
@@ -527,5 +572,6 @@ public partial class App : Application
         taken ??= _replyKey is null ? _settings.ReplyShortcut : null;
         _status = taken is not null && status == Strings.Ready ? Strings.ShortcutTaken(taken.ToString()) : status;
         _panel?.ShowStatus(_status);
+        _tutorial?.ShowStatus(_status);
     }
 }

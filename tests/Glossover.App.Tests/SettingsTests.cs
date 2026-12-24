@@ -21,6 +21,7 @@ public sealed class SettingsTests : IDisposable
             AreaShortcut = Shortcut.TryParse("Ctrl+Shift+T"),
             LiveShortcut = null,
             IsAccurate = true,
+            HasSeenTutorial = true,
         };
 
         settings.Save(FilePath);

@@ -6,8 +6,6 @@ using System.Windows.Media;
 using Glossover.App.Controls;
 using Glossover.App.Services;
 using Glossover.Core.Imaging;
-using Glossover.Engines.Ocr;
-using Glossover.Engines.Translation;
 using Glossover.Windows;
 
 namespace Glossover.App.Tray;
@@ -34,10 +32,9 @@ public partial class TrayPanel : Window
             LiveButton.Style = (Style)FindResource("PrimaryButton");
             AreaButton.Style = (Style)FindResource("FlatButton");
         }
-        var detect = new LanguageOption(TranslationService.Detect, Strings.DetectLanguage);
-        FromList.ItemsSource = Languages(TranslationCatalog.Default.SourceLanguages.Where(PaddleModels.CanRead)).Prepend(detect);
-        ToList.ItemsSource = Languages(TranslationCatalog.Default.TargetLanguages);
-        FromList.SelectedItem = settings.From == detect.Code ? detect : LanguageOption.FromCode(settings.From);
+        FromList.ItemsSource = LanguageOption.Sources;
+        ToList.ItemsSource = LanguageOption.Targets;
+        FromList.SelectedItem = LanguageOption.FromCode(settings.From);
         ToList.SelectedItem = LanguageOption.FromCode(settings.To);
         FromList.SelectionChanged += (_, _) => OnLanguagesChanged();
         ToList.SelectionChanged += (_, _) => OnLanguagesChanged();
@@ -123,9 +120,6 @@ public partial class TrayPanel : Window
         base.OnKeyDown(e);
         if (e.Key == Key.Escape) Close();
     }
-
-    private static List<LanguageOption> Languages(IEnumerable<string> codes) =>
-        [.. codes.Select(LanguageOption.FromCode).OrderBy(language => language.Name, StringComparer.CurrentCulture)];
 
     private void OnLanguagesChanged()
     {

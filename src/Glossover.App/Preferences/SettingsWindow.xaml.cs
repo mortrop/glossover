@@ -58,6 +58,8 @@ public partial class SettingsWindow : GlassWindow
     /// <summary>True while the window waits for keys, so shortcuts must not work then.</summary>
     public event Action<bool>? RecordingChanged;
 
+    public event Action? TutorialRequested;
+
     private void ShowApps()
     {
         AppList.ItemsSource = _profiles.All;
@@ -66,6 +68,12 @@ public partial class SettingsWindow : GlassWindow
 
     private void OnRemoveAppClick(object sender, RoutedEventArgs e) =>
         _profiles.Remove(((AppProfile)((FrameworkElement)sender).DataContext).App);
+
+    private void OnTutorialClick(object sender, RoutedEventArgs e)
+    {
+        Close();
+        TutorialRequested?.Invoke();
+    }
 
     private void Change(Settings settings)
     {

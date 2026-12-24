@@ -1,0 +1,211 @@
+<controls:GlassWindow x:Class="Glossover.App.Tutorial.TutorialWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="clr-namespace:Glossover.App.Controls"
+                      xmlns:services="clr-namespace:Glossover.App.Services"
+                      Title="{x:Static services:Strings.Tutorial}">
+    <controls:GlassWindow.Resources>
+        <Style x:Key="Key" TargetType="Border">
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="#EBFFFFFF" />
+        </Style>
+        <Style x:Key="PlaceIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{StaticResource AccentText}" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="PlaceName" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="PlaceText" TargetType="TextBlock" BasedOn="{StaticResource SecondaryLabel}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+    </controls:GlassWindow.Resources>
+
+    <!-- The margin leaves room for the shadow -->
+    <Grid Margin="24" Width="560">
+        <Border Style="{StaticResource BarShadow}" />
+        <controls:GlassPanel x:Name="Glass" Padding="16" CornerRadius="16">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Width="32" Padding="0"
+                            Content="&#xE8BB;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                            AutomationProperties.Name="{x:Static services:Strings.Close}" Click="OnCloseClick" />
+                    <TextBlock x:Name="Heading" Style="{StaticResource Label}" FontSize="17" FontWeight="SemiBold"
+                               Margin="12,0" />
+                </DockPanel>
+                <!-- Always three lines high, so that the window does not jump -->
+                <TextBlock x:Name="Explanation" Style="{StaticResource Label}" Foreground="{StaticResource SecondaryText}"
+                           TextWrapping="Wrap" LineHeight="20" Height="60" Margin="12,8,12,16" />
+
+                <Grid Height="288">
+                    <!-- 1: languages -->
+                    <StackPanel x:Name="LanguagesPage" VerticalAlignment="Center" Margin="48,0">
+                        <Image x:Name="Logo" Width="64" Height="64" />
+                        <Grid Margin="0,24,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{x:Static services:Strings.From}" Style="{StaticResource SecondaryLabel}" />
+                                <ComboBox x:Name="FromList" Margin="0,4,0,0" DisplayMemberPath="Name"
+                                          AutomationProperties.Name="{x:Static services:Strings.From}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{x:Static services:Strings.To}" Style="{StaticResource SecondaryLabel}" />
+                                <ComboBox x:Name="ToList" Margin="0,4,0,0" DisplayMemberPath="Name"
+                                          AutomationProperties.Name="{x:Static services:Strings.To}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="Status" Style="{StaticResource SecondaryLabel}" HorizontalAlignment="Center"
+                                   Margin="0,16,0,0" />
+                    </StackPanel>
+
+                    <!-- 2 to 4: something to translate, and the keys -->
+                    <DockPanel x:Name="PracticePage">
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                            <StackPanel x:Name="DoneMark" DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0">
+                                <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                           Foreground="{StaticResource Success}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static services:Strings.WellDone}" Style="{StaticResource Label}" />
+                            </StackPanel>
+                            <ItemsControl x:Name="Keys" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Key}">
+                                            <TextBlock Text="{Binding}" Style="{StaticResource Label}" Foreground="#1C1C20"
+                                                       FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button x:Name="TryButton" Style="{StaticResource FlatButton}" Height="36" Margin="4,0,0,0"
+                                    Foreground="{StaticResource AccentText}" HorizontalAlignment="Left" Click="OnTryClick" />
+                        </DockPanel>
+
+                        <Grid>
+                            <Border x:Name="LetterCard" CornerRadius="12" Background="#F4EFE2" Padding="24">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="LetterTitle" Style="{StaticResource Label}" Foreground="#1C1C20"
+                                               FontSize="22" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="LetterText" Style="{StaticResource Label}" Foreground="#322E28"
+                                               FontSize="17" TextWrapping="Wrap" LineHeight="26" Margin="0,12,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="FilmCard" CornerRadius="12">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Offset="0" Color="#1C2442" />
+                                        <GradientStop Offset="0.55" Color="#5C4868" />
+                                        <GradientStop Offset="1" Color="#B06A54" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Ellipse Width="48" Height="48" Fill="#FFD696" HorizontalAlignment="Right"
+                                             VerticalAlignment="Top" Margin="0,64,88,0" />
+                                    <Border Height="96" VerticalAlignment="Bottom" CornerRadius="0,0,12,12"
+                                            Background="#1C1C30" />
+                                    <TextBlock x:Name="Subtitle" Style="{StaticResource Label}" Foreground="White"
+                                               FontSize="20" TextAlignment="Center" TextWrapping="Wrap"
+                                               VerticalAlignment="Bottom" Margin="24,0,24,32" />
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="ChatCard" Style="{StaticResource Group}" Padding="24">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border x:Name="QuestionBubble" CornerRadius="12" Background="{StaticResource Hover}"
+                                            Padding="16,12" HorizontalAlignment="Left">
+                                        <TextBlock x:Name="Question" Style="{StaticResource Label}" FontSize="15"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                    <TextBox x:Name="AnswerBox" Margin="0,24,0,0"
+                                             Tag="{x:Static services:Strings.PasteAnswer}"
+                                             AutomationProperties.Name="{x:Static services:Strings.PasteAnswer}"
+                                             TextChanged="OnAnswerChanged" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Shown when there is no text in the chosen language -->
+                            <Border x:Name="OwnTextCard" Style="{StaticResource Group}" Padding="24">
+                                <TextBlock x:Name="OwnText" Style="{StaticResource Label}" TextWrapping="Wrap"
+                                           TextAlignment="Center" LineHeight="20" />
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- 5: where things are -->
+                    <Border x:Name="PlacesPage" Style="{StaticResource Group}">
+                        <UniformGrid Columns="1">
+                            <DockPanel>
+                                <TextBlock Text="&#xE774;" Style="{StaticResource PlaceIcon}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static services:Strings.TrayIcon}" Style="{StaticResource PlaceName}" />
+                                    <TextBlock Text="{x:Static services:Strings.TrayIconHelp}" Style="{StaticResource PlaceText}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="&#xE82D;" Style="{StaticResource PlaceIcon}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static services:Strings.Glossary}" Style="{StaticResource PlaceName}" />
+                                    <TextBlock Text="{x:Static services:Strings.GlossaryPlace}" Style="{StaticResource PlaceText}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="&#xE81C;" Style="{StaticResource PlaceIcon}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static services:Strings.History}" Style="{StaticResource PlaceName}" />
+                                    <TextBlock Text="{x:Static services:Strings.HistoryPlace}" Style="{StaticResource PlaceText}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="&#xE753;" Style="{StaticResource PlaceIcon}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static services:Strings.Online}" Style="{StaticResource PlaceName}" />
+                                    <TextBlock Text="{x:Static services:Strings.OnlinePlace}" Style="{StaticResource PlaceText}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="&#xE713;" Style="{StaticResource PlaceIcon}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static services:Strings.Settings}" Style="{StaticResource PlaceName}" />
+                                    <TextBlock Text="{x:Static services:Strings.SettingsPlace}" Style="{StaticResource PlaceText}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </UniformGrid>
+                    </Border>
+                </Grid>
+
+                <Grid Margin="0,24,0,0">
+                    <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button x:Name="BackButton" Style="{StaticResource FlatButton}" Height="36"
+                                Content="{x:Static services:Strings.Back}" Click="OnBackClick" />
+                        <Button x:Name="GuideButton" Style="{StaticResource FlatButton}" Height="36" Margin="4,0,0,0"
+                                Foreground="{StaticResource AccentText}"
+                                Content="{x:Static services:Strings.FullGuide}" Click="OnGuideClick" />
+                    </StackPanel>
+                    <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Width="120" HorizontalAlignment="Right"
+                            Click="OnNextClick">
+                        <TextBlock x:Name="NextText" Style="{StaticResource Label}" HorizontalAlignment="Center" />
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </controls:GlassPanel>
+    </Grid>
+</controls:GlassWindow>

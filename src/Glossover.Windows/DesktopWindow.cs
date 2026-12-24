@@ -72,15 +72,19 @@ public sealed class DesktopWindow : IEquatable<DesktopWindow>
         return window._process == Environment.ProcessId ? null : window;
     }
 
-    /// <summary>The top window in the middle of this area.</summary>
+    /// <summary>The top window in the middle of this area, or null when it belongs to this app.</summary>
     public static DesktopWindow? At(PixelRect area)
     {
         var middle = new PixelRect(area.X + area.Width / 2, area.Y + area.Height / 2, 1, 1);
-        return All().FirstOrDefault(window => !window.Bounds.Intersect(middle).IsEmpty);
+        var top = Visible().FirstOrDefault(window => !window.Bounds.Intersect(middle).IsEmpty);
+        return top?._process == Environment.ProcessId ? null : top;
     }
 
     /// <summary>Windows visible to the user, from the top one, without those of this app.</summary>
-    public static unsafe IReadOnlyList<DesktopWindow> All()
+    public static IReadOnlyList<DesktopWindow> All() =>
+        [.. Visible().Where(window => window._process != Environment.ProcessId)];
+
+    private static unsafe IEnumerable<DesktopWindow> Visible()
     {
         var handles = new List<nint>();
         var data = GCHandle.Alloc(handles);
@@ -93,11 +97,11 @@ public sealed class DesktopWindow : IEquatable<DesktopWindow>
             data.Free();
         }
 
-        return [.. handles
+        return handles
             .Where(handle => IsWindowVisible(handle) && !IsIconic(handle) && !IsCloaked(handle)
                 && (GetWindowLongPtr(handle, ExtendedStyle) & StyleTransparent) == 0)
             .Select(handle => new DesktopWindow(handle))
-            .Where(window => window._process != Environment.ProcessId && !window.Bounds.IsEmpty)];
+            .Where(window => !window.Bounds.IsEmpty);
     }
 
     /// <summary>Tells whether the window is on the screen and not under other windows.</summary>

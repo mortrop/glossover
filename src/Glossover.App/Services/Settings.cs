@@ -33,6 +33,9 @@ public sealed record Settings
     /// <summary>Look for new versions on GitHub.</summary>
     public bool ChecksForUpdates { get; init; } = true;
 
+    /// <summary>The tutorial is shown at the first start.</summary>
+    public bool HasSeenTutorial { get; init; }
+
     public string ModelsFolder { get; init; } = DefaultModelsFolder;
 
     public static Settings Load(string? path = null) => JsonFile.Load<Settings>(path ?? DefaultPath) ?? new Settings();

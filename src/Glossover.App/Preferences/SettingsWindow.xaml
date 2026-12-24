@@ -122,6 +122,16 @@
                                            Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                         </DockPanel>
+                        <Border Style="{StaticResource RowLine}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}" MinWidth="0"
+                                    Margin="16,0,0,0" Content="{x:Static services:Strings.Open}" Click="OnTutorialClick" />
+                            <StackPanel Margin="0,12">
+                                <TextBlock Text="{x:Static services:Strings.Tutorial}" Style="{StaticResource Label}" />
+                                <TextBlock Text="{x:Static services:Strings.TutorialHelp}"
+                                           Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
