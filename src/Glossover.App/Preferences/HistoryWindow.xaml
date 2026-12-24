@@ -37,9 +37,11 @@
                                                    Style="{StaticResource SecondaryLabel}" Margin="16,0,0,0" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Translation}" Style="{StaticResource Label}"
-                                                       TextWrapping="Wrap" />
+                                                       TextWrapping="Wrap"
+                                                       FlowDirection="{Binding Translation, Converter={x:Static controls:TextDirection.Converter}}" />
                                             <TextBlock Text="{Binding Source}" Style="{StaticResource SecondaryLabel}"
-                                                       TextWrapping="Wrap" Margin="0,4,0,0" />
+                                                       TextWrapping="Wrap" Margin="0,4,0,0"
+                                                       FlowDirection="{Binding Source, Converter={x:Static controls:TextDirection.Converter}}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </DataTemplate>

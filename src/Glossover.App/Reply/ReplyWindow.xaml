@@ -13,10 +13,12 @@
             <StackPanel>
                 <TextBox x:Name="Input" Tag="{x:Static services:Strings.ReplyHint}" Height="NaN" MinHeight="32"
                          TextWrapping="Wrap" MaxLength="2000" TextChanged="OnTyped" PreviewKeyDown="OnInputKeyDown"
+                         FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
                          AutomationProperties.Name="{x:Static services:Strings.Reply}" />
                 <!-- Room for two lines, so that the window seldom changes its size -->
                 <TextBlock x:Name="Result" Style="{StaticResource Label}" FontSize="15" TextWrapping="Wrap"
-                           MinHeight="40" Margin="12,12,12,8" VerticalAlignment="Top" />
+                           MinHeight="40" Margin="12,12,12,8" VerticalAlignment="Top"
+                           FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource BarExitButton}" Tag="Esc"
                             Content="{x:Static services:Strings.Close}" Click="OnCloseClick" />
