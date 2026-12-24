@@ -166,14 +166,9 @@ public partial class LiveWindow : Window
         var added = _live.Visible.Except(_shown, ReferenceEqualityComparer.Instance).Cast<TranslatedBlock>().ToList();
         _shown = _live.Visible;
 
-        var scale = Scale;
         Blocks.Children.Clear();
-        foreach (var block in _shown)
-        {
-            Blocks.Children.Add(block.IsPlain
-                ? TranslationText.Create(block, 0, 0, scale, VisualTreeHelper.GetDpi(this).PixelsPerDip)
-                : TranslationText.CreatePlate(block, scale, _place.Width / scale));
-        }
+        var limit = new PixelRect(0, 0, _place.Width, _place.Height).Inflate(0, (int)(Margins * Scale));
+        foreach (var element in TranslationOverlay.Draw(_shown, limit, Scale, usesPlates: true)) Blocks.Children.Add(element);
 
         // Some games put themselves on top again
         MoveTo(_place);

@@ -14,7 +14,10 @@ public sealed record TextBlock(string Text, PixelRect Bounds, IReadOnlyList<Text
         Lines.Count > 1
         && Spread(line => line.Bounds.X) > LineHeight / 2
         && Spread(line => line.Bounds.Right) > LineHeight / 2
-        && Spread(line => line.Bounds.X + line.Bounds.Width / 2) < LineHeight / 2;
+        && CanBeCentered;
+
+    /// <summary>True also for lines of the same length, which look centered and aligned at once.</summary>
+    public bool CanBeCentered => Spread(line => line.Bounds.X + line.Bounds.Width / 2) < LineHeight / 2;
 
     private int Spread(Func<TextLine, int> position) => Lines.Max(position) - Lines.Min(position);
 }
