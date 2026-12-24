@@ -1,0 +1,44 @@
+name: Something does not work
+description: A crash, text that is not found, a translation in a wrong place
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Polish. Possibly the answer is already in the [guide](https://mortrop.github.io/glossover/reference/troubleshooting/).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say also what you expected. A screenshot helps a lot, but cover anything private in it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it
+      placeholder: |
+        1. Press Alt+Q
+        2. Mark the menu of the game
+        3. ...
+  - type: input
+    id: program
+    attributes:
+      label: Program or game
+      description: What was under the translation, and for a game whether it ran in a window, borderless or in full screen.
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      placeholder: Japanese to English
+  - type: input
+    id: version
+    attributes:
+      label: Version of Glossover
+      description: It is at the top of the settings.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows and display
+      placeholder: Windows 11, two monitors, scaling 125% and 100%

@@ -43,3 +43,8 @@ Nie udało się pobrać modeli dla nowej pary języków. Wcześniej pobrane jęz
 
 Instalator nie ma jeszcze podpisu. Jeśli plik pochodzi z naszego
 repozytorium lub z Twojego komputera, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
+
+## Coś innego
+
+[Zgłoś to na GitHubie](https://github.com/mortrop/glossover/issues/new/choose), może być po polsku.
+Najbardziej pomagają zrzut ekranu i opis, jak to powtórzyć.
