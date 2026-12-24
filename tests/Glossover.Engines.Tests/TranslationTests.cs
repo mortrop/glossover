@@ -32,6 +32,16 @@ public class TranslationTests
     }
 
     [Fact]
+    public async Task A_text_does_not_depend_on_others_translated_with_it()
+    {
+        using var translator = await FirefoxTranslator.CreateAsync(
+            "en", "pl", TestModels.Store, cancellationToken: Token);
+        string[] texts = ["New game", "Dungeon", "Old Fisherman", "Health", "Burning Steppes"];
+
+        Assert.Equal(translator.Translate(texts, Token), texts.Select(text => translator.Translate([text], Token)[0]));
+    }
+
+    [Fact]
     public async Task Uses_own_terms_inside_sentences()
     {
         using var translator = new TermTranslator(

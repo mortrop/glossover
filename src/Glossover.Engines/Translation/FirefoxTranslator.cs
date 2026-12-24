@@ -40,7 +40,9 @@ public sealed class FirefoxTranslator : ITranslator
 
     public void Dispose() => _service.Dispose();
 
-    // The engine takes its settings from a file next to the model
+    // The engine takes its settings from a file next to the model. The models also have a list
+    // of likely words that makes them faster, but it is built from all texts translated at once,
+    // so a button translated alone would get worse words than the same button among others.
     private static string WriteConfig(TranslationModel model, ModelStore store)
     {
         static string Name(ModelFile file) => Path.GetFileName(file.Path);
@@ -54,9 +56,6 @@ public sealed class FirefoxTranslator : ITranslator
             vocabs:
             - {Name(model.SourceVocabulary)}
             - {Name(model.TargetVocabulary)}
-            shortlist:
-            - {Name(model.Shortlist)}
-            - false
             beam-size: 1
             normalize: 1.0
             word-penalty: 0

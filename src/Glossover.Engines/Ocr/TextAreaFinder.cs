@@ -62,6 +62,27 @@ internal static class TextAreaFinder
             if (!area.IsEmpty) areas.Add(area);
         }
 
+        Separate(areas);
         return areas;
+    }
+
+    // Grown areas of neighbours can overlap, for example a number and the name after it.
+    // Without this, the last digit would be read again as a part of the name.
+    private static void Separate(List<PixelRect> areas)
+    {
+        for (var i = 0; i < areas.Count; i++)
+        {
+            for (var j = 0; j < areas.Count; j++)
+            {
+                PixelRect left = areas[i], right = areas[j];
+                var common = left.Intersect(right);
+                var isSameLine = 2 * common.Height > Math.Min(left.Height, right.Height);
+                if (i == j || !isSameLine || left.X >= right.X || left.Right >= right.Right) continue;
+
+                var middle = common.X + common.Width / 2;
+                areas[i] = PixelRect.FromEdges(left.X, left.Y, middle, left.Bottom);
+                areas[j] = PixelRect.FromEdges(middle, right.Y, right.Right, right.Bottom);
+            }
+        }
     }
 }

@@ -1,7 +1,7 @@
 """Rebuilds the list of translation models from the Firefox Translations registry.
 
 The registry has hashes only for the models themselves, so the small files
-(vocabularies and shortlists) are downloaded once to calculate theirs.
+(vocabularies) are downloaded once to calculate theirs.
 
 Usage: python tools/update_translation_models.py
 """
@@ -18,7 +18,6 @@ OUTPUT = Path(__file__).parent.parent / "src/Glossover.Engines/Translation/model
 STATUSES = ["Release", "Release Desktop", "Release Android"]
 NAMES = {
     "model": "model",
-    "lexicalShortlist": "shortlist",
     "vocab": "sourceVocabulary",
     "srcVocab": "sourceVocabulary",
     "trgVocab": "targetVocabulary",
