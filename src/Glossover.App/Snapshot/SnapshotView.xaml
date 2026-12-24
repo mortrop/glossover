@@ -55,7 +55,8 @@
                 <controls:GlassPanel x:Name="EditorGlass" Padding="8" CornerRadius="16">
                     <StackPanel>
                         <TextBlock x:Name="EditorSource" Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap"
-                                   TextTrimming="CharacterEllipsis" MaxHeight="64" Margin="12,8" />
+                                   TextTrimming="CharacterEllipsis" MaxHeight="64" Margin="12,8"
+                                   FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="32"
                                     VerticalAlignment="Bottom" Margin="8,0,0,0"
@@ -63,6 +64,7 @@
                                     Click="OnSaveClick" />
                             <TextBox x:Name="EditorBox" Cursor="IBeam" Height="NaN" MinHeight="32" MaxHeight="120"
                                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
                                      AutomationProperties.Name="{x:Static services:Strings.Translation}" />
                         </DockPanel>
                     </StackPanel>

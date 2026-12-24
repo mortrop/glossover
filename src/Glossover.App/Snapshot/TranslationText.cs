@@ -34,10 +34,15 @@ internal static class TranslationText
             ? height
             : (original.Height - block.Source.LineHeight) / (block.Source.Lines.Count - 1) / scale;
 
+        // A label stays at the edge where it was, so that a menu is still even. A paragraph
+        // starts where its language does.
+        var direction = TextDirection.Of(block.Translation);
+        var startsAtOriginalEdge = !isLabel || direction == TextDirection.Of(block.Source.Text);
+
         var weight = block.Source.IsBold ? FontWeights.Bold : FontWeights.Normal;
         var face = new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal);
         var text = new FormattedText(
-            block.Translation, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 10, Brushes.Black, pixelsPerDip);
+            block.Translation, CultureInfo.CurrentUICulture, direction, face, 10, Brushes.Black, pixelsPerDip);
         var largest = block.FontSize / scale;
         var size = largest;
         for (; size > largest * MinShrink; size -= 0.5)
@@ -58,7 +63,12 @@ internal static class TranslationText
             Foreground = block.Colors.Text.ToBrush(),
             TextWrapping = isLabel ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = block.Source.IsCentered ? TextAlignment.Center : TextAlignment.Left,
+            FlowDirection = direction,
+
+            // "Left" is where the text begins, which is on the right in Arabic
+            TextAlignment = block.Source.IsCentered ? TextAlignment.Center
+                : startsAtOriginalEdge ? TextAlignment.Left
+                : TextAlignment.Right,
             VerticalAlignment = isLabel || block.Source.IsCentered ? VerticalAlignment.Center : VerticalAlignment.Top,
             Margin = new Thickness(padding, 0, padding, 0),
         };
@@ -111,6 +121,7 @@ internal static class TranslationText
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White,
                 TextWrapping = TextWrapping.Wrap,
+                FlowDirection = TextDirection.Of(block.Translation),
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
