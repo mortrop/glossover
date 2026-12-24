@@ -35,7 +35,7 @@ public class OverlayTests
         var frame = Picture(300, 40);
         Fill(frame, new PixelRect(150, 0, 2, 40), Light);
 
-        var area = FreeSpace.GrowRight(frame, new PixelRect(10, 10, 50, 20), Dark, limit: 200, margin: 5);
+        var area = FreeSpace.Grow(frame, new PixelRect(10, 10, 50, 20), Dark, toLeft: false, limit: 200, margin: 5);
 
         Assert.Equal(new PixelRect(10, 10, 135, 20), area);
     }
@@ -45,8 +45,21 @@ public class OverlayTests
     {
         var frame = Picture(300, 40);
 
-        Assert.Equal(90, FreeSpace.GrowRight(frame, new(10, 10, 50, 20), Dark, limit: 30, margin: 5).Right);
-        Assert.Equal(300, FreeSpace.GrowRight(frame, new(10, 10, 50, 20), Dark, limit: 900, margin: 5).Right);
+        Assert.Equal(90, FreeSpace.Grow(frame, new(10, 10, 50, 20), Dark, toLeft: false, limit: 30, margin: 5).Right);
+        Assert.Equal(300, FreeSpace.Grow(frame, new(10, 10, 50, 20), Dark, toLeft: false, limit: 900, margin: 5).Right);
+    }
+
+    [Fact]
+    public void Text_from_the_right_grows_to_the_left()
+    {
+        var frame = Picture(300, 40);
+        Fill(frame, new PixelRect(98, 0, 2, 40), Light);
+        var original = new PixelRect(240, 10, 50, 20);
+
+        var area = FreeSpace.Grow(frame, original, Dark, toLeft: true, limit: 200, margin: 5);
+
+        Assert.Equal(PixelRect.FromEdges(105, 10, 290, 30), area);
+        Assert.Equal(210, FreeSpace.Grow(frame, original, Dark, toLeft: true, limit: 30, margin: 0).X);
     }
 
     [Fact]
@@ -56,7 +69,7 @@ public class OverlayTests
         Fill(frame, new PixelRect(61, 0, 2, 40), Light);
         var original = new PixelRect(10, 10, 50, 20);
 
-        Assert.Equal(original, FreeSpace.GrowRight(frame, original, Dark, limit: 100, margin: 5));
+        Assert.Equal(original, FreeSpace.Grow(frame, original, Dark, toLeft: false, limit: 100, margin: 5));
     }
 
     [Fact]

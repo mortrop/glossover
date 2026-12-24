@@ -85,6 +85,8 @@ public sealed class TranslationService : IDisposable
                 _recognizer = recognizer;
             }
 
+            _reader.UsesPersianLetters = from == "fa";
+
             if (!isPairReady) await LoadTranslatorAsync(pair.From, pair.To);
             SetStatus(ReadyStatus);
         }

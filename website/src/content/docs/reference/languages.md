@@ -10,6 +10,7 @@ Glossover can translate **from** these languages:
 | Latin | Afrikaans, Albanian, Basque, Catalan, Croatian, Czech, Danish, Dutch, English, Estonian, Filipino, Finnish, French, Galician, German, Hungarian, Icelandic, Indonesian, Italian, Latvian, Lithuanian, Malay, Norwegian, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Turkish |
 | Cyrillic | Belarusian, Bulgarian, Russian, Ukrainian |
 | East Asian | Chinese (simplified and traditional), Japanese, Korean |
+| Arabic | Arabic, Persian |
 | Other | Greek, Hindi, Marathi, Tamil, Telugu, Thai |
 
 ## Detecting the language
@@ -29,9 +30,11 @@ an international chat.
 
 ## Languages of the translation
 
-It can translate **to** all of them and also to Arabic, Azerbaijani, Bengali,
-Bosnian, Gujarati, Hebrew, Kannada, Malayalam, Persian, Serbian, Urdu, Uyghur and
+It can translate **to** all of them and also to Azerbaijani, Bengali,
+Bosnian, Gujarati, Hebrew, Kannada, Malayalam, Serbian, Urdu, Uyghur and
 Vietnamese.
+
+In Arabic and Persian, numbers and foreign words inside a sentence are sometimes missed or misread.
 
 Croatian, Serbian and Bosnian share one entry in the list of source languages,
 Srpskohrvatski. It reads Latin script only.

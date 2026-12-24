@@ -10,11 +10,25 @@ public static class FreeSpace
 {
     private const int Tolerance = 12;
 
-    /// <summary>Extends the area to the right over pixels in the background colour.</summary>
+    /// <summary>Extends the area over pixels in the background colour, to the side where the text ends.</summary>
+    /// <param name="frame">The whole picture.</param>
+    /// <param name="area">Place of the original text.</param>
+    /// <param name="background">Colour behind the text.</param>
+    /// <param name="toLeft">For text that starts on the right.</param>
     /// <param name="limit">The most pixels to add.</param>
     /// <param name="margin">Space to leave before the first obstacle.</param>
-    public static PixelRect GrowRight(ImageFrame frame, PixelRect area, Rgb background, int limit, int margin)
+    public static PixelRect Grow(
+        ImageFrame frame, PixelRect area, Rgb background, bool toLeft, int limit, int margin)
     {
+        if (toLeft)
+        {
+            var left = area.X;
+            var start = Math.Max(0, area.X - limit - margin);
+            while (left > start && IsEmptyColumn(frame, left - 1, area, background)) left--;
+            if (left > 0) left += margin;
+            return PixelRect.FromEdges(Math.Min(area.X, left), area.Y, area.Right, area.Bottom);
+        }
+
         var right = area.Right;
         var end = Math.Min(frame.Width, area.Right + limit + margin);
         while (right < end && IsEmptyColumn(frame, right, area, background)) right++;

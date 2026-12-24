@@ -80,7 +80,10 @@ in parallel. Text on a screen is level, so plain rectangles replace the usual
 rotated boxes, and no image library is needed. A larger recognition model can be
 turned on in the settings. It is about three times slower. Cyrillic, Greek, Korean, Thai
 and some Indian scripts have models of their own, chosen by the source language.
-Languages that no model reads well, such as Arabic, are not offered.
+The model for Arabic and Persian gives letters in the order in which they are seen, from the left,
+and leaves out many numbers and Latin words inside a sentence. So the order is restored afterwards, and
+suspicious gaps in a line are read once more on their own.
+Languages that no model reads well, such as Urdu or Hebrew, are not offered.
 
 **Translation: Firefox Translations models on the Bergamot engine.** They run
 offline on an ordinary CPU and need 30 to 70 MB per direction. Pairs without a

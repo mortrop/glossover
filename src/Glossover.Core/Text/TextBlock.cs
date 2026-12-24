@@ -13,6 +13,7 @@ public sealed record TextBlock(string Text, PixelRect Bounds, IReadOnlyList<Text
     public bool IsCentered =>
         Lines.Count > 1
         && Spread(line => line.Bounds.X) > LineHeight / 2
+        && Spread(line => line.Bounds.Right) > LineHeight / 2
         && Spread(line => line.Bounds.X + line.Bounds.Width / 2) < LineHeight / 2;
 
     private int Spread(Func<TextLine, int> position) => Lines.Max(position) - Lines.Min(position);
