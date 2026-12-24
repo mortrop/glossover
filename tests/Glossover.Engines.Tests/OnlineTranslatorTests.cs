@@ -87,6 +87,37 @@ public class OnlineTranslatorTests
     }
 
     [Fact]
+    public void Sends_the_last_lines_of_a_dialogue_again()
+    {
+        var clock = new Clock();
+        var service = new Service(texts => texts.ToDictionary(t => t.Key, t => $"<{t.Value}>"));
+        var translator = new OnlineTranslator(new HttpClient(service), Model, _meter, "en", "pl", clock);
+
+        foreach (var line in new[] { "a", "b", "c", "d", "e", "f" }) translator.Translate([line], Token);
+        Assert.Equal(["b", "<b>", "c", "<c>", "d", "<d>", "e", "<e>", "f"], service.Conversation);
+
+        translator.Translate([new string('x', 1000)], Token);
+        translator.Translate(["g"], Token);
+        Assert.DoesNotContain(service.Conversation, text => text.Contains("xxx"));
+
+        clock.Now += TimeSpan.FromMinutes(2);
+        translator.Translate(["h"], Token);
+        Assert.Equal(["h"], service.Conversation);
+    }
+
+    [Fact]
+    public void Texts_outside_of_a_dialogue_are_sent_alone()
+    {
+        var service = new Service(texts => texts);
+        var translator = Create(service);
+
+        translator.Translate(["a"], Token);
+        translator.Translate(["b"], Token);
+
+        Assert.Equal(["b"], service.Conversation);
+    }
+
+    [Fact]
     public void Sends_nothing_over_the_users_limit()
     {
         var service = new Service(texts => texts);
@@ -134,6 +165,15 @@ public class OnlineTranslatorTests
         public void Add(long tokens) => Interlocked.Add(ref _tokens, tokens);
     }
 
+    private sealed class Clock : TimeProvider
+    {
+        public TimeSpan Now { get; set; }
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => Now.Ticks;
+    }
+
     // Answers like a real service, without the internet
     private sealed class Service(Func<Dictionary<string, string>, string> answer) : HttpMessageHandler
     {
@@ -157,6 +197,9 @@ public class OnlineTranslatorTests
 
         public string? Instructions { get; private set; }
 
+        /// <summary>First texts of all messages of the last request.</summary>
+        public List<string> Conversation { get; private set; } = [];
+
         /// <summary>Chooses the status by the requested amount of thinking.</summary>
         public Func<string?, HttpStatusCode> Status { get; init; } = _ => HttpStatusCode.OK;
 
@@ -170,7 +213,11 @@ public class OnlineTranslatorTests
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
             var messages = body.RootElement.GetProperty("messages");
             Instructions = messages[0].GetProperty("content").GetString();
-            var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(messages[1].GetProperty("content").GetString()!)!;
+            var objects = messages.EnumerateArray().Skip(1)
+                .Select(message => JsonSerializer.Deserialize<Dictionary<string, string>>(message.GetProperty("content").GetString()!)!)
+                .ToList();
+            var texts = objects[^1];
+            Conversation = [.. objects.Select(item => item.Values.First())];
             var effort = body.RootElement.TryGetProperty("reasoning_effort", out var value) ? value.GetString() : null;
 
             var content = JsonSerializer.Serialize(new

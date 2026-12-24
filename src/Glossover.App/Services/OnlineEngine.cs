@@ -75,11 +75,16 @@ public sealed class OnlineEngine : IUsageMeter
     }
 
     /// <summary>Returns null when the user has not turned it on or has not entered everything.</summary>
-    public ITranslator? Create(string from, string to)
+    /// <param name="from">Language of the texts.</param>
+    /// <param name="to">Language of the translation.</param>
+    /// <param name="isDialogue">Whether the texts follow each other, like subtitles.</param>
+    public ITranslator? Create(string from, string to, bool isDialogue = false)
     {
         if (!Settings.IsEnabled || Gap != OnlineGap.None) return null;
         var account = Settings.Account;
-        return new OnlineTranslator(_http, new OnlineModel(account.Uri!, account.Model.Trim(), account.ReadKey()), this, from, to);
+        return new OnlineTranslator(
+            _http, new OnlineModel(account.Uri!, account.Model.Trim(), account.ReadKey()), this, from, to,
+            isDialogue ? _clock : null);
     }
 
     public void Add(long tokens)
