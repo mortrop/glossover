@@ -147,7 +147,7 @@ public class OverlayTests
 
     private sealed class FakeTranslator : ITranslator
     {
-        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts) =>
+        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default) =>
             [.. texts.Select(text => text == "Settings" ? "Ustawienia" : text)];
 
         public void Dispose()

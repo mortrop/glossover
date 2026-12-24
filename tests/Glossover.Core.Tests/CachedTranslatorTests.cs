@@ -7,13 +7,15 @@ public class CachedTranslatorTests
     private readonly FakeEngine _engine = new();
     private readonly PhraseBook _phrases = new([new("Back", "Wstecz")]);
 
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
     [Fact]
     public void Asks_the_engine_only_once_for_a_text()
     {
         var translator = new CachedTranslator(_engine, _phrases);
 
-        translator.Translate(["one", "two", "one"]);
-        var result = translator.Translate(["two", "three"]);
+        translator.Translate(["one", "two", "one"], Token);
+        var result = translator.Translate(["two", "three"], Token);
 
         Assert.Equal(["<two>", "<three>"], result);
         Assert.Equal(["one", "two", "three"], _engine.Received);
@@ -24,7 +26,7 @@ public class CachedTranslatorTests
     {
         var translator = new CachedTranslator(_engine, _phrases);
 
-        Assert.Equal(["Wstecz", "WSTECZ", "Wstecz..."], translator.Translate(["Back", "BACK", "back..."]));
+        Assert.Equal(["Wstecz", "WSTECZ", "Wstecz..."], translator.Translate(["Back", "BACK", "back..."], Token));
         Assert.Empty(_engine.Received);
     }
 
@@ -33,7 +35,7 @@ public class CachedTranslatorTests
     {
         var translator = new CachedTranslator(_engine, _phrases);
 
-        Assert.Equal(["<THE OLD MILL>", "<NASA>"], translator.Translate(["THE OLD MILL", "NASA"]));
+        Assert.Equal(["<THE OLD MILL>", "<NASA>"], translator.Translate(["THE OLD MILL", "NASA"], Token));
         Assert.Equal(["The old mill", "NASA"], _engine.Received);
     }
 
@@ -42,10 +44,10 @@ public class CachedTranslatorTests
     {
         var translator = new CachedTranslator(_engine, _phrases, capacity: 2);
 
-        translator.Translate(["one", "two"]);
-        translator.Translate(["one"]);
-        translator.Translate(["three"]);
-        translator.Translate(["one", "two"]);
+        translator.Translate(["one", "two"], Token);
+        translator.Translate(["one"], Token);
+        translator.Translate(["three"], Token);
+        translator.Translate(["one", "two"], Token);
 
         Assert.Equal(["one", "two", "three", "two"], _engine.Received);
     }
@@ -61,7 +63,7 @@ public class CachedTranslatorTests
     {
         public List<string> Received { get; } = [];
 
-        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts)
+        public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
         {
             Received.AddRange(texts);
             return [.. texts.Select(text => $"<{text}>")];

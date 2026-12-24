@@ -56,7 +56,8 @@ public sealed class LiveTranslator(TimeProvider clock)
     }
 
     /// <summary>Reads and translates what has changed. Calls block.</summary>
-    public void Process(ImageFrame frame, ITextReader reader, ITranslator translator)
+    public void Process(
+        ImageFrame frame, ITextReader reader, ITranslator translator, CancellationToken cancellationToken = default)
     {
         var start = clock.GetTimestamp();
         var pictures = new PictureTranslator(reader, translator);
@@ -83,14 +84,15 @@ public sealed class LiveTranslator(TimeProvider clock)
             frame.CopyTo(_known, area);
         }
 
+        // Waiting for an online service does not tire the computer
+        _cost = clock.GetElapsedTime(start);
         var added = _texts.Where(text => text is { IsConfirmed: true, IsTranslated: false }).ToList();
-        var translations = pictures.Translate(frame, added.ConvertAll(text => text.Block));
+        var translations = pictures.Translate(frame, added.ConvertAll(text => text.Block), cancellationToken);
         foreach (var text in added)
             text.SetTranslation(translations.FirstOrDefault(t => ReferenceEquals(t.Source, text.Block)));
 
         UpdateVisible();
         _readAt = clock.GetTimestamp();
-        _cost = clock.GetElapsedTime(start, _readAt);
     }
 
     /// <summary>Forgets everything, for example after the language has changed.</summary>

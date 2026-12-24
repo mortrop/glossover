@@ -4,5 +4,5 @@ namespace Glossover.Core.Translation;
 public interface ITranslator : IDisposable
 {
     /// <summary>Returns one translation for every text, in the same order.</summary>
-    IReadOnlyList<string> Translate(IReadOnlyList<string> texts);
+    IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default);
 }

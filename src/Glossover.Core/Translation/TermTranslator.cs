@@ -30,19 +30,19 @@ public sealed class TermTranslator : ITranslator
         _pattern = new Regex(string.Join('|', terms.Select(ToPattern)), RegexOptions.CultureInvariant);
     }
 
-    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts)
+    public IReadOnlyList<string> Translate(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
-        if (_pattern is null) return _engine.Translate(texts);
+        if (_pattern is null) return _engine.Translate(texts, cancellationToken);
 
         var used = texts.Select(FindTargets).ToList();
-        var results = _engine.Translate([.. texts.Select(Insert)]).ToArray();
+        var results = _engine.Translate([.. texts.Select(Insert)], cancellationToken).ToArray();
 
         var lost = Enumerable.Range(0, texts.Count)
             .Where(i => !used[i].All(target => Mentions(results[i], target)))
             .ToList();
         if (lost.Count == 0) return results;
 
-        var coded = _engine.Translate([.. lost.Select(i => InsertCodes(texts[i]))]);
+        var coded = _engine.Translate([.. lost.Select(i => InsertCodes(texts[i]))], cancellationToken);
         for (var i = 0; i < lost.Count; i++)
         {
             if (Decode(texts[lost[i]], coded[i], used[lost[i]]) is { } decoded) results[lost[i]] = decoded;

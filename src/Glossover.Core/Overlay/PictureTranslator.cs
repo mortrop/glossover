@@ -12,7 +12,7 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     {
         var blocks = Read(frame, frame.Bounds, isQuick: false, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return Translate(frame, blocks);
+        return Translate(frame, blocks, cancellationToken);
     }
 
     /// <summary>Finds the texts that are worth translating.</summary>
@@ -31,9 +31,10 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     }
 
     /// <summary>Translates texts found in this frame.</summary>
-    public IReadOnlyList<TranslatedBlock> Translate(ImageFrame frame, List<TextBlock> blocks)
+    public IReadOnlyList<TranslatedBlock> Translate(
+        ImageFrame frame, List<TextBlock> blocks, CancellationToken cancellationToken = default)
     {
-        var translations = translator.Translate(blocks.ConvertAll(block => block.Text));
+        var translations = translator.Translate(blocks.ConvertAll(block => block.Text), cancellationToken);
         var colors = blocks.ConvertAll(block => TextColors.Sample(frame, block.Bounds));
         var sizes = FontSizes.Even([.. blocks.Zip(colors, (block, color) => FontSizes.Estimate(frame, block, color))]);
 
