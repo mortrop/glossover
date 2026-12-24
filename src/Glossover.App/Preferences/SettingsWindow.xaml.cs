@@ -1,20 +1,15 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using Glossover.App.Controls;
 using Glossover.App.Services;
-using Glossover.Core.Imaging;
 using Glossover.Windows;
 
 namespace Glossover.App.Preferences;
 
 /// <summary>All settings except the languages, which are in the tray panel. Changes work at once.</summary>
-public partial class SettingsWindow : Window
+public partial class SettingsWindow : GlassWindow
 {
-    private const double ShadowMargin = 24;
-    private const int BlurFactor = 8;
-
     private readonly Func<Shortcut, bool> _isFree;
     private readonly AppProfiles _profiles;
     private Settings _settings;
@@ -62,28 +57,6 @@ public partial class SettingsWindow : Window
 
     /// <summary>True while the window waits for keys, so shortcuts must not work then.</summary>
     public event Action<bool>? RecordingChanged;
-
-    /// <summary>Uses a blurred picture as the background of the window.</summary>
-    /// <param name="behind">What is on the screen under the whole window.</param>
-    public void SetBackdrop(ImageFrame behind)
-    {
-        Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
-        Glass.Backdrop = Blur.Shrink(behind, BlurFactor, radius: 3).ToBitmap();
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        UpdateLayout();
-        var area = WindowPlacement.GetBounds(new WindowInteropHelper(this).Handle);
-        if (!area.IsEmpty) SetBackdrop(ScreenCapture.Take(area));
-    }
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Key == Key.Escape && !e.Handled) Close();
-    }
 
     private void ShowApps()
     {
@@ -141,8 +114,4 @@ public partial class SettingsWindow : Window
         ShortcutMessage.Text = text;
         ShortcutMessage.Foreground = (Brush)FindResource(isProblem ? "Warning" : "SecondaryText");
     }
-
-    private void OnDragStart(object sender, MouseButtonEventArgs e) => DragMove();
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }
