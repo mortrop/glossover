@@ -27,7 +27,8 @@ odręczne i mocno ozdobne czcionki.
 
 Modele nie znają gry ani filmu, więc nazwy, żarty i pojedyncze słowa mogą wyjść dziwnie. Pomaga
 zaznaczanie całych zdań zamiast pojedynczych wierszy. Nazwy i słowa, które często wracają, możesz
-dodać do [słownika](/glossover/pl/guide/glossary/).
+dodać do [słownika](/glossover/pl/guide/glossary/). Można też użyć modelu językowego:
+[tłumaczenie online](/glossover/pl/guide/online/).
 
 ## Tłumaczenie na żywo jest wolne
 

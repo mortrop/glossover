@@ -69,7 +69,8 @@ not work. It is also [in Polish](https://mortrop.github.io/glossover/pl/start/fi
 ## Privacy
 
 Pictures of the screen stay in memory and are never saved or sent. The app goes
-online only to download models and to look for updates. There is no telemetry.
+online only to download models and to look for updates. Text is sent only if you turn
+on online translation with your own key. There is no telemetry.
 [Details](https://mortrop.github.io/glossover/reference/privacy/)
 
 ## Roadmap
@@ -81,7 +82,7 @@ online only to download models and to look for updates. There is no telemetry.
 - [x] Glossaries
 - [x] Correcting translations
 - [x] History of translations and translating replies
-- [ ] Optional online engines and larger local models
+- [x] Optional online translation with your own key or a larger local model
 - [ ] Release 1.0
 
 ## Documentation

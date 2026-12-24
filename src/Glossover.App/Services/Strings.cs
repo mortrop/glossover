@@ -1,4 +1,5 @@
 using System.Globalization;
+using Glossover.Core.Translation;
 
 namespace Glossover.App.Services;
 
@@ -75,6 +76,29 @@ public static class Strings
     public static string Reply => Polish ? "Napisz odpowiedź" : "Write a reply";
     public static string ReplyHint => Polish ? "Napisz coś po swojemu" : "Write in your own language";
     public static string CopyAndClose => Polish ? "Kopiuj (Enter)" : "Copy (Enter)";
+    public static string Online => Polish ? "Tłumaczenie online" : "Online translation";
+    public static string TranslateOnline => Polish ? "Tłumacz online" : "Translate online";
+    public static string OnlineHelp => Polish ? "Dokładniejsze niż modele na tym komputerze, zwłaszcza w dialogach. Tekst z ekranu trafia do wybranej usługi. Obraz nigdy nie jest wysyłany." : "More accurate than the models on this computer, above all in dialogues. The text from the screen is sent to the chosen service. The picture is never sent.";
+    public static string Connection => Polish ? "Połączenie" : "Connection";
+    public static string Service => Polish ? "Usługa" : "Service";
+    public static string OtherService => Polish ? "Inna" : "Other";
+    public static string Address => Polish ? "Adres" : "Address";
+    public static string Model => "Model";
+    public static string Key => Polish ? "Klucz API" : "API key";
+    public static string KeySaved => Polish ? "Zapisany" : "Saved";
+    public static string GetKey => Polish ? "Skąd wziąć klucz" : "Get a key";
+    public static string KeyHelp => Polish ? "Klucz jest zaszyfrowany i zostaje na tym komputerze." : "The key is encrypted and stays on this computer.";
+    public static string GoogleHelp => Polish ? "W darmowym planie Google może używać tekstów do ulepszania produktów." : "In the free plan, Google may use the texts to improve its products.";
+    public static string LocalHelp => Polish ? "Działa z programami, które rozumieją format OpenAI. Klucz jest potrzebny tylko, gdy usługa go wymaga." : "Works with programs that understand the format of OpenAI. A key is needed only if the service asks for one.";
+    public static string Usage => Polish ? "Zużycie" : "Usage";
+    public static string ThisMonth => Polish ? "W tym miesiącu" : "This month";
+    public static string MonthlyLimit => Polish ? "Limit miesięczny" : "Monthly limit";
+    public static string NoLimit => Polish ? "Bez limitu" : "No limit";
+    public static string LimitHelp => Polish ? "Milion tokenów wystarcza na kilka tysięcy napisów. Po przekroczeniu limitu tłumaczą modele na tym komputerze." : "A million tokens is enough for a few thousand subtitles. Over the limit, the models on this computer translate.";
+    public static string Checking => Polish ? "Sprawdzanie…" : "Checking…";
+    public static string EnterAddress => Polish ? "Wpisz adres, który zaczyna się od https (http tylko na tym komputerze)" : "Enter an address that starts with https (http only on this computer)";
+    public static string EnterModel => Polish ? "Wpisz nazwę modelu" : "Enter the name of the model";
+    public static string EnterKey => Polish ? "Wklej klucz" : "Paste the key";
     public static string Remember => Polish ? "Zapamiętaj" : "Remember";
     public static string Remembered => Polish ? "Zapamiętano" : "Remembered";
     public static string Apps => Polish ? "Zapamiętane programy" : "Remembered apps";
@@ -84,6 +108,25 @@ public static class Strings
 
     public static string AutoUpdate => Polish ? "Automatyczne aktualizacje" : "Automatic updates";
     public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
+
+    /// <summary>A short status, when the service does not work and texts are translated offline.</summary>
+    public static string WorksOffline(OnlineProblem problem) => $"Offline: {Explain(problem)}";
+
+    public static string Explain(OnlineProblem problem) => problem switch
+    {
+        OnlineProblem.Unreachable => Polish ? "brak odpowiedzi" : "no answer",
+        OnlineProblem.KeyRejected => Polish ? "zły klucz" : "wrong key",
+        OnlineProblem.LimitReached => Polish ? "limit usługi" : "service limit",
+        OnlineProblem.OwnLimitReached => Polish ? "limit miesięczny" : "monthly limit",
+        OnlineProblem.WrongModel => Polish ? "zły model" : "wrong model",
+        _ => Polish ? "zła odpowiedź" : "wrong answer",
+    };
+
+    public static string OnlineWorks(string text, string translation) => Polish ? $"Działa: {text} → {translation}" : $"It works: {text} → {translation}";
+
+    public static string OnlineFails(OnlineProblem problem) => Polish ? $"Nie działa: {Explain(problem)}" : $"It does not work: {Explain(problem)}";
+
+    public static string Tokens(long count) => Polish ? $"{count:N0} tokenów" : $"{count:N0} tokens";
 
     public static string RememberHelp(string app) => Polish ? $"Włączaj samo w programie {app}" : $"Start by itself in {app}";
 

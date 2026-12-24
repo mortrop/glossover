@@ -28,6 +28,7 @@ public partial class App : Application
     // Set by a second copy, which then quits
     private readonly EventWaitHandle _openPanel = new(false, EventResetMode.AutoReset, "Glossover.OpenPanel");
     private Settings _settings = new();
+    private OnlineEngine _online = null!;
     private TranslationService _translation = null!;
     private ReplyTranslator _replies = null!;
     private UpdateService _updates = null!;
@@ -54,6 +55,7 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private GlossaryWindow? _glossaryWindow;
     private HistoryWindow? _historyWindow;
+    private OnlineWindow? _onlineWindow;
     private ReplyWindow? _replyWindow;
     private string _status = Strings.Loading;
 
@@ -75,8 +77,12 @@ public partial class App : Application
 
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
-        _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries) { IsAccurate = _settings.IsAccurate };
-        _replies = new ReplyTranslator(_settings.ModelsFolder, IdleTime, _glossaries);
+        _online = new OnlineEngine(TimeProvider.System);
+        _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries, _online)
+        {
+            IsAccurate = _settings.IsAccurate,
+        };
+        _replies = new ReplyTranslator(_settings.ModelsFolder, IdleTime, _glossaries, _online);
         _translation.StatusChanged += status => Dispatcher.BeginInvoke(() => ShowStatus(status));
 
         using var stream = GetResourceStream(new Uri("Glossover.ico", UriKind.Relative)).Stream;
@@ -95,7 +101,13 @@ public partial class App : Application
 
         _glossaries.Changed += async () =>
         {
-            await _translation.ReloadGlossaryAsync();
+            await _translation.RefreshAsync();
+            _live?.Restart();
+        };
+        _online.Changed += async () =>
+        {
+            await _replies.RefreshAsync();
+            await _translation.RefreshAsync();
             _live?.Restart();
         };
         _profiles = new AppProfiles();
@@ -236,7 +248,7 @@ public partial class App : Application
             _liveLanguages.From, _liveLanguages.To,
             (reader, translator) =>
             {
-                live.Process(frame, reader, translator);
+                live.Process(frame, reader, translator, token);
                 return true;
             },
             token));
@@ -308,6 +320,7 @@ public partial class App : Application
         _panel.SettingsRequested += OpenSettings;
         _panel.ReplyRequested += OpenReply;
         _panel.HistoryRequested += OpenHistory;
+        _panel.OnlineRequested += OpenOnline;
         _panel.GlossaryRequested += () => OpenGlossary(Languages.From, Languages.To);
         _panel.UpdateRequested += () =>
         {
@@ -397,6 +410,19 @@ public partial class App : Application
         }
 
         _historyWindow.Activate();
+    }
+
+    private void OpenOnline()
+    {
+        if (_onlineWindow is null)
+        {
+            _onlineWindow = new OnlineWindow(_online);
+            _onlineWindow.Closed += (_, _) => _onlineWindow = null;
+            PauseLiveUnder(_onlineWindow);
+            _onlineWindow.Show();
+        }
+
+        _onlineWindow.Activate();
     }
 
     // The live translation lies on top of everything, so it would cover the window

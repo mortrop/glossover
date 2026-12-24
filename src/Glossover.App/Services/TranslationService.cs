@@ -21,14 +21,17 @@ public sealed class TranslationService : IDisposable
     private PaddleTextReader? _reader;
     private readonly GlossaryStore _glossaries;
     private FirefoxTranslator? _engine;
+    private readonly OnlineEngine _online;
     private ITranslator? _translator;
+    private FallbackTranslator? _fallback;
     private ModelFile? _recognizer;
     private (string From, string To) _loaded;
     private string _status = "";
 
-    public TranslationService(string modelsFolder, TimeSpan idleTime, GlossaryStore glossaries)
+    public TranslationService(string modelsFolder, TimeSpan idleTime, GlossaryStore glossaries, OnlineEngine online)
     {
         _glossaries = glossaries;
+        _online = online;
         _store = new ModelStore(modelsFolder, new HttpClient());
         _idleTime = idleTime;
         _idleTimer = new Timer(_ => UnloadIfFree());
@@ -39,6 +42,8 @@ public sealed class TranslationService : IDisposable
 
     /// <summary>The last text sent to <see cref="StatusChanged"/>.</summary>
     public string Status => _status;
+
+    private string ReadyStatus => _fallback?.Problem is { } problem ? Strings.WorksOffline(problem) : Strings.Ready;
 
     /// <summary>Raised on any thread with a short text for the user.</summary>
     public event Action<string>? StatusChanged;
@@ -52,7 +57,7 @@ public sealed class TranslationService : IDisposable
             var recognizer = PaddleModels.RecognizerFor(from, IsAccurate);
             if (_reader is not null && _recognizer == recognizer && _loaded == (from, to))
             {
-                SetStatus(Strings.Ready);
+                SetStatus(ReadyStatus);
                 return;
             }
 
@@ -67,21 +72,18 @@ public sealed class TranslationService : IDisposable
 
             if (_loaded == (from, to))
             {
-                SetStatus(Strings.Ready);
+                SetStatus(ReadyStatus);
                 return;
             }
 
             // Two sets of models would take twice the memory
-            _translator?.Dispose();
-            _translator = _engine = null;
-            _loaded = default;
-
+            UnloadTranslator();
             var engine = await FirefoxTranslator.CreateAsync(from, to, _store, new DownloadStatus(this));
             await Task.Run(() => engine.Translate(["Hello"]));
             _engine = engine;
             _loaded = (from, to);
-            _translator = AddTerms(engine);
-            SetStatus(Strings.Ready);
+            Connect(engine);
+            SetStatus(ReadyStatus);
         }
         catch (Exception e)
         {
@@ -100,14 +102,16 @@ public sealed class TranslationService : IDisposable
         }
     }
 
-    /// <summary>Uses a changed glossary from now on.</summary>
-    public async Task ReloadGlossaryAsync()
+    /// <summary>Uses the changed glossary and online service from now on.</summary>
+    public async Task RefreshAsync()
     {
         await _loading.WaitAsync();
         try
         {
-            // This also forgets the translations made with the old one
-            if (_engine is not null) _translator = AddTerms(_engine);
+            // This also forgets the translations made before
+            if (_engine is null) return;
+            Connect(_engine);
+            SetStatus(ReadyStatus);
         }
         finally
         {
@@ -131,7 +135,9 @@ public sealed class TranslationService : IDisposable
         _idleTimer.Change(_idleTime, Timeout.InfiniteTimeSpan);
         try
         {
-            return await Task.Run(() => work(_reader!, _translator!), cancellationToken);
+            var result = await Task.Run(() => work(_reader!, _translator!), cancellationToken);
+            SetStatus(ReadyStatus);
+            return result;
         }
         finally
         {
@@ -171,15 +177,29 @@ public sealed class TranslationService : IDisposable
     {
         _reader?.Dispose();
         _reader = null;
+        UnloadTranslator();
+    }
+
+    private void UnloadTranslator()
+    {
         _translator?.Dispose();
-        _translator = _engine = null;
+        _translator = _fallback = null;
+        _engine = null;
         _loaded = default;
     }
 
-    private CachedTranslator AddTerms(FirefoxTranslator engine)
+    // Both engines have their own memory, so an offline translation is replaced when the service works again
+    private void Connect(FirefoxTranslator engine)
     {
         var glossary = _glossaries.Load(_loaded.From, _loaded.To);
-        return new(new TermTranslator(engine, glossary), PhraseBook.Load(_loaded.From, _loaded.To).With(glossary));
+        var phrases = PhraseBook.Load(_loaded.From, _loaded.To).With(glossary);
+        CachedTranslator Complete(ITranslator translator) => new(new TermTranslator(translator, glossary), phrases);
+
+        var offline = Complete(engine);
+        _fallback = _online.Create(_loaded.From, _loaded.To) is { } online
+            ? new FallbackTranslator(Complete(online), offline, TimeProvider.System)
+            : null;
+        _translator = _fallback is null ? offline : _fallback;
     }
 
     private async Task<PaddleTextReader> LoadReaderAsync(ModelFile recognizer)
