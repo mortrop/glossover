@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Glossover.Core.Imaging;
 
 /// <summary>A captured picture, 4 bytes per pixel in BGRA order.</summary>
@@ -51,6 +53,24 @@ public sealed class ImageFrame
         int start = area.X * BytesPerPixel, length = area.Width * BytesPerPixel;
         for (var y = area.Y; y < area.Bottom; y++)
             Row(y).Slice(start, length).CopyTo(target.Pixels.AsSpan(y * target.Stride + start));
+    }
+
+    /// <summary>
+    /// Whether every pixel is completely black. Windows gives such pictures of protected
+    /// films and of some games in exclusive full screen.
+    /// </summary>
+    public bool IsBlack()
+    {
+        for (var y = 0; y < Height; y++)
+        {
+            foreach (var pixel in MemoryMarshal.Cast<byte, uint>(Row(y)))
+            {
+                // The highest byte is transparency, which means nothing here
+                if ((pixel & 0xffffff) != 0) return false;
+            }
+        }
+
+        return true;
     }
 
     public ReadOnlySpan<byte> Row(int y) => Pixels.AsSpan(y * Stride, Width * BytesPerPixel);

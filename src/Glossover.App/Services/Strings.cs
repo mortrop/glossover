@@ -28,6 +28,7 @@ public static class Strings
     public static string Copy => Polish ? "Kopiuj" : "Copy";
     public static string ShowOriginal => Polish ? "Przytrzymaj, aby zobaczyć oryginał (Spacja)" : "Hold to see the original (Space)";
     public static string Close => Polish ? "Zamknij" : "Close";
+    public static string BlackPicture => Polish ? "Obraz jest czarny. W grze włącz tryb okna bez ramki" : "The picture is black. Try borderless mode in the game";
     public static string NothingFound => Polish ? "Nie znaleziono tekstu do przetłumaczenia" : "No text to translate here";
     public static string Translating => Polish ? "Tłumaczenie…" : "Translating…";
     public static string Copied => Polish ? "Skopiowano" : "Copied";

@@ -14,6 +14,11 @@ Switch the game from full screen to borderless
 or windowed mode. In exclusive full screen Windows does not let other programs
 draw over a game.
 
+## The picture is black
+
+Some games in exclusive full screen cannot be captured. Switch the game to borderless
+or windowed mode. Films protected from copying, for example in streaming services, are always black.
+
 ## No text to translate here
 
 Check that the language in the panel matches the

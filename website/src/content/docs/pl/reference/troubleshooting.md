@@ -13,6 +13,11 @@ w ustawieniach.
 Przełącz grę z pełnego ekranu na tryb bez ramki albo okno. Przy wyłącznym pełnym ekranie
 Windows nie pozwala innym programom rysować nad grą.
 
+## Obraz jest czarny
+
+Niektórych gier w pełnym ekranie na wyłączność nie da się przechwycić. Przełącz grę w tryb okna bez
+ramki albo w okno. Filmy chronione przed kopiowaniem, na przykład w serwisach streamingowych, zawsze są czarne.
+
 ## „Nie znaleziono tekstu do przetłumaczenia”
 
 Sprawdź, czy język w panelu zgadza się z tekstem na ekranie. Liczby, linki i pojedyncze litery

@@ -106,9 +106,11 @@ public partial class SnapshotView : UserControl
 
         try
         {
-            var result = await _translate(_picture.Crop(area), token);
+            var picture = _picture.Crop(area);
+            var result = await _translate(picture, token);
             if (token.IsCancellationRequested) return;
             ShowResult(result, area);
+            if (picture.IsBlack()) ShowStatus(Strings.BlackPicture, canUse: false);
         }
         catch (OperationCanceledException)
         {
