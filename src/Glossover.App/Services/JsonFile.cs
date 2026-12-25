@@ -21,12 +21,19 @@ internal static class JsonFile
         }
     }
 
+    /// <summary>Does nothing when the file cannot be written. The app then uses the value until it is closed.</summary>
     public static void Save<T>(string path, T value)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-        // Never leaves a half-written file, even if the computer is turned off now
-        File.WriteAllText(path + ".new", JsonSerializer.Serialize(value, Options));
-        File.Move(path + ".new", path, overwrite: true);
+            // Never leaves a half-written file, even if the computer is turned off now
+            File.WriteAllText(path + ".new", JsonSerializer.Serialize(value, Options));
+            File.Move(path + ".new", path, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 }

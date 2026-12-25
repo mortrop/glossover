@@ -53,6 +53,18 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void A_file_that_cannot_be_written_does_not_close_the_app()
+    {
+        var path = Path.Combine(_folder, "settings.json");
+        new Settings { From = "ja" }.Save(path);
+        using var other = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        new Settings { From = "ko" }.Save(path);
+
+        Assert.Equal("ja", Settings.Load(path).From);
+    }
+
+    [Fact]
     public void A_damaged_file_gives_the_defaults()
     {
         File.WriteAllText(FilePath, "{ oops");

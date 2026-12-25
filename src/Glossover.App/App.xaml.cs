@@ -215,7 +215,14 @@ public partial class App : Application
         _snapshot.Corrected += term =>
         {
             var source = _translation.Resolve(from);
-            _glossaries.Save(source, to, _glossaries.Load(source, to).With([term]));
+            try
+            {
+                _glossaries.Save(source, to, _glossaries.Load(source, to).With([term]));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                ShowStatus(Strings.FileFailed);
+            }
         };
         _snapshot.LiveRequested += target =>
         {
