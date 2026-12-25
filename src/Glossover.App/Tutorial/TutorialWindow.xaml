@@ -160,11 +160,13 @@
 
                 <Grid Margin="16">
                     <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button x:Name="BackButton" Style="{StaticResource FlatButton}" Height="36" HorizontalAlignment="Left"
-                            Content="{x:Static services:Strings.Back}" Click="OnBackClick" />
-                    <Button x:Name="GuideButton" Style="{StaticResource FlatButton}" Height="36" HorizontalAlignment="Left"
-                            Margin="80,0,0,0" Foreground="{StaticResource AccentText}"
-                            Content="{x:Static services:Strings.FullGuide}" Click="OnGuideClick" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button x:Name="BackButton" Style="{StaticResource FlatButton}" Height="36"
+                                Content="{x:Static services:Strings.Back}" Click="OnBackClick" />
+                        <Button x:Name="GuideButton" Style="{StaticResource FlatButton}" Height="36" Margin="8,0,0,0"
+                                Foreground="{StaticResource AccentText}"
+                                Content="{x:Static services:Strings.FullGuide}" Click="OnGuideClick" />
+                    </StackPanel>
                     <Button x:Name="NextButton" Width="120" Height="36" HorizontalAlignment="Right" Click="OnNextClick">
                         <TextBlock x:Name="NextText" Style="{StaticResource Label}" HorizontalAlignment="Center" />
                     </Button>

@@ -16,7 +16,7 @@ Otwórz je z panelu przy zegarze.
 - **Zapamiętane programy.** Programy, w których tłumaczenie na żywo
   [włącza się samo](/glossover/pl/guide/live/#zapamiętywanie-programu). Lista pojawia się po
   zapamiętaniu pierwszego.
-- **Język aplikacji.** Polski albo angielski.
+- **Język aplikacji.** Taki jak w Windows albo [jeden z 14](/glossover/pl/reference/languages/#język-aplikacji).
 - **Uruchamiaj razem z Windows.** Program włącza się po cichu, bez otwierania panelu.
 - **Automatyczne aktualizacje.** Raz dziennie sprawdza, czy jest nowa wersja.
 - **Pomoc.** **Samouczek** otwiera jeszcze raz samouczek z pierwszego uruchomienia. **Instrukcja**

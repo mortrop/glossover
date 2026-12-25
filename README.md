@@ -40,6 +40,8 @@ service.
 - **Many languages.** It reads about 45 languages and translates into almost 60.
 - **Detects the language.** Leave the choice to the app and read everything in your own
   language. This works for most languages in Latin script and for Chinese.
+- **Speaks your language.** The app itself comes in 14 languages, among them English,
+  Chinese, Spanish, Russian, German, Japanese and Polish.
 - **Safe for games.** It only looks at the picture on the screen. It does not
   inject code or read the memory of a game.
 

@@ -36,7 +36,7 @@ public partial class SettingsWindow : GlassWindow
         AccurateSwitch.Click += (_, _) => Change(_settings with { IsAccurate = AccurateSwitch.IsChecked == true });
 
         LanguageOption[] languages =
-            [new("", Strings.SameAsWindows), LanguageOption.FromCode("en"), LanguageOption.FromCode("pl")];
+            [new("", Strings.SameAsWindows), .. LanguageOption.Interface];
         LanguageList.ItemsSource = languages;
         LanguageList.SelectedItem = languages.FirstOrDefault(
             language => language.Code == settings.InterfaceLanguage, languages[0]);

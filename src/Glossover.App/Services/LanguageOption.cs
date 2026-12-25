@@ -13,6 +13,9 @@ public sealed record LanguageOption(string Code, string Name)
 
     public static IReadOnlyList<LanguageOption> Targets => [.. Sort(TranslationCatalog.Default.TargetLanguages)];
 
+    /// <summary>Languages of the app itself.</summary>
+    public static IReadOnlyList<LanguageOption> Interface => [.. Sort(Strings.Languages)];
+
     public static LanguageOption FromCode(string code) => new(code, NameOf(code));
 
     private static IEnumerable<LanguageOption> Sort(IEnumerable<string> codes) =>

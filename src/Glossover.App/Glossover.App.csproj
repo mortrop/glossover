@@ -19,6 +19,7 @@
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
     <Resource Include="Glossover.ico" />
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename)%(Extension)" WithCulture="false" />
     <!-- Main is in Program.cs, because updates have to be handled before WPF starts -->
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />
