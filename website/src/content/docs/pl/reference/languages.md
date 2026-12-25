@@ -39,3 +39,13 @@ Srpskohrvatski. Glossover czyta je tylko w alfabecie łacińskim.
 
 Najlepsze są tłumaczenia z angielskiego i na angielski. Inne pary przechodzą przez angielski,
 więc mogą zgubić szczegóły, takie jak rodzaj czy stopień grzeczności.
+
+## Język aplikacji
+
+Menu, ustawienia i samouczek są w 14 językach: angielskim, chińskim (uproszczonym
+i tradycyjnym), francuskim, hiszpańskim, japońskim, koreańskim, niemieckim, polskim,
+portugalskim (brazylijskim), rosyjskim, tureckim, ukraińskim i włoskim. Program sam wybiera
+język Windows. Inny ustawisz w [Ustawieniach](/glossover/pl/guide/settings/).
+
+Widzisz błąd w tekście? Możesz go
+[poprawić](https://github.com/mortrop/glossover/blob/main/CONTRIBUTING.md#translating-the-app).

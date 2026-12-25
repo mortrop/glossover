@@ -41,3 +41,13 @@ Srpskohrvatski. It reads Latin script only.
 
 Translations from or to English are the best. Other pairs go through English,
 which can lose details such as the gender or the level of politeness.
+
+## Language of the app
+
+Menus, settings and the tutorial are available in 14 languages: Chinese (simplified and
+traditional), English, French, German, Italian, Japanese, Korean, Polish, Portuguese
+(Brazil), Russian, Spanish, Turkish and Ukrainian. The app follows the language of Windows.
+You can choose another one in [Settings](/glossover/guide/settings/).
+
+Found a mistake in a text? You can
+[correct it](https://github.com/mortrop/glossover/blob/main/CONTRIBUTING.md#translating-the-app).

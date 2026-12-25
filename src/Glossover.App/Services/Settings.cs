@@ -18,7 +18,7 @@ public sealed record Settings
 
     public string To { get; init; } = SystemLanguage();
 
-    /// <summary>Language of the interface: "en", "pl", or null for the one of Windows.</summary>
+    /// <summary>Language of the interface, for example "pl". Null means the one of Windows.</summary>
     public string? InterfaceLanguage { get; init; }
 
     public Shortcut? AreaShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.Q);

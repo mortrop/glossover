@@ -16,7 +16,7 @@ Open them from the tray panel.
 - **Remembered apps.** Apps in which the live translation
   [starts by itself](/glossover/guide/live/#remembering-an-app). The
   list appears after you remember the first one.
-- **App language.** English or Polish.
+- **App language.** The one of Windows, or [one of 14](/glossover/reference/languages/#language-of-the-app).
 - **Start with Windows.** The app starts quietly in the tray.
 - **Automatic updates.** Looks for a new version once a day.
 - **Help.** **Tutorial** opens the tutorial from the first start again. **Guide** opens the page

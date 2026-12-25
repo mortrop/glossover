@@ -1,6 +1,7 @@
 using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using Glossover.App.Live;
 using Glossover.App.Preferences;
@@ -81,6 +82,9 @@ public partial class App : Application
 
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
+        // The same character may look different in Chinese and Japanese, so WPF has to know the language
+        FrameworkElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(Strings.Language)));
         _online = new OnlineEngine(TimeProvider.System);
         _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries, _online)
         {
