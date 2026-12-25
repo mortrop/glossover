@@ -20,6 +20,9 @@ public sealed class TranslationService : IDisposable
 
     private const string FirstGuess = "en";
 
+    // The error code of Windows
+    private const int DiskFull = unchecked((int)0x80070070);
+
     private readonly TimeSpan _idleTime;
     private readonly Timer _idleTimer;
     private readonly ModelStore _store;
@@ -188,6 +191,7 @@ public sealed class TranslationService : IDisposable
     {
         HttpRequestException => Strings.Offline,
         NotSupportedException => Strings.NotSupported,
+        IOException { HResult: DiskFull } => Strings.DiskFull,
         _ => Strings.Failed,
     });
 

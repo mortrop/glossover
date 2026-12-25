@@ -9,7 +9,9 @@ body:
     id: what
     attributes:
       label: What happened?
-      description: Say also what you expected. A screenshot helps a lot, but cover anything private in it.
+      description: >-
+        Say also what you expected. A screenshot helps a lot, but cover anything private in it.
+        If Glossover has closed by itself, attach the file %LocalAppData%\Glossover\error.txt.
     validations:
       required: true
   - type: textarea

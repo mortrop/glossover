@@ -43,6 +43,7 @@ public static class Strings
     public static string Loading => Polish ? "Wczytywanie" : "Loading";
     public static string Downloading => Polish ? "Pobieranie" : "Downloading";
     public static string Offline => Polish ? "Brak połączenia" : "No connection";
+    public static string DiskFull => Polish ? "Brak miejsca na dysku" : "The disk is full";
     public static string NotSupported => Polish ? "Nieobsługiwana para" : "Unsupported pair";
     public static string Settings => Polish ? "Ustawienia" : "Settings";
     public static string Shortcuts => Polish ? "Skróty klawiszowe" : "Shortcuts";
