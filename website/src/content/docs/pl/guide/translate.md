@@ -1,6 +1,9 @@
 ---
 title: Tłumaczenie jednorazowe
-description: Zaznacz fragment ekranu i przeczytaj go w swoim języku.
+description: Przetłumacz jednym skrótem fragment ekranu, okno albo cały monitor i czytaj w miejscu oryginału.
+head:
+  - tag: title
+    content: Tłumaczenie fragmentu ekranu jednym skrótem | Glossover
 ---
 
 Naciśnij **Alt+Q**. Obraz się zatrzyma i możesz:

@@ -21,6 +21,11 @@ service.
 [User guide](https://mortrop.github.io/glossover/) ·
 [What is new](CHANGELOG.md)
 
+How to translate [a PC game](https://mortrop.github.io/glossover/how-to/translate-pc-games/),
+[subtitles in a film](https://mortrop.github.io/glossover/how-to/translate-video-subtitles/) or
+[text that you cannot copy](https://mortrop.github.io/glossover/how-to/translate-text-in-images/),
+also [in Polish](https://mortrop.github.io/glossover/pl/).
+
 ## Features
 
 - **Translate a place once.** Press a shortcut and drag over the text, or click a

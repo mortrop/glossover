@@ -17,10 +17,7 @@ export default defineConfig({
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/website/` },
-      head: [
-        // The picture in a link shared on social media
-        { tag: 'meta', attrs: { property: 'og:image', content: `${repository}/raw/main/assets/live.png` } },
-      ],
+      routeMiddleware: './src/searchData.ts',
       customCss: ['./src/styles/theme.css'],
       plugins: [linksValidator()],
       locales: {
@@ -31,6 +28,11 @@ export default defineConfig({
         group('Start here', 'Na początek', [
           page('start/install', 'Installing', 'Instalacja'),
           page('start/first-steps', 'First steps', 'Pierwsze kroki'),
+        ]),
+        group('What to translate', 'Co można tłumaczyć', [
+          page('how-to/translate-pc-games', 'PC games', 'Gry'),
+          page('how-to/translate-video-subtitles', 'Subtitles in films', 'Napisy w filmach'),
+          page('how-to/translate-text-in-images', 'Text you cannot copy', 'Tekst, którego nie da się skopiować'),
         ]),
         group('Using Glossover', 'Korzystanie', [
           page('guide/translate', 'Translate a place once', 'Tłumaczenie jednorazowe'),

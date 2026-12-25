@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Your own translations of names and words.
+description: Keep names and terms the way you want them in every translation. Make a glossary for a game, or share it as a CSV file.
 ---
 
 Open it from the tray panel to choose your own translations of names and words.

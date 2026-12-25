@@ -1,6 +1,9 @@
 ---
 title: Języki
-description: Języki, które Glossover czyta i na które tłumaczy.
+description: Około 45 języków, które Glossover czyta z ekranu, w tym angielski, japoński, chiński i koreański, i prawie 60, na które tłumaczy.
+head:
+  - tag: title
+    content: Obsługiwane języki | Glossover
 ---
 
 Glossover tłumaczy **z** tych języków:

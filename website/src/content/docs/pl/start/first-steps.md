@@ -1,6 +1,6 @@
 ---
 title: Pierwsze kroki
-description: Krótki samouczek. Wypróbuj każdy skrót i zobacz, gdzie co jest.
+description: Krótki samouczek Glossover. Wypróbuj każdy skrót i zobacz, jak tłumaczyć ekran, napisy i odpowiedzi.
 ---
 
 Przy pierwszym uruchomieniu Glossovera otwiera się samouczek. Ma pięć krótkich kroków, a
