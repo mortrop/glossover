@@ -8,11 +8,10 @@ namespace Glossover.App.Services;
 /// <summary>What the user chose, kept in a JSON file.</summary>
 public sealed record Settings
 {
-    internal static readonly string DefaultFolder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Glossover");
+    internal static readonly string DefaultFolder = FolderFor(AppContext.BaseDirectory);
 
     private static readonly string DefaultPath = Path.Combine(DefaultFolder, "settings.json");
-    private static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
+    internal static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
 
     public string From { get; init; } = "en";
 
@@ -36,7 +35,10 @@ public sealed record Settings
     /// <summary>The tutorial is shown at the first start.</summary>
     public bool HasSeenTutorial { get; init; }
 
-    public string ModelsFolder { get; init; } = DefaultModelsFolder;
+    /// <summary>
+    /// Null means the default folder. Its path is not saved, because a copy from the ZIP file can be moved.
+    /// </summary>
+    public string? ModelsFolder { get; init; }
 
     public static Settings Load(string? path = null) => JsonFile.Load<Settings>(path ?? DefaultPath) ?? new Settings();
 
@@ -52,6 +54,29 @@ public sealed record Settings
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
         }
+    }
+
+    /// <summary>
+    /// Where a copy of the app keeps its files. The one from the ZIP file has them next to itself,
+    /// outside the folder that updates replace.
+    /// </summary>
+    public static string FolderFor(string appFolder)
+    {
+        var parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(appFolder));
+        if (parent is not null && File.Exists(Path.Combine(parent, ".portable")))
+        {
+            try
+            {
+                return Directory.CreateDirectory(Path.Combine(parent, "Data")).FullName;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Unpacked to a place where only an administrator can write
+            }
+        }
+
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Glossover");
     }
 
     private static string SystemLanguage()

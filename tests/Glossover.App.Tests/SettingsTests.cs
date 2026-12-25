@@ -31,6 +31,48 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void A_copy_from_the_zip_file_keeps_its_files_next_to_the_app()
+    {
+        File.WriteAllText(Path.Combine(_folder, ".portable"), "");
+
+        var folder = Settings.FolderFor(Path.Combine(_folder, "current") + Path.DirectorySeparatorChar);
+
+        Assert.Equal(Path.Combine(_folder, "Data"), folder);
+        Assert.True(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public void An_installed_copy_keeps_its_files_in_the_profile_of_the_user()
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+        var folder = Settings.FolderFor(Path.Combine(_folder, "current") + Path.DirectorySeparatorChar);
+
+        Assert.Equal(Path.Combine(profile, "Glossover"), folder);
+        Assert.Empty(Directory.GetFileSystemEntries(_folder));
+    }
+
+    [Fact]
+    public void A_copy_from_the_zip_file_that_cannot_write_there_uses_the_profile_of_the_user()
+    {
+        File.WriteAllText(Path.Combine(_folder, ".portable"), "");
+        File.WriteAllText(Path.Combine(_folder, "Data"), "a file in the way");
+
+        var folder = Settings.FolderFor(Path.Combine(_folder, "current"));
+
+        Assert.NotEqual(Path.Combine(_folder, "Data"), folder);
+    }
+
+    [Fact]
+    public void The_default_folder_of_models_is_not_saved()
+    {
+        new Settings().Save(FilePath);
+
+        Assert.Null(Settings.Load(FilePath).ModelsFolder);
+        Assert.DoesNotContain("models", File.ReadAllText(FilePath));
+    }
+
+    [Fact]
     public void Files_from_older_versions_get_the_default_shortcuts()
     {
         File.WriteAllText(FilePath, """{ "From": "de", "To": "pl" }""");

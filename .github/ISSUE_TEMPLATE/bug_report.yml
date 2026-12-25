@@ -11,7 +11,8 @@ body:
       label: What happened?
       description: >-
         Say also what you expected. A screenshot helps a lot, but cover anything private in it.
-        If Glossover has closed by itself, attach the file %LocalAppData%\Glossover\error.txt.
+        If Glossover has closed by itself, attach the file %LocalAppData%\Glossover\error.txt
+        (Data\error.txt next to the app if you use the ZIP file).
     validations:
       required: true
   - type: textarea

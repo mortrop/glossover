@@ -11,9 +11,19 @@ tylko przy pierwszym użyciu każdego języka.
 [Pobierz instalator](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Setup.exe) i otwórz go.
 Glossover zainstaluje się tylko na Twoim koncie i pojawi się w menu Start.
 
-### Windows ostrzega o nieznanym wydawcy
+## Bez instalowania
 
-Instalator nie ma jeszcze podpisu, więc Windows może pokazać niebieskie ostrzeżenie. Jeśli
+1. [Pobierz plik ZIP](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Portable.zip).
+2. Rozpakuj go w całości do własnego folderu, na przykład `Dokumenty\Glossover`, albo na pendrive.
+3. Otwórz `Glossover.exe`.
+
+Ustawienia i pobrane modele są obok, w folderze `Data`, więc cały folder możesz przenieść w inne
+miejsce albo na inny komputer. Na innym komputerze trzeba tylko ponownie wpisać klucz do
+tłumaczenia online. Ta wersja też aktualizuje się sama.
+
+## Windows ostrzega o nieznanym wydawcy
+
+Glossover nie ma jeszcze podpisu, więc Windows może pokazać niebieskie ostrzeżenie. Jeśli
 plik pochodzi z linku powyżej, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
 
 ## Aktualizacja
@@ -27,3 +37,6 @@ prostu przy następnym uruchomieniu. Aktualizacje można wyłączyć w
 Odinstaluj Glossover w ustawieniach Windows, jak każdy inny program. Usunie to też pobrane
 modele. Twoje ustawienia zostaną w folderze `%LocalAppData%\Glossover`, który możesz
 skasować samodzielnie.
+
+Wersji z pliku ZIP nie trzeba odinstalowywać. Jeśli uruchamia się razem z Windows, wyłącz to w
+ustawieniach, zamknij Glossover i skasuj jego folder.

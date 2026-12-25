@@ -124,18 +124,20 @@ the sentence is translated again with a code such as `X7` in its place, which th
 models leave alone.
 
 **Installing and updating: Velopack.** It installs for one user, without
-administrator rights unless the Visual C++ runtime is missing. The app comes with
-its own copy of .NET. Once a day it looks for a new release on GitHub and
-downloads only the differences. The update is installed from the tray panel or at
-the next start. Settings and models are kept outside of the install folder.
+administrator rights. The app comes with its own copy of .NET and of the Visual C++
+libraries. The same package is also a ZIP file that needs no installing. Once a day the
+app looks for a new release on GitHub and downloads only the differences. The update is
+installed from the tray panel or at the next start. Settings and models are kept outside
+of the install folder.
 Uninstalling removes downloaded models from the default folder and keeps settings.
+A copy from the ZIP file has them in `Data`, next to the folder that updates replace.
 
 ## Releasing
 
 1. Set the version in `Directory.Build.props`, describe it in `CHANGELOG.md` and merge both.
 2. Push a tag with the same version, for example `v1.0.0`.
-3. The release workflow runs the tests, builds the installer and prepares a draft
-   release with the description from the changelog. Try the installer and publish the draft.
+3. The release workflow runs the tests, builds the installer and the ZIP file and prepares a draft
+   release with the description from the changelog. Try both and publish the draft.
 
 ## Privacy
 

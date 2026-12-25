@@ -14,7 +14,7 @@ dotnet run --project src/Glossover.App
 Some tests use the real models and download them on the first run. They are kept
 in the temporary folder, or in the one that `GLOSSOVER_MODELS` points to.
 
-`tools/pack.ps1` builds the installer into `artifacts/releases`.
+`tools/pack.ps1` builds the installer and the ZIP file into `artifacts/releases`.
 
 ## Where things are
 

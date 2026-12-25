@@ -1,4 +1,4 @@
-# Builds the installer and the update packages into artifacts/releases.
+# Builds the installer, the ZIP file and the update packages into artifacts/releases.
 param(
     # Where the app looks for updates. Change it to try updates from a local folder.
     [string] $UpdateSource,
@@ -18,11 +18,26 @@ if ($UpdateSource) { $properties += "-p:UpdateSource=$UpdateSource" }
 dotnet publish src/Glossover.App -c Release --self-contained -o $app @properties
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-# The part of the changelog about this version becomes the description of the release
+# ONNX Runtime needs the Visual C++ libraries, which a new Windows does not have
+foreach ($library in 'msvcp140', 'msvcp140_1', 'vcruntime140', 'vcruntime140_1') {
+    Copy-Item "$env:SystemRoot/System32/$library.dll" $app
+}
+
+# The description of the release: what to download, then the changelog of this version
 $changelog = [IO.File]::ReadAllText((Join-Path (Get-Location) 'CHANGELOG.md'))
 $section = [regex]::Match($changelog, "(?ms)^## $([regex]::Escape($Version))\r?\n(.*?)(?=^## |\z)")
 $notes = 'artifacts/notes.md'
-[IO.File]::WriteAllText((Join-Path (Get-Location) $notes), $section.Groups[1].Value.Trim())
+$files = "https://github.com/mortrop/glossover/releases/download/v$Version"
+$download = @"
+| Download | For whom |
+|---|---|
+| **[Installer]($files/Glossover.App-win-Setup.exe)** | Most people. Adds Glossover to the Start menu. |
+| **[ZIP, without installing]($files/Glossover.App-win-Portable.zip)** | Unpack it anywhere and open ``Glossover.exe``. Settings stay in the same folder. |
+
+Both update themselves. They are not signed yet, so Windows may warn about an unknown publisher:
+choose **More info** and then **Run anyway**. The other files below are for the updates.
+"@
+[IO.File]::WriteAllText((Join-Path (Get-Location) $notes), "$download`n`n$($section.Groups[1].Value.Trim())")
 
 # The id is also the name of the install folder in %LocalAppData%. It must not be
 # "Glossover", because settings and models are there and uninstalling would delete them.
@@ -37,7 +52,6 @@ dotnet vpk pack `
     --mainExe Glossover.exe `
     --exclude '.*\.(pdb|lib)$' `
     --icon src/Glossover.App/Glossover.ico `
-    --framework vcredist144-x64 `
     --shortcuts StartMenuRoot `
     --releaseNotes $notes `
     --outputDir artifacts/releases

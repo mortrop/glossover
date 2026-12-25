@@ -10,7 +10,7 @@ description: What Glossover stores and when it goes online.
   found on the screen is sent to the service that you have chosen, straight from your computer.
   The key is encrypted by Windows for your account.
 - Settings, glossaries and the list of remembered apps are kept only on your computer, in
-  `%LocalAppData%\Glossover`.
+  `%LocalAppData%\Glossover`, or in `Data` next to the app if you use the ZIP file.
 - If the app closes because of an error, it leaves a note in `error.txt` in the same folder: the
   version, the time and the place in the program. There is no text from the screen in it, and it is
   never sent.
