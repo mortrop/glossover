@@ -117,23 +117,43 @@ public static class Strings
     public static string Back => Polish ? "Wstecz" : "Back";
     public static string Next => Polish ? "Dalej" : "Next";
     public static string Finish => Polish ? "Gotowe" : "Done";
-    public static string WellDone => Polish ? "Udało się" : "Well done";
-    public static string TryHere => Polish ? "Kliknij tutaj" : "Click here";
-    public static string OrTryHere => Polish ? "albo kliknij tutaj" : "or click here";
+    public static string Skip => Polish ? "Pomiń" : "Skip";
+    public static string Or => Polish ? "lub" : "or";
+    public static string Try => Polish ? "Wypróbuj" : "Try it";
+    public static string TryAgain => Polish ? "Jeszcze raz" : "Try again";
     public static string Welcome => Polish ? "Witaj w Glossoverze" : "Welcome to Glossover";
-    public static string WelcomeHelp => Polish ? "Tłumaczy tekst z gier, filmów i programów prosto na ekranie. Wybierz język, który czytasz, i ten, w którym chcesz czytać. Modele pobiorą się raz, potem działają bez internetu." : "It translates text in games, films and apps right on the screen. Choose the language you see and the one you want to read. The models are downloaded once and then work offline.";
-    public static string AreaLesson => Polish ? "Naciśnij skrót i przeciągnij myszą po tekście. W innych programach możesz też kliknąć całe okno. Kliknięcie tłumaczenia pozwala je poprawić, a Esc je zamyka." : "Press the shortcut and drag over the text. In other apps you can also click a whole window. Click a translation to correct it. Esc closes it.";
-    public static string LiveLesson => Polish ? "Dla napisów i gier. Naciśnij skrót i zaznacz miejsce, w którym zmieniają się napisy. Ten sam skrót kończy tłumaczenie. Gra musi działać w oknie lub w trybie bez ramki." : "For subtitles and games. Press the shortcut and mark the place where the subtitles change. The same shortcut stops it. A game has to run in a window or in borderless mode.";
-    public static string ReplyLesson => Polish ? "Naciśnij skrót i odpisz po swojemu. Enter kopiuje tłumaczenie, a Ctrl+V wkleja je do czatu lub do pola poniżej." : "Press the shortcut and answer in your own language. Enter copies the translation, and Ctrl+V pastes it into a chat or the box below.";
+    public static string WelcomeHelp => Polish ? "Tłumaczy tekst prosto na ekranie: w grach, filmach i programach.\nZ jakiego języka i na jaki ma tłumaczyć?" : "It translates text right on the screen: in games, films and apps.\nWhich language do you see, and which one do you want to read?";
+    public static string ReadyOffline => Polish ? "Gotowe. Działa też bez internetu." : "Ready. It works offline too.";
+    public static string AreaTitle => Polish ? "Zaznacz, co chcesz przeczytać" : "Mark what you want to read";
+    public static string AreaLesson(bool hasShortcut) => Polish
+        ? $"{(hasShortcut ? "Naciśnij skrót" : "Kliknij przycisk")} i przeciągnij myszą po liście na obrazku."
+        : $"{(hasShortcut ? "Press the shortcut" : "Click the button")} and drag over the letter in the picture.";
+    public static string AreaTip => Polish ? "Esc zamyka tłumaczenie." : "Esc closes the translation.";
+    public static string AreaDone => Polish ? "Udało się! Tak samo przetłumaczysz tekst w każdym programie." : "Well done! It works the same way in every app.";
+    public static string AreaDoneTip => Polish ? "Kliknij okno, żeby przetłumaczyć je całe. Kliknij tłumaczenie, żeby je poprawić." : "Click a window to translate all of it. Click a translation to correct it.";
+    public static string LiveLesson(bool hasShortcut) => Polish
+        ? $"{(hasShortcut ? "Naciśnij skrót" : "Kliknij przycisk")} i przeciągnij po napisach na dole obrazka. Tłumaczenie będzie zmieniać się razem z nimi."
+        : $"{(hasShortcut ? "Press the shortcut" : "Click the button")} and drag over the subtitles at the bottom of the picture. The translation will change together with them.";
+    public static string OwnTextLesson(bool hasShortcut) => Polish
+        ? $"{(hasShortcut ? "Naciśnij skrót" : "Kliknij przycisk")} i przeciągnij myszą po tekście w innym oknie."
+        : $"{(hasShortcut ? "Press the shortcut" : "Click the button")} and drag over a text in another window.";
+    public static string LiveTip => Polish ? "Do filmów, dialogów i gier." : "For films, dialogues and games.";
+    public static string LiveDone(string? shortcut) => shortcut is null
+        ? (Polish ? "Udało się! Przycisk Zakończ na pasku wyłącza tłumaczenie." : "Well done! The Stop button on the bar ends the translation.")
+        : (Polish ? $"Udało się! Naciśnij {shortcut} jeszcze raz, żeby zakończyć." : $"Well done! Press {shortcut} again to stop.");
+    public static string LiveDoneTip => Polish ? "Gra musi działać w oknie lub w trybie bez ramki." : "A game has to run in a window or in borderless mode.";
+    public static string ReplyTitle => Polish ? "Odpisz w obcym języku" : "Answer in another language";
+    public static string ReplyLesson(bool hasShortcut) => Polish
+        ? $"{(hasShortcut ? "Naciśnij skrót" : "Kliknij przycisk")}, napisz odpowiedź po swojemu i naciśnij Enter. Potem wklej tłumaczenie w pole czatu."
+        : $"{(hasShortcut ? "Press the shortcut" : "Click the button")}, write in your own language and press Enter. Then paste the translation into the chat box.";
+    public static string ReplyTip => Polish ? "Ctrl+V wkleja." : "Ctrl+V pastes.";
+    public static string ReplyDone => Polish ? "Udało się! Tak samo odpiszesz w grze i na czacie." : "Well done! You can answer in a game or a chat in the same way.";
     public static string PasteAnswer => Polish ? "Wklej tutaj odpowiedź (Ctrl+V)" : "Paste the answer here (Ctrl+V)";
-    public static string Places => Polish ? "Gdzie co jest" : "Where things are";
-    public static string PlacesHelp => Polish ? "Glossover nie ma głównego okna. Wszystko otwierasz z jego ikony na pasku zadań." : "Glossover has no main window. Everything opens from its icon on the taskbar.";
-    public static string TrayIcon => Polish ? "Ikona obok zegara" : "The icon next to the clock";
-    public static string TrayIconHelp => Polish ? "Języki i całe menu. Nie widać jej? Kliknij strzałkę obok zegara." : "Languages and the whole menu. If you cannot see it, click the arrow next to the clock.";
-    public static string GlossaryPlace => Polish ? "Nazwy i słowa tłumaczone zawsze po Twojemu." : "Names and words that are always translated your way.";
-    public static string HistoryPlace => Polish ? "Ostatnie tłumaczenia, do przeszukania i skopiowania." : "Recent translations to search and copy.";
-    public static string OnlinePlace => Polish ? "Dokładniejsze, z własnym kluczem do wybranej usługi." : "More accurate, with your own key to a chosen service.";
-    public static string SettingsPlace => Polish ? "Zmiana skrótów, start z Windows i ten samouczek." : "Shortcuts, starting with Windows and this tutorial.";
+    public static string AllSet => Polish ? "Wszystko gotowe" : "You are all set";
+    public static string AllSetHelp => Polish ? "Glossover czeka obok zegara. Kliknij jego ikonę, żeby zmienić języki, otworzyć słownik, historię albo ustawienia." : "Glossover waits next to the clock. Click its icon to change the languages or open the glossary, history and settings.";
+    public static string TrayIconHelp => Polish ? "Nie widać ikony? Kliknij strzałkę obok zegara." : "No icon? Click the arrow next to the clock.";
+    public static string AreaShort => Polish ? "Fragment" : "Area";
+    public static string ReplyShort => Polish ? "Odpowiedź" : "Reply";
     public static string FullGuide => Polish ? "Cały poradnik" : "Full guide";
     public static string GuideAddress => Polish ? "https://mortrop.github.io/glossover/pl/start/first-steps/" : "https://mortrop.github.io/glossover/start/first-steps/";
 
@@ -154,7 +174,7 @@ public static class Strings
 
     public static string OnlineFails(OnlineProblem problem) => Polish ? $"Nie działa: {Explain(problem)}" : $"It does not work: {Explain(problem)}";
 
-    public static string PracticeOnOwnText(string language) => Polish ? $"Otwórz obok coś, co chcesz przeczytać ({language}), i zaznacz tam tekst." : $"Open something you want to read ({language}) next to this window and mark the text there.";
+    public static string PracticeOnOwnText(string language) => Polish ? $"Otwórz obok coś, co chcesz przeczytać.\nJęzyk: {language}" : $"Open something you want to read next to this window.\nLanguage: {language}";
 
     public static string Tokens(long count) => Polish ? $"{count:N0} tokenów" : $"{count:N0} tokens";
 

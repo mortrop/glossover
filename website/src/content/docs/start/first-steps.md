@@ -3,11 +3,12 @@ title: First steps
 description: A short tutorial. Try every shortcut and see where things are.
 ---
 
-A tutorial opens when you start Glossover for the first time. You can try every
-shortcut in it on a text made for practice. To see it again, open **Settings** and
+A tutorial opens when you start Glossover for the first time. It has five short steps,
+and you can try every shortcut on a letter, subtitles and a chat made for practice. To see
+it again, open **Settings** and
 click **Open** next to **Tutorial**. This page shows the same steps.
 
-![The tutorial with a letter to translate and the keys Alt and Q](../../../../../assets/tutorial.png)
+![The tutorial with a letter from a game, the keys Alt and Q and a button to try them](../../../../../assets/tutorial.png)
 
 ## 1. Choose the languages
 

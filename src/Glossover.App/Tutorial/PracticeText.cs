@@ -41,6 +41,26 @@ public sealed record PracticeText(string Title, string Letter, IReadOnlyList<str
             "Strażnik przy bramie nie przepuści cię bez listu od kapitana. Znajdź go w porcie przed zachodem słońca.",
             ["Mówiłem, żebyś za mną nie szedł.", "Jest za późno, żeby wracać.", "Teraz oboje jesteśmy w niebezpieczeństwie."],
             "Cześć! Gdzie się spotkamy?"),
+        ["pt"] = new(
+            "Uma carta do norte",
+            "O guarda do portão não deixa você passar sem uma carta do capitão. Encontre-o no porto antes do pôr do sol.",
+            ["Eu disse para você não me seguir.", "É tarde demais para voltar.", "Agora nós dois estamos em perigo."],
+            "Oi! Onde vamos nos encontrar?"),
+        ["nl"] = new(
+            "Een brief uit het noorden",
+            "De wachter bij de poort laat je niet door zonder een brief van de kapitein. Zoek hem voor zonsondergang in de haven.",
+            ["Ik zei dat je me niet moest volgen.", "Het is te laat om terug te gaan.", "Nu zijn we allebei in gevaar."],
+            "Hoi! Waar spreken we af?"),
+        ["cs"] = new(
+            "Dopis ze severu",
+            "Stráž u brány tě nepustí bez dopisu od kapitána. Najdi ho v přístavu před západem slunce.",
+            ["Říkal jsem ti, abys za mnou nechodil.", "Na návrat už je pozdě.", "Teď jsme oba v nebezpečí."],
+            "Ahoj! Kde se sejdeme?"),
+        ["uk"] = new(
+            "Лист із півночі",
+            "Вартовий біля воріт не впустить тебе без листа від капітана. Знайди його в порту до заходу сонця.",
+            ["Я ж казав тобі не йти за мною.", "Вже пізно повертатися.", "Тепер ми обоє в небезпеці."],
+            "Привіт! Де зустрінемося?"),
         ["ru"] = new(
             "Письмо с севера",
             "Стражник у ворот не пустит тебя без письма от капитана. Найди его в порту до заката.",

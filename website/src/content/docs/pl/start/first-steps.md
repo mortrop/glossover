@@ -3,11 +3,12 @@ title: Pierwsze kroki
 description: Krótki samouczek. Wypróbuj każdy skrót i zobacz, gdzie co jest.
 ---
 
-Przy pierwszym uruchomieniu Glossovera otwiera się samouczek. Każdy skrót można w nim
-wypróbować na przygotowanym tekście. Żeby zobaczyć go jeszcze raz, otwórz **Ustawienia** i
+Przy pierwszym uruchomieniu Glossovera otwiera się samouczek. Ma pięć krótkich kroków, a
+każdy skrót można w nim wypróbować na przygotowanym liście, napisach i czacie. Żeby
+zobaczyć go jeszcze raz, otwórz **Ustawienia** i
 kliknij **Otwórz** obok napisu **Samouczek**. Ta strona pokazuje te same kroki.
 
-![Samouczek z listem do przetłumaczenia i klawiszami Alt i Q](../../../../../../assets/tutorial.png)
+![Samouczek z listem z gry, klawiszami Alt i Q oraz przyciskiem do wypróbowania](../../../../../../assets/tutorial.png)
 
 ## 1. Wybierz języki
 
