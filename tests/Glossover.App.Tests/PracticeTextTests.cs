@@ -24,5 +24,5 @@ public sealed class PracticeTextTests
         Assert.Same(PracticeText.Find(expected, to), PracticeText.Find(TranslationService.Detect, to));
 
     [Fact]
-    public void Is_missing_in_other_languages() => Assert.Null(PracticeText.Find("cs", "pl"));
+    public void Is_missing_in_other_languages() => Assert.Null(PracticeText.Find("hu", "pl"));
 }
