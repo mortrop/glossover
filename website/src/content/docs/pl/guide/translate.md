@@ -9,7 +9,7 @@ Naciśnij **Alt+Q**. Obraz się zatrzyma i możesz:
 - kliknąć okno, żeby przetłumaczyć je całe,
 - nacisnąć **Enter** albo przycisk całego ekranu, żeby przetłumaczyć cały monitor.
 
-![Przetłumaczony fragment ekranu z małym paskiem pod spodem](../../../../../../assets/area.png)
+![Przetłumaczony fragment ekranu z małym paskiem pod spodem](../../../../../../assets/pl/area.png)
 
 | Klawisz | Przycisk | Co robi |
 |---|---|---|
@@ -24,4 +24,4 @@ Kliknij tłumaczenie, wpisz własne i naciśnij **Enter**. Poprawka trafi do
 [słownika](/glossover/pl/guide/glossary/), więc następnym razem ten sam tekst będzie
 przetłumaczony po Twojemu.
 
-![Małe okienko do poprawiania przetłumaczonego akapitu](../../../../../../assets/correct.png)
+![Małe okienko do poprawiania przetłumaczonego akapitu](../../../../../../assets/pl/correct.png)

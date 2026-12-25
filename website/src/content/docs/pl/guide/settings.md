@@ -5,7 +5,7 @@ description: Co można zmienić i co to znaczy.
 
 Otwórz je z panelu przy zegarze.
 
-![Okno ustawień i panel przy zegarze](../../../../../../assets/settings.png)
+![Okno ustawień i panel przy zegarze](../../../../../../assets/pl/settings.png)
 
 - **Skróty klawiszowe.** Kliknij skrót i naciśnij nowe klawisze. **Delete** usuwa skrót, a
   **Esc** zostawia stary. Nie da się użyć skrótu, który należy do Windows lub innego

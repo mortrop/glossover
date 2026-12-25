@@ -3,7 +3,7 @@ title: Tłumaczenie na żywo
 description: Napisy, dialogi i gry tłumaczone na bieżąco.
 ---
 
-Naciśnij **Alt+W** i zaznacz miejsce tak samo jak przy tłumaczeniu jednorazowym.
+Naciśnij **Alt+W** i przeciągnij po wybranym miejscu, kliknij okno albo wybierz cały ekran.
 Tłumaczenie pojawi się na oryginale i będzie się przesuwać i zmieniać razem z nim.
 
 - **Napisy:** zaznacz cały pas, w którym się pojawiają, z zapasem na dłuższe wiersze.

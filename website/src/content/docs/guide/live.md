@@ -3,8 +3,8 @@ title: Translate live
 description: Subtitles, dialogues and games translated as they change.
 ---
 
-Press **Alt+W** and mark a place in the same way. The translation appears over
-the original and follows it when it moves or changes.
+Press **Alt+W** and drag over a place, click a window or choose the full screen. The
+translation appears over the original and follows it when it moves or changes.
 
 - For **subtitles**, mark the whole strip where they appear, with some space for
   longer lines.
