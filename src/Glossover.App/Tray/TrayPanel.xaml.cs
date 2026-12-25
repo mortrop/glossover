@@ -98,7 +98,7 @@ public partial class TrayPanel : Window
         int width = (int)Math.Ceiling(ActualWidth * scale), height = (int)Math.Ceiling(ActualHeight * scale);
         var inset = (int)((ScreenMargin - ShadowMargin) * scale);
         var area = new PixelRect(screen.Right - width - inset, screen.Bottom - height - inset, width, height);
-        SetBackdrop(ScreenCapture.Take(area));
+        if (ScreenCapture.TryTake(area) is { } behind) SetBackdrop(behind);
         WindowPlacement.MoveTopmost(handle, area);
     }
 
