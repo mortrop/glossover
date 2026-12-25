@@ -13,6 +13,7 @@ Tłumaczenie pojawi się na oryginale i będzie się przesuwać i zmieniać raze
   okno.
 
 Mały pasek u góry ekranu pokazuje oryginał albo kończy tłumaczenie. Możesz go odsunąć.
+Cienka ramka pokazuje zaznaczone miejsce, także gdy przejdziesz do innego programu.
 Tłumaczenie kończy też **Alt+W**. Kliknięcia przechodzą przez tłumaczenie do programu pod
 spodem.
 

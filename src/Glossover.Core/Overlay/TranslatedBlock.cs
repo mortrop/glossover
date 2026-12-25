@@ -18,5 +18,6 @@ public sealed record TranslatedBlock(
     TextColors Colors,
     bool IsPlain)
 {
-    public TranslatedBlock Offset(int x, int y) => this with { Source = Source.Offset(x, y), Area = Area.Offset(x, y) };
+    public TranslatedBlock Offset(int x, int y) =>
+        (x, y) == (0, 0) ? this : this with { Source = Source.Offset(x, y), Area = Area.Offset(x, y) };
 }

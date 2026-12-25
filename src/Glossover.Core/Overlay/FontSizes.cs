@@ -27,7 +27,9 @@ public static partial class FontSizes
         Median(block.Lines.Select(line => Estimate(frame, line, colors)));
 
     /// <summary>Gives similar sizes one common value, so that a menu looks even.</summary>
-    public static double[] Even(IReadOnlyList<double> sizes)
+    /// <param name="sizes">Sizes to change.</param>
+    /// <param name="inUse">Sizes that are on the screen already, so they are better than a new value.</param>
+    public static double[] Even(IReadOnlyList<double> sizes, IReadOnlyCollection<double>? inUse = null)
     {
         var result = new double[sizes.Count];
         var order = Enumerable.Range(0, sizes.Count).OrderBy(i => sizes[i]).ToArray();
@@ -36,6 +38,12 @@ public static partial class FontSizes
         {
             var group = order[start..].TakeWhile(i => sizes[i] <= sizes[order[start]] * MaxDifference).ToArray();
             var median = Median(group.Select(i => sizes[i]));
+            if (inUse is { Count: > 0 })
+            {
+                var closest = inUse.MinBy(size => Math.Abs(size - median));
+                if (Math.Max(closest, median) <= Math.Min(closest, median) * MaxDifference) median = closest;
+            }
+
             foreach (var i in group) result[i] = median;
             start += group.Length;
         }

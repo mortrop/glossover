@@ -19,6 +19,7 @@ public sealed class LiveTranslator(TimeProvider clock)
     private const int MaxFamiliar = 500;
     private const double CoveredShare = 0.7;
     private const double OverlappingShare = 0.5;
+    private const double RivalShare = 0.3;
 
     // Letters of a dialogue appear faster than that
     private static readonly TimeSpan TimeToConfirm = TimeSpan.FromMilliseconds(100);
@@ -152,7 +153,7 @@ public sealed class LiveTranslator(TimeProvider clock)
             isAnyLost = true;
 
             // Over a moving picture this can be a false alarm, so there a reading decides
-            if (text.IsPlain || text.HasMoved) text.Doubt();
+            if ((text.IsPlain || text.HasMoved) && !text.CanBeAt(frame)) text.Doubt();
         }
 
         return isAnyLost;
@@ -200,7 +201,7 @@ public sealed class LiveTranslator(TimeProvider clock)
             if (areas.Count == 0) return true;
             _shownAt = start;
             certain = [.. _texts
-                .Where(text => text.IsConfirmed && !(isFull && text.IsRough) && text.IsUnchanged(frame))
+                .Where(text => text.IsConfirmed && !(isFull && text.IsRough) && text.IsUnchanged(frame) && !text.HasGrown(frame))
                 .Select(text => (text, text.Block))];
         }
 
@@ -217,10 +218,10 @@ public sealed class LiveTranslator(TimeProvider clock)
         lock (_lock)
         {
             if (generation != _generation) return false;
+            _isRough = isQuick || (_isRough && !isFull);
             Match(found, areas, frame, isQuick, kept);
             areas.ForEach(area => frame.CopyTo(_known, area));
 
-            _isRough = isQuick || (_isRough && !isFull);
             _readAt = clock.GetTimestamp();
             if (isFull) _fullyReadAt = _readAt;
             _cost = clock.GetElapsedTime(start);
@@ -229,7 +230,7 @@ public sealed class LiveTranslator(TimeProvider clock)
         }
     }
 
-    // Texts that look the same as before are not read again, unless more of them has appeared
+    // Texts that look the same as before are not read again
     private static List<PixelRect> SkipCertain(
         IReadOnlyList<PixelRect> lines, List<(TrackedText Text, TextBlock Block)> certain, HashSet<TrackedText> kept)
     {
@@ -244,37 +245,31 @@ public sealed class LiveTranslator(TimeProvider clock)
             return (double)common.Width * common.Height >= CoveredShare * line.Width * line.Height;
         }
 
-        var added = lines.Where(line => !places.Exists(place => IsCovered(line, place))).ToList();
-        var skipped = new List<PixelRect>();
-        for (var i = 0; i < certain.Count; i++)
-        {
-            var surroundings = TrackedText.Surroundings(certain[i].Block);
-            if (added.Exists(line => !line.Intersect(surroundings).IsEmpty)) continue;
-            kept.Add(certain[i].Text);
-            skipped.Add(places[i]);
-        }
-
-        return [.. lines.Where(line => !skipped.Exists(place => IsCovered(line, place)))];
+        certain.ForEach(item => kept.Add(item.Text));
+        return [.. lines.Where(line => !places.Exists(place => IsCovered(line, place)))];
     }
 
     // Large texts first, a few at a time, so that something is on the screen soon
     private void Translate(ImageFrame frame, PictureTranslator pictures, int generation, CancellationToken cancellationToken)
     {
         List<TrackedText> waiting;
+        List<double> sizes;
         lock (_lock)
         {
+            sizes = [.. Visible.Select(block => block.FontSize).Distinct()];
             waiting = [.. _texts.Where(IsWaiting).OrderByDescending(text => text.Block.LineHeight)];
             foreach (var text in waiting) Remember(text.Block.Text);
         }
 
         var blocks = waiting.ConvertAll(text => text.BlockInReading);
         var done = 0;
-        foreach (var part in pictures.TranslateInParts(frame, blocks, cancellationToken))
+        foreach (var part in pictures.TranslateInParts(frame, blocks, sizes, cancellationToken))
         {
             lock (_lock)
             {
                 if (generation != _generation) return;
                 foreach (var translation in part) waiting[done++].SetTranslation(translation);
+                RemoveOverlapping();
                 UpdateVisible();
             }
         }
@@ -327,6 +322,7 @@ public sealed class LiveTranslator(TimeProvider clock)
         // Texts at their old places first, because some words can be on the screen many times
         var added = new List<TrackedText>();
         var moved = new List<TextBlock>();
+        var changed = new HashSet<TrackedText>();
         foreach (var block in blocks)
         {
             var known = expected.Find(text => TextSimilarity.AreSame(text.BlockInReading, block));
@@ -348,7 +344,7 @@ public sealed class LiveTranslator(TimeProvider clock)
                     + Math.Abs(text.BlockInReading.Bounds.Y - block.Bounds.Y));
             if (known is null)
             {
-                added.Add(new TrackedText(block, frame, isRough, isConfirmed: _familiar.Contains(block.Text)));
+                Add(block);
                 continue;
             }
 
@@ -356,9 +352,39 @@ public sealed class LiveTranslator(TimeProvider clock)
             known.Found(block, frame, isRough);
         }
 
-        foreach (var text in expected.Where(text => text.Missed())) _texts.Remove(text);
+        foreach (var text in expected)
+        {
+            if (!changed.Contains(text) && IsStillThere(text)) text.Keep();
+            else if (text.Missed()) _texts.Remove(text);
+        }
+
         _texts.AddRange(added);
         RemoveOverlapping();
+
+        // A quick reading can be wrong, so a full one does not have to agree with it
+        bool IsStillThere(TrackedText text) => text.IsConfirmed && (isRough || !text.IsRough) && text.IsInReading(frame);
+
+        // What is on the screen stays there, unless its letters have really changed
+        void Add(TextBlock block)
+        {
+            var isConfirmed = _familiar.Contains(block.Text);
+            var rivals = _texts.FindAll(text => Overlap(text.BlockInReading, block) > RivalShare && IsStillThere(text));
+            foreach (var text in rivals.Where(text => !text.HasChangedInReading(frame, block.Text)))
+            {
+                if (!text.IsBeatenBy(block.Text))
+                {
+                    _isRough = true;
+                    return;
+                }
+
+                isConfirmed = true;
+            }
+
+            var result = new TrackedText(block, frame, isRough, isConfirmed);
+            rivals.ForEach(result.Replace);
+            changed.UnionWith(rivals);
+            added.Add(result);
+        }
     }
 
     // The same line can be found once whole and once in parts. The whole one is better.
@@ -370,7 +396,10 @@ public sealed class LiveTranslator(TimeProvider clock)
             .OrderBy(text => text.IsMissed)
             .ThenByDescending(text => text.Block.Text.Length))
         {
-            if (best.Exists(other => Overlap(text.Block, other.Block) > OverlappingShare)) _texts.Remove(text);
+            // The old translation stays until the new one is ready
+            var isNeeded = text.Translation is not null;
+            if (best.Exists(other => (other.IsTranslated || !isNeeded) && Overlap(text.Block, other.Block) > OverlappingShare))
+                _texts.Remove(text);
             else best.Add(text);
         }
     }
