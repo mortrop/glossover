@@ -27,6 +27,7 @@ public partial class LiveWindow : Window
     private static readonly TimeSpan CalmWait = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan BusyWait = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan MovingWait = TimeSpan.FromMilliseconds(16);
+    private static readonly TimeSpan LockedWait = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan OutlineTime = TimeSpan.FromSeconds(3);
 
     private readonly Target _target;
@@ -140,7 +141,7 @@ public partial class LiveWindow : Window
         }
     }
 
-    // Returns the time it took to take and check a picture, without reading it
+    // Returns the time it took to take and check a picture, without reading it. The next one waits accordingly.
     private async Task<TimeSpan> StepAsync(CancellationToken cancellationToken)
     {
         var place = _target.CurrentArea;
@@ -170,7 +171,10 @@ public partial class LiveWindow : Window
         }
 
         var watch = Stopwatch.StartNew();
-        var frame = _buffer = await Task.Run(() => ScreenCapture.Take(place, _buffer), cancellationToken);
+        var frame = await Task.Run(() => ScreenCapture.TryTake(place, _buffer), cancellationToken);
+        if (frame is null) return LockedWait;
+
+        _buffer = frame;
         var hasWork = await Task.Run(() => _live.Glance(frame), cancellationToken);
         var cost = watch.Elapsed;
         ShowBlocks();

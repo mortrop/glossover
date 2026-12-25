@@ -123,6 +123,16 @@ internal static unsafe partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial nint GetForegroundWindow();
 
+    [LibraryImport("kernel32.dll")]
+    public static partial uint GetCurrentThreadId();
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetThreadDesktop(uint thread);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetUserObjectInformationW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetUserObjectInformation(nint handle, int index, out int value, int size, out int needed);
+
     [LibraryImport("user32.dll")]
     public static partial nint SetWinEventHook(
         uint first, uint last, nint module, WindowEvent callback, uint process, uint thread, uint flags);
