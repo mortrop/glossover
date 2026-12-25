@@ -102,6 +102,10 @@ public class OverlayTests
     public void Similar_font_sizes_become_equal() =>
         Assert.Equal([25, 25, 60, 25], FontSizes.Even([24, 26, 60, 25]));
 
+    [Fact]
+    public void New_texts_take_over_a_similar_size_from_the_screen() =>
+        Assert.Equal([23, 60, 23], FontSizes.Even([24, 60, 26], inUse: [23, 40]));
+
     [Theory]
     [InlineData("New", 71)]
     [InlineData("new", 52)]

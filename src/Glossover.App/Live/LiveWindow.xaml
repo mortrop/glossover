@@ -6,6 +6,10 @@
         IsHitTestVisible="False" UseLayoutRounding="True">
     <Canvas>
         <Canvas x:Name="Blocks" />
-        <Rectangle x:Name="Outline" Stroke="#D9FFFFFF" RadiusX="8" RadiusY="8" />
+        <!-- Two lines, so that it can be seen on bright and dark pictures -->
+        <Grid x:Name="Outline">
+            <Rectangle Stroke="#80000000" RadiusX="8" RadiusY="8" />
+            <Rectangle Stroke="#D9FFFFFF" RadiusX="7" RadiusY="7" Margin="1" />
+        </Grid>
     </Canvas>
 </Window>

@@ -14,7 +14,8 @@ the original and follows it when it moves or changes.
   another window covers it.
 
 A small bar at the top of the screen shows the original or stops the translation.
-You can drag it out of the way. **Alt+W** stops the translation as well. Clicks go
+You can drag it out of the way. A thin frame shows the place that you have marked,
+also when you switch to another program. **Alt+W** stops the translation as well. Clicks go
 through the translation to the program under it.
 
 ## Remembering an app

@@ -5,7 +5,6 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Glossover.App.Services;
-using Glossover.App.Snapshot;
 using Glossover.Core.Imaging;
 using Glossover.Core.Live;
 using Glossover.Core.Overlay;
@@ -23,6 +22,7 @@ public partial class LiveWindow : Window
 {
     // Room for translations longer than a small place, in WPF units
     private const double Margins = 56;
+    private const double CalmOutline = 0.6;
 
     private static readonly TimeSpan CalmWait = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan BusyWait = TimeSpan.FromMilliseconds(50);
@@ -35,11 +35,12 @@ public partial class LiveWindow : Window
     private readonly CancellationTokenSource _stop = new();
     private readonly LiveBar _bar = new();
 
+    private readonly LiveOverlay _overlay = new();
     private IReadOnlyList<TranslatedBlock> _shown = [];
-    private List<FrameworkElement> _elements = [];
     private bool _mustArrange;
     private PixelRect _place;
     private bool _mustRestart;
+    private DesktopWindow? _front;
 
     // One picture is being read while the next ones are taken
     private Task _reading = Task.CompletedTask;
@@ -109,7 +110,10 @@ public partial class LiveWindow : Window
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
-        Outline.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(300))
+
+        // Nothing else shows where a chosen place is. A window or a full screen has its own edges.
+        var isWhole = _target.Window is null ? ScreenCapture.MonitorOf(_place) == _place : _target.Part == RelativeRect.Whole;
+        Outline.BeginAnimation(OpacityProperty, new DoubleAnimation(1, isWhole ? 0 : CalmOutline, TimeSpan.FromMilliseconds(300))
         {
             BeginTime = OutlineTime,
         });
@@ -151,6 +155,12 @@ public partial class LiveWindow : Window
         var isActive = isInView && !hasMoved && !_bar.ShowsOriginal;
         _bar.Visibility = isInView ? Visibility.Visible : Visibility.Hidden;
         Blocks.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
+        if (DesktopWindow.Foreground() is { } front && !front.Equals(_front))
+        {
+            _front = front;
+            if (isInView) BringToFront();
+        }
+
         if (!isActive) return TimeSpan.Zero;
 
         if (_mustRestart)
@@ -187,41 +197,26 @@ public partial class LiveWindow : Window
         var (previous, isMoving) = (_shown, _live.IsMoving);
         _shown = _live.Visible;
         if (ReferenceEquals(previous, _shown) && (isMoving || !_mustArrange)) return;
-        if (isMoving && TryMove(previous, _shown)) return;
 
+        // Texts that move differently can come close to each other, which is checked when they stop
         _mustArrange = isMoving;
-        var limit = new PixelRect(0, 0, _place.Width, _place.Height).Inflate(0, (int)(Margins * Scale));
-        _elements = TranslationOverlay.Draw(_shown, limit, Scale, usesPlates: true);
-        Blocks.Children.Clear();
-        _elements.ForEach(element => Blocks.Children.Add(element));
+        if (isMoving && _overlay.TryMove(_shown, Scale)) return;
 
-        // Some games put themselves on top again
-        MoveTo(_place);
-        _bar.BringToFront();
+        var limit = new PixelRect(0, 0, _place.Width, _place.Height).Inflate(0, (int)(Margins * Scale));
+        var elements = _overlay.Arrange(_shown, limit, Scale);
+        foreach (var old in Blocks.Children.OfType<FrameworkElement>().Except(elements).ToList()) Blocks.Children.Remove(old);
+        foreach (var added in elements.Where(element => element.Parent is null)) Blocks.Children.Add(added);
+        BringToFront();
 
         var known = previous.Select(block => (block.Source.Text, block.Translation)).ToHashSet();
         Translated?.Invoke(_shown.Where(block => !known.Contains((block.Source.Text, block.Translation))));
     }
 
-    // Arranging everything again would be slow, and translations would change their size on the way
-    private bool TryMove(IReadOnlyList<TranslatedBlock> before, IReadOnlyList<TranslatedBlock> after)
+    // Some games put themselves on top again
+    private void BringToFront()
     {
-        static bool IsSame((TranslatedBlock Before, TranslatedBlock After) pair) =>
-            pair.Before.Translation == pair.After.Translation
-            && pair.Before.IsPlain == pair.After.IsPlain
-            && pair.Before.Colors == pair.After.Colors
-            && pair.Before.Source.Bounds with { X = 0, Y = 0 } == pair.After.Source.Bounds with { X = 0, Y = 0 };
-
-        if (before.Count != after.Count || !before.Zip(after).All(IsSame)) return false;
-
-        for (var i = 0; i < after.Count; i++)
-        {
-            PixelRect from = before[i].Source.Bounds, to = after[i].Source.Bounds;
-            if (from != to) TranslationOverlay.Move(_elements[i], (to.X - from.X) / Scale, (to.Y - from.Y) / Scale);
-        }
-
-        _mustArrange = true;
-        return true;
+        MoveTo(_place);
+        _bar.BringToFront();
     }
 
     private void MoveTo(PixelRect place)

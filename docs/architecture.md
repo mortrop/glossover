@@ -46,6 +46,10 @@ flowchart LR
   When they are gone, it looks for the same points up to 160 pixels around, and
   first where other texts have moved. This finds names over the heads of
   characters and scrolled pages without reading them again.
+- A translation on the screen does not change while its letters are there. Over a
+  moving picture each reading can give a slightly different text, so another one
+  has to repeat before it is shown. Sizes, colours and places are not worked out
+  again when only something nearby has changed.
 - A text is translated when its letters are still there after 0.1 s and no new
   ones have appeared next to them. This skips fades and dialogues that appear
   letter by letter.

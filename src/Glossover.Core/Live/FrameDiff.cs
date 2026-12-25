@@ -1,3 +1,4 @@
+using System.Numerics;
 using Glossover.Core.Imaging;
 
 namespace Glossover.Core.Live;
@@ -6,6 +7,9 @@ namespace Glossover.Core.Live;
 public static class FrameDiff
 {
     private const int TileSize = 32;
+
+    // Nobody can see such a small change, but translucent windows of games make it all the time
+    private const byte Tolerance = 12;
 
     /// <summary>Neighbouring changes are returned as one area.</summary>
     public static List<PixelRect> ChangedAreas(ImageFrame before, ImageFrame after)
@@ -20,7 +24,7 @@ public static class FrameDiff
             {
                 var start = column * TileSize * ImageFrame.BytesPerPixel;
                 var length = Math.Min(TileSize * ImageFrame.BytesPerPixel, a.Length - start);
-                if (!a.Slice(start, length).SequenceEqual(b.Slice(start, length)))
+                if (IsChanged(a.Slice(start, length), b.Slice(start, length)))
                     changed[y / TileSize * columns + column] = true;
             }
         }
@@ -52,5 +56,23 @@ public static class FrameDiff
         }
 
         return areas;
+    }
+
+    private static bool IsChanged(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b)
+    {
+        var i = 0;
+        var tolerance = new Vector<byte>(Tolerance);
+        for (; i <= a.Length - Vector<byte>.Count; i += Vector<byte>.Count)
+        {
+            Vector<byte> left = new(a[i..]), right = new(b[i..]);
+            if (Vector.GreaterThanAny(Vector.Max(left, right) - Vector.Min(left, right), tolerance)) return true;
+        }
+
+        for (; i < a.Length; i++)
+        {
+            if (Math.Abs(a[i] - b[i]) > Tolerance) return true;
+        }
+
+        return false;
     }
 }

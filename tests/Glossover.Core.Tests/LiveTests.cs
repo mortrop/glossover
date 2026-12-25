@@ -113,6 +113,51 @@ public class LiveTests
     }
 
     [Fact]
+    public void Other_ways_to_read_the_same_letters_do_not_take_turns()
+    {
+        _reader.Show(Top, "Return to the village");
+        Step(Screen(top: 1, noise: 1));
+        Step(Screen(top: 1, noise: 2));
+        var shown = _live.Visible;
+        Assert.Single(shown);
+
+        for (var noise = 3; noise < 20; noise++)
+        {
+            _reader.Show(Top, noise % 2 == 0 ? "Return to the village" : $"{noise} Retum lo thc viIlage");
+            Step(Screen(top: 1, noise: noise));
+            Assert.Same(shown, _live.Visible);
+        }
+    }
+
+    [Fact]
+    public void Another_reading_wins_when_it_repeats()
+    {
+        _reader.Show(Top, "Retum lo thc viIlage");
+        Step(Screen(top: 1, noise: 1));
+        Step(Screen(top: 1, noise: 2));
+
+        _reader.Show(Top, "Return to the village");
+        for (var noise = 3; noise < 6; noise++)
+        {
+            Step(Screen(top: 1, noise: noise));
+            Assert.Single(_live.Visible);
+        }
+
+        Assert.Equal(["<Return to the village>"], Shown());
+    }
+
+    [Fact]
+    public void Changes_that_nobody_can_see_are_not_read()
+    {
+        ImageFrame before = Screen(top: 1), after = Screen(top: 1);
+        for (var i = 0; i < after.Pixels.Length; i += 4) after.Pixels[i] = (byte)Math.Min(255, after.Pixels[i] + 10);
+        Assert.Empty(FrameDiff.ChangedAreas(before, after));
+
+        after.Pixels[(100 * after.Stride) + 400] += 10;
+        Assert.Equal([new PixelRect(96, 96, 32, 32)], FrameDiff.ChangedAreas(before, after));
+    }
+
+    [Fact]
     public void Rests_longer_after_expensive_readings()
     {
         _reader.Show(Top, "Hello there");
