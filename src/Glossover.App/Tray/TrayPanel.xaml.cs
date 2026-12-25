@@ -32,7 +32,6 @@ public partial class TrayPanel : Window
             LiveButton.Style = (Style)FindResource("PrimaryButton");
             AreaButton.Style = (Style)FindResource("FlatButton");
         }
-        FromList.ItemsSource = LanguageOption.Sources;
         ToList.ItemsSource = LanguageOption.Targets;
         FromList.SelectedItem = LanguageOption.FromCode(settings.From);
         ToList.SelectedItem = LanguageOption.FromCode(settings.To);

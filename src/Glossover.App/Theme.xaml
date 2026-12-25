@@ -408,15 +408,45 @@
                                     BorderThickness="1" BorderBrush="{StaticResource Divider}"
                                     MinWidth="{TemplateBinding ActualWidth}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <ScrollViewer.Resources>
-                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
-                                    </ScrollViewer.Resources>
-                                    <ItemsPresenter />
-                                </ScrollViewer>
+                                <DockPanel>
+                                    <!-- Used by SourceLanguageList -->
+                                    <StackPanel x:Name="Pinned" DockPanel.Dock="Top" Visibility="Collapsed">
+                                        <Button x:Name="PinnedButton" Focusable="False" Background="Transparent">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Back" CornerRadius="4" Padding="8,4,8,6"
+                                                            Background="{TemplateBinding Background}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Back" Property="Background" Value="{StaticResource Accent}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <StackPanel>
+                                                <TextBlock x:Name="PinnedName" Style="{StaticResource Label}" />
+                                                <TextBlock x:Name="PinnedHelp" Style="{StaticResource SecondaryLabel}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Border Height="1" Background="{StaticResource Divider}" Margin="0,4" />
+                                    </StackPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ScrollViewer.Resources>
+                                            <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                                        </ScrollViewer.Resources>
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </DockPanel>
                             </Border>
                         </Popup>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="SelectedIndex" Value="0">
+                            <Setter TargetName="PinnedButton" Property="Background" Value="{StaticResource Hover}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

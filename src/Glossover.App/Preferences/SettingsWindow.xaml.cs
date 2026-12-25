@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -74,6 +75,9 @@ public partial class SettingsWindow : GlassWindow
         Close();
         TutorialRequested?.Invoke();
     }
+
+    private void OnGuideClick(object sender, RoutedEventArgs e) =>
+        Process.Start(new ProcessStartInfo(Strings.HelpAddress) { UseShellExecute = true })?.Dispose();
 
     private void Change(Settings settings)
     {

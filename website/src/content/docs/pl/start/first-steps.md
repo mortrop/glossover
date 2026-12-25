@@ -5,14 +5,16 @@ description: Krótki samouczek. Wypróbuj każdy skrót i zobacz, gdzie co jest.
 
 Przy pierwszym uruchomieniu Glossovera otwiera się samouczek. Ma pięć krótkich kroków, a
 każdy skrót można w nim wypróbować na przygotowanym liście, napisach i czacie. Żeby
-zobaczyć go jeszcze raz, otwórz **Ustawienia** i
-kliknij **Otwórz** obok napisu **Samouczek**. Ta strona pokazuje te same kroki.
+zobaczyć go jeszcze raz, otwórz **Ustawienia** i kliknij **Samouczek**.
+Ta strona pokazuje te same kroki.
 
 ![Samouczek z listem z gry, klawiszami Alt i Q oraz przyciskiem do wypróbowania](../../../../../../assets/tutorial.png)
 
 ## 1. Wybierz języki
 
-W polu **Z** wybierz język, który czytasz, a w polu **Na** język tłumaczenia. Modele dla
+W polu **Z** wybierz język, który czytasz, a w polu **Na** język tłumaczenia.
+Jeśli nie znasz pierwszego albo się zmienia, wybierz na górze listy
+[**Wykryj język**](/glossover/pl/reference/languages/#wykrywanie-języka). Modele dla
 tej pary pobiorą się raz i potem działają bez internetu. Pary bez angielskiego
 przechodzą przez angielski, więc potrzebują dwóch modeli i zajmują do 150 MB.
 

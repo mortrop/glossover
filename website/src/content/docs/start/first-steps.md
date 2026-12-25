@@ -5,15 +5,15 @@ description: A short tutorial. Try every shortcut and see where things are.
 
 A tutorial opens when you start Glossover for the first time. It has five short steps,
 and you can try every shortcut on a letter, subtitles and a chat made for practice. To see
-it again, open **Settings** and
-click **Open** next to **Tutorial**. This page shows the same steps.
+it again, open **Settings** and click **Tutorial**. This page shows the same steps.
 
 ![The tutorial with a letter from a game, the keys Alt and Q and a button to try them](../../../../../assets/tutorial.png)
 
 ## 1. Choose the languages
 
 Choose the language you read **from** and the language you want it translated
-**to**. The models for the pair are downloaded once and work offline after that.
+**to**. If you do not know the first one, or it changes, choose
+[**Detect language**](/glossover/reference/languages/#detecting-the-language) at the top of the list. The models for the pair are downloaded once and work offline after that.
 Pairs without English go through it, so they need two models and take up to
 150 MB.
 

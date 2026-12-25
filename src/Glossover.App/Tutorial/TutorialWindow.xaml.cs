@@ -49,7 +49,6 @@ public partial class TutorialWindow : GlassWindow
         Clock.Text = $"{DateTime.Now:t}\n{DateTime.Now:d}";
         foreach (var _ in Steps) Dots.Children.Add(new Ellipse { Width = 8, Height = 8, Margin = new Thickness(4, 0, 4, 0) });
 
-        FromList.ItemsSource = LanguageOption.Sources;
         ToList.ItemsSource = LanguageOption.Targets;
         FromList.SelectionChanged += (_, _) => OnLanguagesChanged();
         ToList.SelectionChanged += (_, _) => OnLanguagesChanged();

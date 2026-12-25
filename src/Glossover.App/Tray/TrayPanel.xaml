@@ -24,8 +24,8 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{x:Static services:Strings.From}" Style="{StaticResource SecondaryLabel}" />
-                        <ComboBox x:Name="FromList" Margin="0,4,0,0" DisplayMemberPath="Name"
-                                  AutomationProperties.Name="{x:Static services:Strings.From}" />
+                        <controls:SourceLanguageList x:Name="FromList" Margin="0,4,0,0"
+                                                     AutomationProperties.Name="{x:Static services:Strings.From}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="{x:Static services:Strings.To}" Style="{StaticResource SecondaryLabel}" />

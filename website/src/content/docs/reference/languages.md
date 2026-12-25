@@ -15,7 +15,7 @@ Glossover can translate **from** these languages:
 
 ## Detecting the language
 
-Choose **Detect** at the top of the **From** list, and Glossover recognises the language by itself.
+Choose **Detect language** at the top of the **From** list, and Glossover recognises the language by itself.
 Texts that already are in your language are left alone, which helps in games with
 an international chat.
 
