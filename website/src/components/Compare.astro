@@ -1,8 +1,9 @@
 ---
 // Two pictures of the same screen with a handle that uncovers one of them
 import { Image } from 'astro:assets';
-import after from '../../../assets/live.png';
+import english from '../../../assets/live.png';
 import before from '../../../assets/original.png';
+import polish from '../../../assets/pl/live.png';
 
 interface Props {
   beforeText: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { beforeText, afterText, label } = Astro.props;
+const after = Astro.currentLocale === 'pl' ? polish : english;
 ---
 
 <compare-pictures class="not-content">

@@ -10,6 +10,8 @@ description: Co Glossover przechowuje i kiedy łączy się z internetem.
   Klucz jest zaszyfrowany przez Windows dla Twojego konta.
 - Ustawienia, słowniki i lista zapamiętanych programów są tylko na Twoim komputerze, w folderze
   `%LocalAppData%\Glossover`.
+- Jeśli program zamknie się z powodu błędu, zostawi w tym samym folderze notatkę `error.txt`: wersję,
+  czas i miejsce w programie. Nie ma w niej tekstów z ekranu i nigdzie nie jest wysyłana.
 - Poza tym program łączy się z internetem w dwóch celach: żeby pobrać modele z serwerów Mozilli
   (`storage.googleapis.com`) i ModelScope (`modelscope.cn`) oraz żeby sprawdzić aktualizacje na
   GitHubie. Te serwery widzą Twój adres IP, jak przy każdym pobieraniu. Nie dostają żadnego tekstu z

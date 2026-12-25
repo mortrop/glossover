@@ -62,3 +62,13 @@
   margin-top: 0.5rem;
   color: var(--sl-color-gray-2);
 }
+
+/* On a phone the start page has no menu, so these links lead to the guide */
+.next p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+}

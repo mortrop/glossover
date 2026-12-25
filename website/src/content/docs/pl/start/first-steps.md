@@ -8,7 +8,7 @@ każdy skrót można w nim wypróbować na przygotowanym liście, napisach i cza
 zobaczyć go jeszcze raz, otwórz **Ustawienia** i kliknij **Samouczek**.
 Ta strona pokazuje te same kroki.
 
-![Samouczek z listem z gry, klawiszami Alt i Q oraz przyciskiem do wypróbowania](../../../../../../assets/tutorial.png)
+![Samouczek z listem z gry, klawiszami Alt i Q oraz przyciskiem do wypróbowania](../../../../../../assets/pl/tutorial.png)
 
 ## 1. Wybierz języki
 
@@ -28,7 +28,7 @@ Gdy widać **Gotowe**, możesz zaczynać.
 3. Przeczytaj tłumaczenie. Przytrzymaj **Spację**, żeby zobaczyć oryginał.
 4. Naciśnij **Esc**, żeby je zamknąć.
 
-![Przetłumaczony fragment ekranu z małym paskiem pod spodem](../../../../../../assets/area.png)
+![Przetłumaczony fragment ekranu z małym paskiem pod spodem](../../../../../../assets/pl/area.png)
 
 Jeśli tłumaczenie jest złe, kliknij je i wpisz własne.
 [Więcej o tłumaczeniu fragmentu](/glossover/pl/guide/translate/)
@@ -41,7 +41,7 @@ To tryb do napisów, dialogów i gier.
 2. Przeciągnij po miejscu, w którym zmienia się tekst, albo kliknij okno gry.
 3. Tłumaczenie nadąża za tekstem, dopóki nie naciśniesz **Alt+W** jeszcze raz.
 
-![Gra z menu, listem i napisami przetłumaczonymi na żywo](../../../../../../assets/live.png)
+![Gra z menu, listem i napisami przetłumaczonymi na żywo](../../../../../../assets/pl/live.png)
 
 Gra musi działać w oknie lub w trybie bez ramki. Kliknij **Zapamiętaj** na pasku u góry,
 a następnym razem tłumaczenie włączy się w tej grze samo.
@@ -53,7 +53,7 @@ a następnym razem tłumaczenie włączy się w tej grze samo.
 2. Naciśnij **Enter**, żeby skopiować tłumaczenie.
 3. Wróć do gry lub czatu i naciśnij **Ctrl+V**.
 
-![Małe okno ze zdaniem po polsku i jego angielskim tłumaczeniem](../../../../../../assets/reply.png)
+![Małe okno ze zdaniem po polsku i jego angielskim tłumaczeniem](../../../../../../assets/pl/reply.png)
 
 [Więcej o odpowiedziach](/glossover/pl/guide/reply/)
 
@@ -63,7 +63,7 @@ Glossover nie ma głównego okna. Kliknij jego ikonę obok zegara, a otworzy si�
 Jeśli jej nie widzisz, kliknij strzałkę, która pokazuje ukryte ikony. Panel otworzy się
 też, gdy uruchomisz program jeszcze raz z menu Start.
 
-![Panel z językami, trzema sposobami tłumaczenia i menu](../../../../../../assets/panel.png)
+![Panel z językami, trzema sposobami tłumaczenia i menu](../../../../../../assets/pl/panel.png)
 
 | W panelu | Do czego służy |
 |---|---|

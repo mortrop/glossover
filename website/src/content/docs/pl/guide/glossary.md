@@ -7,7 +7,7 @@ Otwórz słownik z panelu przy zegarze i ustal, jak tłumaczyć nazwy i słowa. 
 też w całych zdaniach, a końcówka często dopasowuje się sama: z wpisem *Shrine →
 Kapliczka* zdanie „Go to the Shrine” zmienia się w „Idź do Kapliczki”.
 
-![Słownik z nazwami i ich tłumaczeniami](../../../../../../assets/glossary.png)
+![Słownik z nazwami i ich tłumaczeniami](../../../../../../assets/pl/glossary.png)
 
 - Żeby zostawić nazwę w oryginale, wpisz ten sam tekst dwa razy, na przykład *Hollow Knight
   → Hollow Knight*.

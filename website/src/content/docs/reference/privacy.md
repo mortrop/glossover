@@ -11,6 +11,9 @@ description: What Glossover stores and when it goes online.
   The key is encrypted by Windows for your account.
 - Settings, glossaries and the list of remembered apps are kept only on your computer, in
   `%LocalAppData%\Glossover`.
+- If the app closes because of an error, it leaves a note in `error.txt` in the same folder: the
+  version, the time and the place in the program. There is no text from the screen in it, and it is
+  never sent.
 - Otherwise the app goes online for two things: to download models from the servers of
   Mozilla (`storage.googleapis.com`) and ModelScope (`modelscope.cn`), and to look
   for updates on GitHub. These servers see your IP address, as with any download.

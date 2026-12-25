@@ -145,5 +145,6 @@ Uninstalling removes downloaded models from the default folder and keeps setting
 - Online translation is off by default. When enabled, the service receives text only, over
   https. Keys are encrypted by Windows and tied to the address of the service, so a changed
   address never gets the key of another one.
-- The app keeps no logs. Translations are remembered in memory only.
+- The app keeps no logs. Translations are remembered in memory only. An error that closes the app
+  leaves `error.txt` with the version and the stack trace, without messages, which could contain a path.
 - Downloaded models are checked against known SHA-256 hashes before loading.
