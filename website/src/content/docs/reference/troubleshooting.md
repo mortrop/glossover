@@ -58,11 +58,12 @@ translation again.
 ## Glossover has closed by itself
 
 It leaves a short note in `%LocalAppData%\Glossover\error.txt`: the version and the place in the
-program where it happened, without any text from your screen. Please attach it to a report.
+program where it happened, without any text from your screen. If you use the ZIP file, the note is in
+the `Data` folder next to the app. Please attach it to a report.
 
 ## Windows warns about an unknown publisher
 
-The installer is not signed yet. If
+Glossover is not signed yet. If
 you have built it yourself, or downloaded it from this repository, choose **More
 info** and **Run anyway**.
 

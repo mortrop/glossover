@@ -86,11 +86,12 @@ public partial class App : Application
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(Strings.Language)));
         _online = new OnlineEngine(TimeProvider.System);
-        _translation = new TranslationService(_settings.ModelsFolder, IdleTime, _glossaries, _online)
+        var modelsFolder = _settings.ModelsFolder ?? Settings.DefaultModelsFolder;
+        _translation = new TranslationService(modelsFolder, IdleTime, _glossaries, _online)
         {
             IsAccurate = _settings.IsAccurate,
         };
-        _replies = new ReplyTranslator(_settings.ModelsFolder, IdleTime, _glossaries, _online);
+        _replies = new ReplyTranslator(modelsFolder, IdleTime, _glossaries, _online);
         _translation.StatusChanged += status => Dispatcher.BeginInvoke(() => ShowStatus(status));
 
         using var stream = GetResourceStream(new Uri("Glossover.ico", UriKind.Relative)).Stream;

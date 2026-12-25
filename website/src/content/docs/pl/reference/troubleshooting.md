@@ -53,11 +53,12 @@ tłumaczenie jeszcze raz.
 ## Glossover sam się zamknął
 
 Zostawia wtedy krótką notatkę w `%LocalAppData%\Glossover\error.txt`: wersję i miejsce w programie,
-w którym to się stało, bez tekstów z ekranu. Dołącz ją do zgłoszenia.
+w którym to się stało, bez tekstów z ekranu. W wersji z pliku ZIP notatka jest w folderze `Data` obok
+programu. Dołącz ją do zgłoszenia.
 
 ## Windows ostrzega o nieznanym wydawcy
 
-Instalator nie ma jeszcze podpisu. Jeśli plik pochodzi z naszego
+Glossover nie ma jeszcze podpisu. Jeśli plik pochodzi z naszego
 repozytorium lub z Twojego komputera, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
 
 ## Coś innego

@@ -9,6 +9,7 @@ Glossover uses the following work of others.
 | [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0 | The models above in ONNX format |
 | [BergamotTranslatorSharp](https://github.com/Freeesia/BergamotTranslatorSharp) and [Bergamot Translator](https://github.com/browsermt/bergamot-translator) | MPL 2.0 | Running the translation models |
 | [.NET](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) | MIT | Running the app |
+| [Visual C++ libraries](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) | Microsoft Visual Studio terms, redistributable | Needed by ONNX Runtime |
 | [Velopack](https://github.com/velopack/velopack) | MIT | Installing and updating |
 | [Firefox Translations](https://github.com/mozilla/translations) models | MPL 2.0 | Translating text |
 

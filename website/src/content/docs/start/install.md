@@ -11,10 +11,20 @@ first use of each language.
 [Download the installer](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Setup.exe) and open it.
 Glossover is installed for your account only and appears in the Start menu.
 
-### Windows warns about an unknown publisher
+## Use it without installing
 
-The installer is not signed yet, so Windows may show a blue warning. If you have downloaded
-it from the link above, choose **More info** and then **Run anyway**.
+1. [Download the ZIP file](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Portable.zip).
+2. Unpack all of it to a folder of your own, for example `Documents\Glossover` or a USB drive.
+3. Open `Glossover.exe`.
+
+The settings and the downloaded models stay in the `Data` folder next to it, so you can move the
+whole folder to another place or computer. Only the key for online translation has to be entered
+again on another computer. This copy updates itself too.
+
+## Windows warns about an unknown publisher
+
+Glossover is not signed yet, so Windows may show a blue warning. If you have downloaded
+it from a link above, choose **More info** and then **Run anyway**.
 
 ## Update
 
@@ -27,3 +37,6 @@ panel, or just start the app again later. Updates can be turned off in the
 Uninstall Glossover in the Windows settings, like any other app. This also deletes the
 downloaded models. Your settings stay in `%LocalAppData%\Glossover`, and you can delete
 that folder yourself.
+
+The copy from the ZIP file does not need uninstalling. Turn off starting with Windows in the
+settings if you use it, close Glossover and delete its folder.
