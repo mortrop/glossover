@@ -1,6 +1,9 @@
 ---
 title: Languages
-description: Languages that Glossover reads and translates.
+description: About 45 languages that Glossover reads from the screen, among them Japanese, Chinese, Korean and Russian, and almost 60 that it translates into.
+head:
+  - tag: title
+    content: Supported languages | Glossover
 ---
 
 Glossover can translate **from** these languages:

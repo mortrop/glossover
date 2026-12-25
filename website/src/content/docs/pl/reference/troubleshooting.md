@@ -1,6 +1,9 @@
 ---
 title: Gdy coś nie działa
-description: Częste problemy i co z nimi zrobić.
+description: Tłumaczenie nie pojawia się nad grą, obraz jest czarny albo słowa są źle odczytane? Częste problemy i rozwiązania.
+head:
+  - tag: title
+    content: Tłumaczenie ekranu nie działa nad grą | Glossover
 ---
 
 ## Skrót nic nie robi

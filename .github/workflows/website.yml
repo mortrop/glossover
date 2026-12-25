@@ -55,3 +55,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Bing, DuckDuckGo and others learn about changed pages from IndexNow. The key is public,
+      # it only proves that the pages are ours.
+      - name: Tell search engines about the pages
+        continue-on-error: true
+        env:
+          SITE: https://mortrop.github.io/glossover
+          KEY: 7273ff228051911561592791015354b4
+        run: |
+          curl -sSf --retry 3 "$SITE/sitemap-0.xml" | grep -oP '(?<=<loc>)[^<]+' |
+            jq -Rn --arg key "$KEY" --arg site "$SITE" \
+              '{host: ($site | split("/")[2]), key: $key, keyLocation: "\($site)/\($key).txt", urlList: [inputs]}' |
+            curl -sSf --retry 3 -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow

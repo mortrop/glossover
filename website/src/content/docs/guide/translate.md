@@ -1,6 +1,9 @@
 ---
 title: Translate a place once
-description: Mark a part of the screen and read it in your language.
+description: Translate a part of the screen, a window or the whole monitor with one shortcut, and read it where the original was.
+head:
+  - tag: title
+    content: Translate a part of the screen with a shortcut | Glossover
 ---
 
 Press **Alt+Q**. The screen freezes, and you can:

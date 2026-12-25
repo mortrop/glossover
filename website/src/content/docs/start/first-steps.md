@@ -1,6 +1,6 @@
 ---
 title: First steps
-description: A short tutorial. Try every shortcut and see where things are.
+description: A short tutorial for Glossover. Try every shortcut and see how to translate the screen, subtitles and replies.
 ---
 
 A tutorial opens when you start Glossover for the first time. It has five short steps,

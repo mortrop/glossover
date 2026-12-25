@@ -1,6 +1,6 @@
 ---
 title: Słownik
-description: Twoje własne tłumaczenia nazw i słów.
+description: Własne tłumaczenia nazw i słów, które Glossover zachowa w każdym tekście. Zrób słownik do gry albo udostępnij go jako plik CSV.
 ---
 
 Otwórz słownik z panelu przy zegarze i ustal, jak tłumaczyć nazwy i słowa. Wpisy działają

@@ -1,6 +1,6 @@
 ---
 title: Pisanie odpowiedzi
-description: Napisz po swojemu i wklej tłumaczenie.
+description: Odpisz w grze albo na czacie w obcym języku. Napisz po swojemu i wklej tłumaczenie.
 ---
 
 Naciśnij **Alt+E**, żeby odpisać komuś w grze albo na czacie. Pisz w swoim języku, czyli w

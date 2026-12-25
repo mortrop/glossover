@@ -1,6 +1,9 @@
 ---
 title: Online translation
-description: Use a language model in your own account, or a larger one on your computer.
+description: Translate the screen with OpenAI, Gemini, OpenRouter or a local model in Ollama. It is optional and uses your own key.
+head:
+  - tag: title
+    content: Translate the screen with OpenAI, Gemini or Ollama | Glossover
 ---
 
 The models that come with Glossover are fast and work offline, but they do not

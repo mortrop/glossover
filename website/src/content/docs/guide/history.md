@@ -1,6 +1,6 @@
 ---
 title: History
-description: Go back to earlier translations.
+description: Go back to a subtitle or a dialogue that has already disappeared. Glossover keeps the last translations in memory only.
 ---
 
 **History** in the tray panel lists the last 500 translations, from the newest.

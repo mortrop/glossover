@@ -1,6 +1,6 @@
 ---
 title: Historia
-description: Wróć do wcześniejszych tłumaczeń.
+description: Wróć do napisu albo dialogu, który już zniknął. Glossover pamięta ostatnie tłumaczenia, ale nie zapisuje ich na dysku.
 ---
 
 **Historia** w panelu przy zegarze pokazuje ostatnie 500 tłumaczeń, od najnowszego. Możesz

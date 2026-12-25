@@ -1,6 +1,9 @@
 ---
 title: Tłumaczenie na żywo
-description: Napisy, dialogi i gry tłumaczone na bieżąco.
+description: 'Tłumacz napisy, dialogi i gry na ekranie na żywo: w wybranym miejscu, w oknie albo na całym ekranie.'
+head:
+  - tag: title
+    content: Tłumaczenie gier i napisów na żywo | Glossover
 ---
 
 Naciśnij **Alt+W** i przeciągnij po wybranym miejscu, kliknij okno albo wybierz cały ekran.

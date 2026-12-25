@@ -1,6 +1,6 @@
 ---
 title: Ustawienia
-description: Co można zmienić i co to znaczy.
+description: Zmień skróty, języki, dokładność odczytu, aktualizacje i uruchamianie razem z Windows.
 ---
 
 Otwórz je z panelu przy zegarze.

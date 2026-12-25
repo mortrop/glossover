@@ -1,6 +1,9 @@
 ---
 title: Installing
-description: How to install, update and uninstall Glossover.
+description: Download Glossover, a free screen translator for Windows 10 and 11. How to install, update and uninstall it.
+head:
+  - tag: title
+    content: Download and install Glossover for Windows | Glossover
 ---
 
 You need 64-bit Windows 10 (version 2004) or newer, and an internet connection for the

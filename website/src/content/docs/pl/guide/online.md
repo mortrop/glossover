@@ -1,6 +1,9 @@
 ---
 title: Tłumaczenie online
-description: Model językowy na Twoim koncie albo większy model na Twoim komputerze.
+description: Tłumacz ekran przez OpenAI, Gemini, OpenRouter albo lokalny model w Ollamie. To opcja, która działa na Twój własny klucz.
+head:
+  - tag: title
+    content: Tłumaczenie ekranu przez OpenAI, Gemini lub Ollamę | Glossover
 ---
 
 Modele wbudowane w Glossover są szybkie i działają bez internetu, ale nie rozumieją żartów,

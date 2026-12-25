@@ -1,6 +1,9 @@
 ---
 title: Instalacja
-description: Jak zainstalować, zaktualizować i odinstalować Glossover.
+description: Pobierz Glossover, darmowy tłumacz ekranu na Windows 10 i 11. Instalacja, aktualizacja i odinstalowanie.
+head:
+  - tag: title
+    content: Pobierz i zainstaluj Glossover na Windows | Glossover
 ---
 
 Potrzebujesz 64-bitowego Windows 10 (wersja 2004) lub nowszego. Internet jest potrzebny

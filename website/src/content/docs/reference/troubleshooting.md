@@ -1,6 +1,9 @@
 ---
 title: When something does not work
-description: Common problems and what to do about them.
+description: The translation does not appear over a game, the picture is black or words are read wrong? Common problems and how to solve them.
+head:
+  - tag: title
+    content: Screen translation does not work over a game | Glossover
 ---
 
 ## The shortcut does nothing

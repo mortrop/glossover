@@ -1,6 +1,6 @@
 ---
 title: Privacy
-description: What Glossover stores and when it goes online.
+description: What the screen translator Glossover stores and when it goes online. No account, no ads and no tracking.
 ---
 
 - Pictures of the screen are kept in memory only. They are never saved or sent.

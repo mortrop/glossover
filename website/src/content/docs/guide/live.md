@@ -1,6 +1,9 @@
 ---
 title: Translate live
-description: Subtitles, dialogues and games translated as they change.
+description: Translate subtitles, dialogues and games on the screen in real time, in a chosen place, a window or on the full screen.
+head:
+  - tag: title
+    content: Translate games and subtitles live | Glossover
 ---
 
 Press **Alt+W** and drag over a place, click a window or choose the full screen. The

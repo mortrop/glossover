@@ -1,6 +1,6 @@
 ---
 title: Write a reply
-description: Write in your own language and paste the translation.
+description: Answer in a game or a chat in a foreign language. Write in your own language and paste the translation.
 ---
 
 Press **Alt+E** to answer someone in a game or a chat. Write in your own language,

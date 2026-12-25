@@ -1,6 +1,6 @@
 ---
 title: Prywatność
-description: Co Glossover przechowuje i kiedy łączy się z internetem.
+description: Co tłumacz ekranu Glossover przechowuje i kiedy łączy się z internetem. Bez konta, reklam i śledzenia.
 ---
 
 - Obrazy ekranu są tylko w pamięci. Program nigdy ich nie zapisuje ani nie wysyła.

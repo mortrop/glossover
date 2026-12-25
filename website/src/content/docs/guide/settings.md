@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: What can be changed and what it means.
+description: Change the shortcuts, the languages, the accuracy of reading, updates and the start with Windows.
 ---
 
 Open them from the tray panel.
