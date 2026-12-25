@@ -37,6 +37,8 @@ public static class Strings
     public static string TranslateArea => Polish ? "Przetłumacz fragment" : "Translate area";
     public static string From => Polish ? "Z" : "From";
     public static string DetectLanguage => Polish ? "Wykryj język" : "Detect";
+    public static string DetectTitle => Polish ? "Wykryj język" : "Detect language";
+    public static string DetectHelp => Polish ? "Alfabet łaciński i chiński" : "Latin script and Chinese";
     public static string To => Polish ? "Na" : "To";
     public static string Quit => Polish ? "Zamknij program" : "Quit";
     public static string Ready => Polish ? "Gotowe" : "Ready";
@@ -113,8 +115,9 @@ public static class Strings
     public static string AutoUpdateHelp => Polish ? "Raz dziennie sprawdza na GitHubie, czy jest nowa wersja." : "Checks GitHub for a new version once a day.";
 
     public static string Tutorial => Polish ? "Samouczek" : "Tutorial";
-    public static string TutorialHelp => Polish ? "Pokazuje, jak tłumaczyć i gdzie co jest." : "Shows how to translate and where things are.";
-    public static string Open => Polish ? "Otwórz" : "Open";
+    public static string Help => Polish ? "Pomoc" : "Help";
+    public static string HelpInGuide => Polish ? "Częste problemy i ich zgłaszanie." : "Common problems and how to report them.";
+    public static string Guide => Polish ? "Instrukcja" : "Guide";
     public static string Back => Polish ? "Wstecz" : "Back";
     public static string Next => Polish ? "Dalej" : "Next";
     public static string Finish => Polish ? "Gotowe" : "Done";
@@ -156,6 +159,7 @@ public static class Strings
     public static string AreaShort => Polish ? "Fragment" : "Area";
     public static string ReplyShort => Polish ? "Odpowiedź" : "Reply";
     public static string FullGuide => Polish ? "Cały poradnik" : "Full guide";
+    public static string HelpAddress => Polish ? "https://mortrop.github.io/glossover/pl/reference/troubleshooting/" : "https://mortrop.github.io/glossover/reference/troubleshooting/";
     public static string GuideAddress => Polish ? "https://mortrop.github.io/glossover/pl/start/first-steps/" : "https://mortrop.github.io/glossover/start/first-steps/";
 
     /// <summary>A short status, when the service does not work and texts are translated offline.</summary>

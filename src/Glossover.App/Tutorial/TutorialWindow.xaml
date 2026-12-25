@@ -123,8 +123,8 @@
 
                         <Grid Height="36" Margin="0,16,0,0">
                             <StackPanel x:Name="Languages" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <ComboBox x:Name="FromList" Width="208" Height="36" DisplayMemberPath="Name"
-                                          AutomationProperties.Name="{x:Static services:Strings.From}" />
+                                <controls:SourceLanguageList x:Name="FromList" Width="208" Height="36"
+                                                             AutomationProperties.Name="{x:Static services:Strings.From}" />
                                 <TextBlock Text="&#xE72A;" Style="{StaticResource TaskbarIcon}" FontSize="14" />
                                 <ComboBox x:Name="ToList" Width="208" Height="36" DisplayMemberPath="Name"
                                           AutomationProperties.Name="{x:Static services:Strings.To}" />

@@ -19,4 +19,5 @@ Open them from the tray panel.
 - **App language.** English or Polish.
 - **Start with Windows.** The app starts quietly in the tray.
 - **Automatic updates.** Looks for a new version once a day.
-- **Tutorial.** Opens the tutorial from the first start again.
+- **Help.** **Tutorial** opens the tutorial from the first start again. **Guide** opens the page
+  about [common problems](/glossover/reference/troubleshooting/), where you can also report a new one.

@@ -8,6 +8,10 @@ can see: games, films, desktop apps, scanned documents, websites. Nothing has to
 the program you are translating, and the text stays on your computer unless you choose an online
 service.
 
+[![CI](https://github.com/mortrop/glossover/actions/workflows/ci.yml/badge.svg)](https://github.com/mortrop/glossover/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2563eb)
+
 | Original | Translated live |
 |---|---|
 | ![A game with an English menu, letter and subtitles](assets/original.png) | ![The same game with everything in Polish](assets/live.png) |
@@ -33,8 +37,9 @@ service.
   graphics card, account or subscription is needed.
 - **Online if you want.** With your own key it can use OpenAI, Gemini, OpenRouter or a
   language model on your own computer instead.
-- **Many languages.** It reads about 45 languages, translates into almost 60 and can
-  detect most of those in Latin script.
+- **Many languages.** It reads about 45 languages and translates into almost 60.
+- **Detects the language.** Leave the choice to the app and read everything in your own
+  language. This works for most languages in Latin script and for Chinese.
 - **Safe for games.** It only looks at the picture on the screen. It does not
   inject code or read the memory of a game.
 

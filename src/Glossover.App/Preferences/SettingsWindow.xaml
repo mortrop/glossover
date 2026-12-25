@@ -131,10 +131,12 @@
                                 <Border Style="{StaticResource RowLine}" />
                                 <DockPanel Style="{StaticResource Row}">
                                     <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}" MinWidth="0"
-                                            Margin="16,0,0,0" Content="{x:Static services:Strings.Open}" Click="OnTutorialClick" />
+                                            Margin="8,0,0,0" Content="{x:Static services:Strings.Guide}" Click="OnGuideClick" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ValueButton}" MinWidth="0"
+                                            Margin="16,0,0,0" Content="{x:Static services:Strings.Tutorial}" Click="OnTutorialClick" />
                                     <StackPanel Margin="0,12">
-                                        <TextBlock Text="{x:Static services:Strings.Tutorial}" Style="{StaticResource Label}" />
-                                        <TextBlock Text="{x:Static services:Strings.TutorialHelp}"
+                                        <TextBlock Text="{x:Static services:Strings.Help}" Style="{StaticResource Label}" />
+                                        <TextBlock Text="{x:Static services:Strings.HelpInGuide}"
                                                    Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </DockPanel>
