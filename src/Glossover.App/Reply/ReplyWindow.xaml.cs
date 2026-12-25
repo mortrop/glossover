@@ -70,7 +70,7 @@ public partial class ReplyWindow : Window
         var area = new PixelRect(
             _screen.X + (_screen.Width - width) / 2,
             _screen.Bottom - height - (int)(ScreenMargin * scale), width, height);
-        SetBackdrop(ScreenCapture.Take(area));
+        if (ScreenCapture.TryTake(area) is { } behind) SetBackdrop(behind);
         WindowPlacement.MoveTopmost(Handle, area);
 
         // Load the model while the user is writing

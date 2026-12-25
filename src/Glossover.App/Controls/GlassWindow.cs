@@ -44,7 +44,7 @@ public abstract class GlassWindow : Window
         base.OnSourceInitialized(e);
         UpdateLayout();
         var area = WindowPlacement.GetBounds(new WindowInteropHelper(this).Handle);
-        if (!area.IsEmpty) SetBackdrop(ScreenCapture.Take(area));
+        if (!area.IsEmpty && ScreenCapture.TryTake(area) is { } behind) SetBackdrop(behind);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
