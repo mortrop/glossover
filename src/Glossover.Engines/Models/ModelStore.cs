@@ -6,22 +6,31 @@ namespace Glossover.Engines.Models;
 /// <summary>Keeps model files on disk and downloads the missing ones.</summary>
 public sealed class ModelStore(string folder, HttpClient http)
 {
+    private const string PartialFiles = "*.part";
+
+    // A connection can stay open although nothing comes any more
+    private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan OldPartialFile = TimeSpan.FromDays(1);
+
     public string PathOf(ModelFile file) => Path.Combine(folder, file.Path);
 
-    public bool Has(ModelFile file) => File.Exists(PathOf(file));
+    /// <summary>Whether the file is there and complete.</summary>
+    public bool Has(ModelFile file) => new FileInfo(PathOf(file)) is { Exists: true } info && info.Length == file.Size;
 
     /// <summary>Downloads a file unless it is already there, and returns its path.</summary>
     /// <param name="progress">Receives the number of bytes downloaded so far.</param>
     /// <exception cref="InvalidDataException">The downloaded file has a different hash.</exception>
+    /// <exception cref="HttpRequestException">There is no connection, or it was broken.</exception>
     public async Task<string> GetAsync(
         ModelFile file, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
         var path = PathOf(file);
-        if (File.Exists(path)) return path;
+        if (Has(file)) return path;
         if (file.Url.Scheme != Uri.UriSchemeHttps)
             throw new ArgumentException("Models can only be downloaded over HTTPS.", nameof(file));
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var target = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        DeleteAbandoned(target);
         var partial = $"{path}.{Guid.NewGuid():N}.part";
         try
         {
@@ -77,7 +86,7 @@ public sealed class ModelStore(string folder, HttpClient http)
         var buffer = new byte[81920];
         long total = 0;
         int read;
-        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
+        while ((read = await ReadAsync(source, buffer, cancellationToken)) > 0)
         {
             hash.AppendData(buffer, 0, read);
             await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
@@ -89,6 +98,36 @@ public sealed class ModelStore(string folder, HttpClient http)
 
         if (!Convert.ToHexString(hash.GetHashAndReset()).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"The downloaded file {file.Path} is damaged.");
+    }
+
+    private static async Task<int> ReadAsync(Stream source, byte[] buffer, CancellationToken cancellationToken)
+    {
+        using var silence = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        silence.CancelAfter(LongestSilence);
+        try
+        {
+            return await source.ReadAsync(buffer, silence.Token);
+        }
+        catch (Exception e) when (e is IOException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            throw new HttpRequestException("The connection was broken.", e);
+        }
+    }
+
+    // They stay when the app is closed or the computer is turned off during a download
+    private static void DeleteAbandoned(DirectoryInfo folder)
+    {
+        foreach (var file in folder.EnumerateFiles(PartialFiles))
+        {
+            if (DateTime.UtcNow - file.LastWriteTimeUtc < OldPartialFile) continue;
+            try
+            {
+                file.Delete();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
     }
 
     // Unlike Progress<T>, calls the handler at once and in order

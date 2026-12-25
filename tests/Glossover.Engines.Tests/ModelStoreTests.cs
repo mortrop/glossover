@@ -40,6 +40,46 @@ public sealed class ModelStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Downloads_an_incomplete_file_again()
+    {
+        var file = new ModelFile("model.onnx", new Uri("https://example.com/model"), Content.Length, Hash);
+        await File.WriteAllBytesAsync(Store.PathOf(file), [1, 2], TestContext.Current.CancellationToken);
+        Assert.False(Store.Has(file));
+
+        await Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.True(Store.Has(file));
+        Assert.Equal(Content, await File.ReadAllBytesAsync(Store.PathOf(file), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_broken_download_is_a_problem_with_the_connection()
+    {
+        var file = new ModelFile("model.onnx", new Uri("https://example.com/model"), Content.Length, Hash);
+        _server.IsBroken = true;
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Empty(Directory.GetFiles(_folder));
+    }
+
+    [Fact]
+    public async Task Deletes_what_an_interrupted_download_has_left()
+    {
+        string old = Path.Combine(_folder, "model.onnx.1.part"), current = Path.Combine(_folder, "model.onnx.2.part");
+        await File.WriteAllBytesAsync(old, Content, TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(current, Content, TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-2));
+
+        var file = new ModelFile("model.onnx", new Uri("https://example.com/model"), Content.Length, Hash);
+        await Store.GetAsync(file, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.False(File.Exists(old));
+        Assert.True(File.Exists(current));
+    }
+
+    [Fact]
     public async Task Refuses_plain_http()
     {
         var file = new ModelFile("model.onnx", new Uri("http://example.com/model"), Content.Length, Hash);
@@ -50,16 +90,24 @@ public sealed class ModelStoreTests : IDisposable
         Assert.Equal(0, _server.Requests);
     }
 
+    private sealed class BrokenStream : MemoryStream
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            throw new IOException("The response ended too early.");
+    }
+
     private sealed class FakeServer : HttpMessageHandler
     {
         public int Requests { get; private set; }
+
+        public bool IsBroken { get; set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests++;
-            return Task.FromResult(
-                new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Content) });
+            HttpContent content = IsBroken ? new StreamContent(new BrokenStream()) : new ByteArrayContent(Content);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
         }
     }
 }

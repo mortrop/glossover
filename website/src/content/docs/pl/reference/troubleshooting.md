@@ -43,6 +43,17 @@ przestaje się zmieniać, więc dialogi pisane litera po literze pojawiają się
 ## „Brak połączenia”
 
 Nie udało się pobrać modeli dla nowej pary języków. Wcześniej pobrane języki nadal działają.
+Gdy połączenie wróci, Glossover spróbuje jeszcze raz.
+
+## „Brak miejsca na dysku”
+
+Nowa para języków zajmuje do 150 MB. Zwolnij trochę miejsca na dysku z Windowsem i uruchom
+tłumaczenie jeszcze raz.
+
+## Glossover sam się zamknął
+
+Zostawia wtedy krótką notatkę w `%LocalAppData%\Glossover\error.txt`: wersję i miejsce w programie,
+w którym to się stało, bez tekstów z ekranu. Dołącz ją do zgłoszenia.
 
 ## Windows ostrzega o nieznanym wydawcy
 

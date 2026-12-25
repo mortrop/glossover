@@ -48,6 +48,17 @@ appear letter by letter are translated when they are complete.
 
 The models for a new pair of languages could not be
 downloaded. Languages that you have used before still work.
+Glossover tries again when the connection is back.
+
+## The disk is full
+
+A new pair of languages needs up to 150 MB. Free some space on the disk with Windows, and start the
+translation again.
+
+## Glossover has closed by itself
+
+It leaves a short note in `%LocalAppData%\Glossover\error.txt`: the version and the place in the
+program where it happened, without any text from your screen. Please attach it to a report.
 
 ## Windows warns about an unknown publisher
 

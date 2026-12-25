@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -70,6 +71,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        AppDomain.CurrentDomain.UnhandledException += (_, problem) => ErrorReport.Save(problem.ExceptionObject);
         if (!_instance.WaitOne(0))
         {
             _openPanel.Set();
@@ -118,6 +120,10 @@ public partial class App : Application
         _foreground.Changed += StartInRememberedApp;
 
         Prepare();
+        NetworkChange.NetworkAvailabilityChanged += (_, e) => Dispatcher.BeginInvoke(() =>
+        {
+            if (e.IsAvailable && _translation.Status == Strings.Offline) Prepare();
+        });
         StartInRememberedApp();
         if (IsQuiet) return;
         if (_settings.HasSeenTutorial) TogglePanel();
