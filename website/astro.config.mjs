@@ -17,6 +17,10 @@ export default defineConfig({
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/website/` },
+      head: [
+        // The picture in a link shared on social media
+        { tag: 'meta', attrs: { property: 'og:image', content: `${repository}/raw/main/assets/live.png` } },
+      ],
       customCss: ['./src/styles/theme.css'],
       plugins: [linksValidator()],
       locales: {

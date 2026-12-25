@@ -2,10 +2,11 @@
 
 # Glossover
 
-Glossover translates text on your screen and puts the translation where the
-original was. It works with anything you can see: games, films, desktop apps,
-scanned documents, websites. Nothing has to be installed in the program you are
-translating, and the text stays on your computer unless you choose an online service.
+Glossover is a free, open-source screen translator for Windows. It translates text on your
+screen and puts the translation where the original was. It works offline and with anything you
+can see: games, films, desktop apps, scanned documents, websites. Nothing has to be installed in
+the program you are translating, and the text stays on your computer unless you choose an online
+service.
 
 | Original | Translated live |
 |---|---|
