@@ -35,6 +35,29 @@ public static class ScreenCapture
         return info;
     }
 
+    /// <summary>
+    /// Like <see cref="Take"/>, but returns null when the desktop is not on the screen,
+    /// because the computer is locked or Windows asks for the consent of an administrator.
+    /// </summary>
+    public static ImageFrame? TryTake(PixelRect area, ImageFrame? reuse = null)
+    {
+        try
+        {
+            return IsDesktopShown() ? Take(area, reuse) : null;
+        }
+        catch (Win32Exception) when (!IsDesktopShown())
+        {
+            return null;
+        }
+    }
+
+    private static bool IsDesktopShown()
+    {
+        const int receivesInput = 6;
+        return !GetUserObjectInformation(
+            GetThreadDesktop(GetCurrentThreadId()), receivesInput, out var isShown, sizeof(int), out _) || isShown != 0;
+    }
+
     /// <summary>Takes a picture of any part of the desktop.</summary>
     /// <param name="area">What to capture.</param>
     /// <param name="reuse">An old frame that may be overwritten if it has the same size.</param>

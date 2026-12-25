@@ -94,7 +94,8 @@ public partial class LiveBar : Window
     {
         WindowPlacement.MoveTopmost(Handle, area);
         Glass.BackdropArea = new Rect(-ShadowMargin, -ShadowMargin, ActualWidth, ActualHeight);
-        Glass.Backdrop = Blur.Shrink(ScreenCapture.Take(area), BlurFactor, radius: 3).ToBitmap();
+        if (ScreenCapture.TryTake(area) is { } picture)
+            Glass.Backdrop = Blur.Shrink(picture, BlurFactor, radius: 3).ToBitmap();
     }
 
     private void OnDragStart(object sender, MouseButtonEventArgs e)
