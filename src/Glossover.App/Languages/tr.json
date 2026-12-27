@@ -13,6 +13,7 @@
   "LiveOriginalHelp": "{0}: geçiş için bas, kısaca bakmak için basılı tut",
   "StopLive": "Canlı çeviriyi durdur",
   "Copy": "Kopyala",
+  "CopyHelp": "Ctrl+C çeviriyi, Ctrl+Shift+C orijinali kopyalar",
   "ShowOriginal": "Orijinali görmek için basılı tut (Boşluk)",
   "Close": "Kapat",
   "BlackPicture": "Görüntü siyah. Oyunda kenarlıksız modu dene",

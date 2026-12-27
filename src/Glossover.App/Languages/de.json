@@ -13,6 +13,7 @@
   "LiveOriginalHelp": "{0}: drücken zum Umschalten, halten für einen kurzen Blick",
   "StopLive": "Live-Übersetzung beenden",
   "Copy": "Kopieren",
+  "CopyHelp": "Strg+C kopiert die Übersetzung, Strg+Umschalt+C das Original",
   "ShowOriginal": "Halten, um das Original zu sehen (Leertaste)",
   "Close": "Schließen",
   "BlackPicture": "Das Bild ist schwarz. Stelle das Spiel auf randloses Fenster um",

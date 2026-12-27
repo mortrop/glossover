@@ -13,6 +13,7 @@
   "LiveOriginalHelp": "{0}：押すと切り替え、押し続けるとその間だけ表示",
   "StopLive": "ライブ翻訳を停止",
   "Copy": "コピー",
+  "CopyHelp": "Ctrl+Cで訳文、Ctrl+Shift+Cで原文をコピー",
   "ShowOriginal": "押している間、原文を表示（スペース）",
   "Close": "閉じる",
   "BlackPicture": "画面が真っ黒です。ゲームをボーダーレスモードにしてください",
