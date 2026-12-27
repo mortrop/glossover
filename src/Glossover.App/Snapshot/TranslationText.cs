@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Glossover.App.Controls;
+using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 
@@ -23,14 +24,15 @@ internal static class TranslationText
     private static readonly Thickness NarrowPadding = new(6, 0, 6, 0);
     private const double MinPlateLimit = 320;
 
-    private static readonly Brush PlateBrush = new Rgb(20, 20, 24).ToBrush();
     private static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
 
     /// <param name="block">What to draw.</param>
     /// <param name="room">The cover must not be higher, in physical pixels.</param>
     /// <param name="lineRoom">The most space that one line should take, in physical pixels.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
-    public static FrameworkElement Create(TranslatedBlock block, PixelRect room, double lineRoom, double scale)
+    /// <param name="look">What the user has chosen.</param>
+    public static FrameworkElement Create(
+        TranslatedBlock block, PixelRect room, double lineRoom, double scale, TextLook look)
     {
         var original = block.Source.Bounds;
         double width = block.Area.Width / scale, height = original.Height / scale;
@@ -38,9 +40,10 @@ internal static class TranslationText
         var padding = block.Source.LineHeight / scale * PaddingToLineHeight;
         var textWidth = width - 2 * padding;
         var isLabel = block.Source.Lines.Count == 1;
-        var lineHeight = isLabel
+        var originalLine = isLabel
             ? height
             : (original.Height - block.Source.LineHeight) / (block.Source.Lines.Count - 1) / scale;
+        var lineHeight = originalLine;
 
         // A label stays at the edge where it was, so that a menu is still even. A paragraph
         // starts where its language does.
@@ -51,26 +54,31 @@ internal static class TranslationText
         var face = new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal);
         var text = new FormattedText(
             block.Translation, CultureInfo.CurrentUICulture, direction, face, 10, Brushes.Black, pixelsPerDip: scale);
-        var largest = block.FontSize / scale;
         double roomTop = room.Y / scale, roomHeight = room.Height / scale;
+        double normal = block.FontSize / scale, largest = normal * look.Size;
+
+        // Larger letters need higher lines and also more of them
+        var textHeight = Math.Max(height, Math.Min(roomHeight, height * look.Size * look.Size));
         if (isLabel) largest = Math.Min(largest, lineRoom / scale / NarrowLine);
         var size = largest;
-        for (; size > largest * MinShrink; size -= 0.5)
+        for (var smallest = Math.Min(normal, largest) * MinShrink; size > smallest; size -= 0.5)
         {
+            if (!isLabel) lineHeight = size > normal ? originalLine * size / normal : Math.Min(lineHeight, originalLine);
             text.SetFontSize(size);
             text.MaxTextWidth = isLabel ? 0 : textWidth;
-            if (isLabel ? text.WidthIncludingTrailingWhitespace <= textWidth : LineCount(text) * lineHeight <= height + 1) break;
+            if (isLabel ? text.WidthIncludingTrailingWhitespace <= textWidth : LineCount(text) * lineHeight <= textHeight + 1) break;
             if (!isLabel) lineHeight = Math.Min(lineHeight, size * 1.5);
         }
 
         text.SetFontSize(size);
+        var colors = look.Over(block.Colors);
         var label = new TextBlock
         {
             Text = block.Translation,
             FontFamily = Font,
             FontSize = size,
             FontWeight = weight,
-            Foreground = block.Colors.Text.ToBrush(),
+            Foreground = colors.Text.ToBrush(),
             TextWrapping = isLabel ? TextWrapping.NoWrap : TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             FlowDirection = direction,
@@ -87,7 +95,8 @@ internal static class TranslationText
             // The last line has to fit completely, or everything after the line before it is cut.
             // Whole pixels, because the height of the text is rounded too.
             var lines = LineCount(text);
-            if (lines * lineHeight <= height + 1) lineHeight = Math.Min(lineHeight, height / lines);
+            if (lines * lineHeight <= textHeight + 1) lineHeight = Math.Min(lineHeight, textHeight / lines);
+            height = Math.Min(textHeight, Math.Max(height, lines * lineHeight));
             label.LineHeight = Math.Floor(lineHeight * scale) / scale;
             label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         }
@@ -104,7 +113,7 @@ internal static class TranslationText
         var needed = isLabel ? text.WidthIncludingTrailingWhitespace + 2 * padding + 1 : width;
         var cover = new Border
         {
-            Background = block.Colors.Background.ToBrush(),
+            Background = colors.Background.ToBrush(),
             CornerRadius = new CornerRadius(Corner),
             Width = Math.Min(width, Math.Max(original.Width / scale, needed)),
             Height = coverHeight,
@@ -113,7 +122,7 @@ internal static class TranslationText
         var left = original.X / scale;
         if (TextDirection.Of(block.Source.Text) == FlowDirection.RightToLeft) left = original.Right / scale - cover.Width;
         Canvas.SetLeft(cover, left);
-        Canvas.SetTop(cover, KeepIn(original.Y / scale - (coverHeight - height) / 2, coverHeight, roomTop, roomHeight));
+        Canvas.SetTop(cover, KeepIn(original.Y / scale - (coverHeight - original.Height / scale) / 2, coverHeight, roomTop, roomHeight));
         return cover;
     }
 
@@ -121,16 +130,17 @@ internal static class TranslationText
     public static double PlateGrowth(double width) => Math.Max(width * 1.5, MinPlateLimit) - width;
 
     /// <summary>
-    /// Draws a translation on a dark plate. Used over moving pictures, where a cover in
+    /// Draws a translation on a plate. Used over moving pictures, where a cover in
     /// the colour of the background would never fit.
     /// </summary>
     /// <param name="block">What to draw.</param>
     /// <param name="room">The plate must not be larger, in physical pixels.</param>
     /// <param name="lineRoom">The most space that one line should take, in physical pixels.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
+    /// <param name="look">What the user has chosen.</param>
     /// <param name="isInColumn">Whether other texts above or below start at the same edge.</param>
     public static FrameworkElement CreatePlate(
-        TranslatedBlock block, PixelRect room, double lineRoom, double scale, bool isInColumn)
+        TranslatedBlock block, PixelRect room, double lineRoom, double scale, TextLook look, bool isInColumn)
     {
         var original = block.Source.Bounds.Intersect(room);
         double width = original.Width / scale, height = original.Height / scale;
@@ -146,7 +156,7 @@ internal static class TranslationText
             Text = block.Translation,
             FontFamily = Font,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Brushes.White,
+            Foreground = look.OverPicture.Text.ToBrush(),
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             FlowDirection = direction,
@@ -155,14 +165,14 @@ internal static class TranslationText
         };
         var plate = new Border
         {
-            Background = PlateBrush,
+            Background = look.OverPicture.Background.ToBrush(),
             MinHeight = height,
             MaxWidth = Math.Min(roomWidth, width + PlateGrowth(width)),
             Child = text,
         };
 
         // Between close neighbours first the edges become thinner, then the letters smaller
-        var preferred = Math.Floor(Math.Min(Math.Max(MinPlateFont, block.FontSize / scale), lineRoom / scale / NarrowLine));
+        var preferred = Math.Floor(Math.Min(Math.Max(MinPlateFont, block.FontSize / scale) * look.Size, lineRoom / scale / NarrowLine));
         var smallest = Math.Min(MinCrowdedFont, preferred);
         for (var size = preferred; ; size = Math.Max(smallest, size - 1))
         {
@@ -183,6 +193,9 @@ internal static class TranslationText
             // Letters do not need all the space that the font leaves above and below them
             text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
             text.LineHeight = Math.Ceiling(text.FontSize * (padding.Top > 0 ? Font.LineSpacing : NarrowLine));
+
+            // The plate does not notice a change of the text before it is in a window
+            plate.InvalidateMeasure();
             plate.Measure(new Size(roomWidth, double.PositiveInfinity));
             return plate.DesiredSize.Height <= roomHeight + 0.5
                 && LongestWord(text) + padding.Left + padding.Right <= plate.MaxWidth;

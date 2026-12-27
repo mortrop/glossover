@@ -87,6 +87,15 @@ public static class Strings
     public static string Reading => Get();
     public static string Accurate => Get();
     public static string AccurateHelp => Get();
+    public static string Look => Get();
+    public static string TextSize => Get();
+    public static string Colors => Get();
+    public static string LikeOriginal => Get();
+    public static string Larger => Get();
+    public static string Largest => Get();
+    public static string LightOnDark => Get();
+    public static string DarkOnLight => Get();
+    public static string LookHelp => Get();
     public static string General => Get();
     public static string InterfaceLanguage => Get();
     public static string SameAsWindows => Get();

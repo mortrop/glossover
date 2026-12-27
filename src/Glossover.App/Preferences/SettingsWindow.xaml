@@ -79,6 +79,27 @@
                             </DockPanel>
                         </Border>
 
+                        <TextBlock Text="{x:Static services:Strings.Look}" Style="{StaticResource GroupTitle}" />
+                        <Border Style="{StaticResource Group}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <ComboBox x:Name="SizeList" DockPanel.Dock="Right" Width="160"
+                                              DisplayMemberPath="Key" SelectedValuePath="Value"
+                                              AutomationProperties.Name="{x:Static services:Strings.TextSize}" />
+                                    <TextBlock Text="{x:Static services:Strings.TextSize}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                                <Border Style="{StaticResource RowLine}" />
+                                <DockPanel Style="{StaticResource Row}">
+                                    <ComboBox x:Name="ColorList" DockPanel.Dock="Right" Width="160"
+                                              DisplayMemberPath="Key" SelectedValuePath="Value"
+                                              AutomationProperties.Name="{x:Static services:Strings.Colors}" />
+                                    <TextBlock Text="{x:Static services:Strings.Colors}" Style="{StaticResource Label}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{x:Static services:Strings.LookHelp}" Style="{StaticResource SecondaryLabel}"
+                                   TextWrapping="Wrap" Margin="12,8,12,0" />
+
                         <StackPanel x:Name="AppsGroup">
                             <TextBlock Text="{x:Static services:Strings.Apps}" Style="{StaticResource GroupTitle}" />
                             <Border Style="{StaticResource Group}" Padding="12,0,4,0">

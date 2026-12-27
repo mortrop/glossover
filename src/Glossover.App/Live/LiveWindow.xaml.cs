@@ -66,6 +66,17 @@ public partial class LiveWindow : Window
     /// <summary>Raised with the translations that have just appeared.</summary>
     public event Action<IEnumerable<TranslatedBlock>>? Translated;
 
+    /// <summary>How the translations look.</summary>
+    public TextLook Look
+    {
+        get => _overlay.Look;
+        set
+        {
+            _mustArrange |= value != _overlay.Look;
+            _overlay.Look = value;
+        }
+    }
+
     /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused { get; set; }
 

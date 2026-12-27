@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Glossover.App.Live;
+using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Text;
@@ -51,6 +53,21 @@ public class LiveOverlayTests
 
         Assert.Same(before, after);
         Assert.Equal(left + 50, Canvas.GetLeft(after));
+    });
+
+    [Fact]
+    public void Larger_letters_are_used_only_where_they_fit() => RunWithWindows(() =>
+    {
+        TranslatedBlock[] blocks =
+            [Block("Ready", 100, 300), Block("Load", 400, 82), Block("Save", 400, 100), Block("Quit", 400, 118)];
+        var before = _overlay.Arrange(blocks, Limit, 1);
+        _overlay.Look = new TextLook(1.5, LookColors.DarkOnLight);
+
+        var after = _overlay.Arrange(blocks, Limit, 1);
+
+        Assert.Equal(1.5 * SizeOf(before[0]), SizeOf(after[0]));
+        Assert.InRange(SizeOf(after[2]), SizeOf(before[2]), SizeOf(before[2]) + 2);
+        Assert.All(after, element => Assert.NotEqual(Brushes.White, ((TextBlock)((Border)element).Child).Foreground));
     });
 
     private static double SizeOf(FrameworkElement element) => ((TextBlock)((Border)element).Child).FontSize;
