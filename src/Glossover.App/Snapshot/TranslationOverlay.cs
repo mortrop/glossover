@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 
@@ -14,9 +15,10 @@ internal static class TranslationOverlay
     /// <param name="blocks">What to draw.</param>
     /// <param name="limit">Everything stays inside. In physical pixels, like the places of the blocks.</param>
     /// <param name="scale">Physical pixels per WPF unit.</param>
-    /// <param name="usesPlates">Whether texts over a picture get a dark plate.</param>
+    /// <param name="usesPlates">Whether texts over a picture get a plate, which is dark if possible.</param>
+    /// <param name="look">What the user has chosen.</param>
     public static List<FrameworkElement> Draw(
-        IReadOnlyList<TranslatedBlock> blocks, PixelRect limit, double scale, bool usesPlates)
+        IReadOnlyList<TranslatedBlock> blocks, PixelRect limit, double scale, bool usesPlates, TextLook look)
     {
         bool IsPlate(TranslatedBlock block) => usesPlates && !block.IsPlain;
 
@@ -35,8 +37,8 @@ internal static class TranslationOverlay
                 : Math.Max(heights[0], heights[heights.Count / 2] * MaxShrinkToColumn);
 
             result.Add(IsPlate(block)
-                ? TranslationText.CreatePlate(block, rooms[i], lineRoom, scale, isInColumn: column.Count > 1)
-                : TranslationText.Create(block, rooms[i], lineRoom, scale));
+                ? TranslationText.CreatePlate(block, rooms[i], lineRoom, scale, look, isInColumn: column.Count > 1)
+                : TranslationText.Create(block, rooms[i], lineRoom, scale, look));
         }
 
         return result;

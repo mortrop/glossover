@@ -54,6 +54,9 @@ public sealed class SnapshotWindow : Window
         Background = Brushes.Black;
     }
 
+    /// <summary>How the translations look.</summary>
+    public TextLook Look { get; init; } = TextLook.Original;
+
     /// <summary>A place was marked to be translated here. In screen coordinates.</summary>
     public event Action<Target>? Chosen;
 
@@ -76,6 +79,7 @@ public sealed class SnapshotWindow : Window
         {
             Focusable = true,
             FocusVisualStyle = null,
+            Look = Look,
         };
         view.CloseRequested += Close;
         view.Corrected += term => Corrected?.Invoke(term);

@@ -75,6 +75,9 @@ public partial class SnapshotView : UserControl
         Shade.BeginAnimation(OpacityProperty, Fade(0, 1));
     }
 
+    /// <summary>How the translations look.</summary>
+    public TextLook Look { get; init; } = TextLook.Original;
+
     public event Action? CloseRequested;
 
     /// <summary>A place was marked to be translated here. Relative to the picture.</summary>
@@ -248,13 +251,14 @@ public partial class SnapshotView : UserControl
         DrawBlocks(area);
         Blocks.BeginAnimation(OpacityProperty, Fade(0, 1));
         ShowStatus(result.Count == 0 ? Strings.NothingFound : _languages, canUse: result.Count > 0);
+        PlaceToolbar();
     }
 
     private void DrawBlocks(PixelRect area)
     {
         Blocks.Children.Clear();
         var limit = new PixelRect(0, 0, area.Width, area.Height);
-        foreach (var element in TranslationOverlay.Draw(_result, limit, _scale, usesPlates: false))
+        foreach (var element in TranslationOverlay.Draw(_result, limit, _scale, usesPlates: false, Look))
         {
             TranslationOverlay.Move(element, area.X / _scale, area.Y / _scale);
             Blocks.Children.Add(element);
@@ -339,7 +343,18 @@ public partial class SnapshotView : UserControl
         PlaceToolbar();
     }
 
-    private void PlaceToolbar() => PlaceNear(_selection, Toolbar);
+    private void PlaceToolbar()
+    {
+        PlaceNear(_selection, Toolbar);
+
+        // On a full screen it lies at the bottom, where subtitles are, so then the top is better
+        var place = new Rect(Canvas.GetLeft(Toolbar), Canvas.GetTop(Toolbar), Toolbar.ActualWidth, Toolbar.ActualHeight);
+        var atTop = place with { Y = _selection.Top + Gap };
+        if (_selection.Contains(place) && CoversText(place) && !CoversText(atTop)) Canvas.SetTop(Toolbar, atTop.Y);
+    }
+
+    private bool CoversText(Rect place) => Blocks.Children.OfType<FrameworkElement>().Any(block =>
+        place.IntersectsWith(new Rect(Canvas.GetLeft(block), Canvas.GetTop(block), block.Width, block.Height)));
 
     // Below the place, above it when there is no room, or inside when it fills the screen
     private void PlaceNear(Rect place, FrameworkElement panel)

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Glossover.App.Controls;
@@ -36,6 +37,13 @@ public partial class SettingsWindow : GlassWindow
 
         AccurateSwitch.IsChecked = settings.IsAccurate;
         AccurateSwitch.Click += (_, _) => Change(_settings with { IsAccurate = AccurateSwitch.IsChecked == true });
+
+        SetUp(SizeList, settings.TextSize, size => _settings with { TextSize = size },
+            (Strings.LikeOriginal, 1), (Strings.Larger, 1.25), (Strings.Largest, 1.5));
+        SetUp(ColorList, settings.Colors, colors => _settings with { Colors = colors },
+            (Strings.LikeOriginal, LookColors.Original),
+            (Strings.LightOnDark, LookColors.LightOnDark),
+            (Strings.DarkOnLight, LookColors.DarkOnLight));
 
         LanguageOption[] languages =
             [new("", Strings.SameAsWindows), .. LanguageOption.Interface];
@@ -103,6 +111,14 @@ public partial class SettingsWindow : GlassWindow
             box.Shortcut = shortcut;
             Change(change(shortcut));
         };
+    }
+
+    private void SetUp<T>(ComboBox list, T current, Func<T, Settings> change, params (string Name, T Value)[] choices)
+        where T : struct
+    {
+        list.ItemsSource = choices.Select(choice => KeyValuePair.Create(choice.Name, choice.Value)).ToList();
+        list.SelectedValue = current;
+        list.SelectionChanged += (_, _) => Change(change((T)list.SelectedValue));
     }
 
     private void OnRecordingChanged(bool isRecording)

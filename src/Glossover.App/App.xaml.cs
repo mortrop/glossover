@@ -256,7 +256,10 @@ public partial class App : Application
                 if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                 return result;
             },
-            place);
+            place)
+        {
+            Look = _settings.Look,
+        };
         _snapshot.Chosen += target => _lastPlace = target;
         _snapshot.Corrected += term =>
         {
@@ -330,7 +333,10 @@ public partial class App : Application
                 live.Process(frame, reader, translator, token);
                 return true;
             },
-            token));
+            token))
+        {
+            Look = _settings.Look,
+        };
         _live.ShowShortcuts(_settings.LiveShortcut?.ToString(), _settings.OriginalShortcut?.ToString());
         _live.Translated += blocks =>
         {
@@ -613,6 +619,7 @@ public partial class App : Application
         }
 
         _updates.IsEnabled = settings.ChecksForUpdates;
+        if (_live is not null) _live.Look = settings.Look;
         if (settings.IsAccurate != previous.IsAccurate)
         {
             _translation.IsAccurate = settings.IsAccurate;

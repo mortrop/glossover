@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
@@ -17,6 +18,17 @@ public sealed class LiveOverlay
 
     private List<Item> _items = [];
 
+    /// <summary>What the user has chosen. After a change everything is drawn again.</summary>
+    public TextLook Look
+    {
+        get;
+        set
+        {
+            if (value != field) _items = [];
+            field = value;
+        }
+    } = TextLook.Original;
+
     private sealed record Item(TranslatedBlock Block, FrameworkElement Element)
     {
         public Rect Place => new(
@@ -32,7 +44,7 @@ public sealed class LiveOverlay
     public IReadOnlyList<FrameworkElement> Arrange(IReadOnlyList<TranslatedBlock> blocks, PixelRect limit, double scale)
     {
         var known = blocks.Select(Take).ToList();
-        var drawn = TranslationOverlay.Draw(blocks, limit, scale, usesPlates: true);
+        var drawn = TranslationOverlay.Draw(blocks, limit, scale, usesPlates: true, Look);
         _items = [.. blocks.Select((block, i) => known[i] is { } item ? Move(item, block, scale) : new Item(block, drawn[i]))];
 
         // An old element has to give way when a new text needs its place

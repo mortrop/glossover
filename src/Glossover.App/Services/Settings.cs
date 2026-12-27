@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using System.Windows.Input;
 using Glossover.Engines.Translation;
 using Glossover.Windows;
@@ -8,6 +9,8 @@ namespace Glossover.App.Services;
 /// <summary>What the user chose, kept in a JSON file.</summary>
 public sealed record Settings
 {
+    private const double MaxTextSize = 2;
+
     internal static readonly string DefaultFolder = FolderFor(AppContext.BaseDirectory);
 
     private static readonly string DefaultPath = Path.Combine(DefaultFolder, "settings.json");
@@ -35,6 +38,11 @@ public sealed record Settings
     /// <summary>Use the larger text recognition model.</summary>
     public bool IsAccurate { get; init; }
 
+    /// <summary>Size of translations compared with the original letters.</summary>
+    public double TextSize { get; init; } = 1;
+
+    public LookColors Colors { get; init; }
+
     /// <summary>Look for new versions on GitHub.</summary>
     public bool ChecksForUpdates { get; init; } = true;
 
@@ -45,6 +53,9 @@ public sealed record Settings
     /// Null means the default folder. Its path is not saved, because a copy from the ZIP file can be moved.
     /// </summary>
     public string? ModelsFolder { get; init; }
+
+    [JsonIgnore]
+    public TextLook Look => new(Math.Clamp(TextSize, 1, MaxTextSize), Colors);
 
     public static Settings Load(string? path = null) => JsonFile.Load<Settings>(path ?? DefaultPath) ?? new Settings();
 

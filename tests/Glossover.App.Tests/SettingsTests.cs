@@ -86,6 +86,16 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void The_look_is_kept_within_limits()
+    {
+        new Settings { TextSize = 1.25, Colors = LookColors.DarkOnLight }.Save(FilePath);
+        Assert.Equal(new TextLook(1.25, LookColors.DarkOnLight), Settings.Load(FilePath).Look);
+
+        File.WriteAllText(FilePath, """{ "TextSize": 90 }""");
+        Assert.Equal(new TextLook(2, LookColors.Original), Settings.Load(FilePath).Look);
+    }
+
+    [Fact]
     public void A_broken_shortcut_does_not_reset_the_rest()
     {
         File.WriteAllText(FilePath, """{ "From": "de", "AreaShortcut": "Alt+Nothing" }""");
