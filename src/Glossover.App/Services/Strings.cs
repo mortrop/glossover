@@ -52,6 +52,9 @@ public static class Strings
     public static string StopLive => Get();
     public static string Copy => Get();
     public static string CopyHelp => Get();
+    public static string Pin => Get();
+    public static string PinHelp => Get();
+    public static string PinnedHelp => Get();
     public static string ShowOriginal => Get();
     public static string Close => Get();
     public static string BlackPicture => Get();

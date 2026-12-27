@@ -39,6 +39,9 @@
                             <Button Style="{StaticResource BarButton}" Tag="&#xE8C8;" Click="OnCopyClick"
                                     Content="{x:Static services:Strings.Copy}"
                                     ToolTip="{x:Static services:Strings.CopyHelp}" />
+                            <Button x:Name="PinButton" Style="{StaticResource BarButton}" Tag="&#xE718;" Click="OnPinClick"
+                                    Content="{x:Static services:Strings.Pin}"
+                                    ToolTip="{x:Static services:Strings.PinHelp}" />
                             <Button Style="{StaticResource BarButton}" Tag="&#xE890;"
                                     PreviewMouseLeftButtonDown="OnPeekStart" PreviewMouseLeftButtonUp="OnPeekEnd"
                                     MouseLeave="OnPeekEnd"

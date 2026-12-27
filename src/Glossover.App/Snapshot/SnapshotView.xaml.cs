@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using Glossover.App.Controls;
 using Glossover.App.Services;
 using Glossover.Core.Imaging;
@@ -85,6 +86,9 @@ public partial class SnapshotView : UserControl
 
     /// <summary>The user wants to keep translating this place. Relative to the picture.</summary>
     public event Action<Target>? LiveRequested;
+
+    /// <summary>The user wants to leave this translation on the screen. The place is relative to the picture.</summary>
+    public event Action<BitmapSource, PixelRect>? PinRequested;
 
     /// <summary>The user has written a better translation of one text.</summary>
     public event Action<Term>? Corrected;
@@ -221,6 +225,7 @@ public partial class SnapshotView : UserControl
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) Copy(block => block.Translation);
         else if (e.Key == Key.C && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
             Copy(block => block.Source.Text);
+        else if (e.Key == Key.P && Keyboard.Modifiers == ModifierKeys.Control) Pin();
     }
 
     protected override void OnKeyUp(KeyEventArgs e)
@@ -257,8 +262,7 @@ public partial class SnapshotView : UserControl
     private void DrawBlocks(PixelRect area)
     {
         Blocks.Children.Clear();
-        var limit = new PixelRect(0, 0, area.Width, area.Height);
-        foreach (var element in TranslationOverlay.Draw(_result, limit, _scale, usesPlates: false, Look))
+        foreach (var element in DrawResult(area))
         {
             TranslationOverlay.Move(element, area.X / _scale, area.Y / _scale);
             Blocks.Children.Add(element);
@@ -329,6 +333,7 @@ public partial class SnapshotView : UserControl
     private void ShowStatus(string text, bool canUse)
     {
         Status.Text = text;
+        PinButton.Visibility = CanPin ? Visibility.Visible : Visibility.Collapsed;
         Actions.Visibility = canUse ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -397,9 +402,33 @@ public partial class SnapshotView : UserControl
         }
     }
 
+    // A whole monitor would cover everything, so it cannot be pinned
+    private bool CanPin => _result.Count > 0 && _area != _picture.Bounds;
+
+    private void Pin()
+    {
+        if (!CanPin) return;
+
+        var canvas = new Canvas { Background = new ImageBrush(_picture.Crop(_area).ToBitmap()) };
+        foreach (var element in DrawResult(_area)) canvas.Children.Add(element);
+        var size = new Size(_area.Width / _scale, _area.Height / _scale);
+        canvas.Measure(size);
+        canvas.Arrange(new Rect(size));
+        var picture = new RenderTargetBitmap(
+            _area.Width, _area.Height, 96 * _scale, 96 * _scale, PixelFormats.Pbgra32);
+        picture.Render(canvas);
+        picture.Freeze();
+        PinRequested?.Invoke(picture, _area);
+    }
+
+    private List<FrameworkElement> DrawResult(PixelRect area) =>
+        TranslationOverlay.Draw(_result, new PixelRect(0, 0, area.Width, area.Height), _scale, usesPlates: false, Look);
+
     private void OnToolbarSizeChanged(object sender, SizeChangedEventArgs e) => PlaceToolbar();
 
     private void OnCopyClick(object sender, RoutedEventArgs e) => Copy(block => block.Translation);
+
+    private void OnPinClick(object sender, RoutedEventArgs e) => Pin();
 
     private async void OnFullScreenClick(object sender, RoutedEventArgs e) =>
         await SelectAsync(new Target(_picture.Bounds));
