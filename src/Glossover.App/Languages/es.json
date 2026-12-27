@@ -9,6 +9,8 @@
   "Stop": "Detener",
   "KeepTranslating": "Seguir traduciendo esta zona",
   "TranslateLive": "Traducir en vivo",
+  "LiveOriginal": "En vivo: mostrar el original",
+  "LiveOriginalHelp": "{0}: pulsa para cambiar, mantén pulsado para echar un vistazo",
   "StopLive": "Detener la traducción en vivo",
   "Copy": "Copiar",
   "ShowOriginal": "Mantén pulsado para ver el original (Espacio)",

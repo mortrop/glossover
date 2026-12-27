@@ -9,6 +9,8 @@
   "Stop": "Beenden",
   "KeepTranslating": "Diese Stelle live übersetzen",
   "TranslateLive": "Live übersetzen",
+  "LiveOriginal": "Live: Original anzeigen",
+  "LiveOriginalHelp": "{0}: drücken zum Umschalten, halten für einen kurzen Blick",
   "StopLive": "Live-Übersetzung beenden",
   "Copy": "Kopieren",
   "ShowOriginal": "Halten, um das Original zu sehen (Leertaste)",

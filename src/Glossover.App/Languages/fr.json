@@ -9,6 +9,8 @@
   "Stop": "Arrêter",
   "KeepTranslating": "Continuer à traduire cette zone",
   "TranslateLive": "Traduire en direct",
+  "LiveOriginal": "En direct : afficher l’original",
+  "LiveOriginalHelp": "{0} : appuyez pour basculer, maintenez pour jeter un coup d’œil",
   "StopLive": "Arrêter la traduction en direct",
   "Copy": "Copier",
   "ShowOriginal": "Maintenir pour voir l’original (Espace)",

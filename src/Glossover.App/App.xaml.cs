@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Interop;
@@ -24,6 +25,10 @@ public partial class App : Application
     // Time for a closed window to disappear from the screen
     private const int CloseDelay = 150;
 
+    // A shortcut held longer than this is only for a quick look
+    private static readonly TimeSpan PressTime = TimeSpan.FromMilliseconds(350);
+    private static readonly TimeSpan KeyCheck = TimeSpan.FromMilliseconds(20);
+
     private static readonly TimeSpan IdleTime = TimeSpan.FromMinutes(2);
 
     private readonly Mutex _instance = new(false, "Glossover.SingleInstance");
@@ -40,6 +45,7 @@ public partial class App : Application
     private Hotkey? _snapshotKey;
     private Hotkey? _againKey;
     private Hotkey? _liveKey;
+    private Hotkey? _originalKey;
     private Hotkey? _replyKey;
     private ForegroundWatcher? _foreground;
     private AppProfiles _profiles = null!;
@@ -171,6 +177,11 @@ public partial class App : Application
             handled = true;
             ToggleLive();
         }
+        else if (_originalKey?.Matches(message, wParam) == true)
+        {
+            handled = true;
+            ShowOriginal(_originalKey);
+        }
         else if (_replyKey?.Matches(message, wParam) == true)
         {
             handled = true;
@@ -190,6 +201,7 @@ public partial class App : Application
         _liveKey = Register(_settings.LiveShortcut);
         _replyKey = Register(_settings.ReplyShortcut);
         _againKey = Register(_settings.AgainShortcut);
+        _originalKey = Register(_settings.OriginalShortcut);
     }
 
     private void ReleaseShortcuts()
@@ -197,8 +209,9 @@ public partial class App : Application
         _snapshotKey?.Dispose();
         _againKey?.Dispose();
         _liveKey?.Dispose();
+        _originalKey?.Dispose();
         _replyKey?.Dispose();
-        _snapshotKey = _againKey = _liveKey = _replyKey = null;
+        _snapshotKey = _againKey = _liveKey = _originalKey = _replyKey = null;
     }
 
     private (string From, string To) LanguagesInFront() =>
@@ -287,6 +300,17 @@ public partial class App : Application
         if (!_isStarting) TakeSnapshot(isForLive: true);
     }
 
+    // Pressing the keys switches, and holding them switches back at the end
+    private async void ShowOriginal(Hotkey key)
+    {
+        if (_live is not { } live) return;
+
+        live.ShowsOriginal = !live.ShowsOriginal;
+        var watch = Stopwatch.StartNew();
+        while (key.IsHeld) await Task.Delay(KeyCheck);
+        if (watch.Elapsed > PressTime) live.ShowsOriginal = !live.ShowsOriginal;
+    }
+
     private async void StartLive(Target target, (string From, string To) languages)
     {
         var stopped = _stoppedApp;
@@ -307,7 +331,7 @@ public partial class App : Application
                 return true;
             },
             token));
-        _live.ShowShortcut(_settings.LiveShortcut?.ToString());
+        _live.ShowShortcuts(_settings.LiveShortcut?.ToString(), _settings.OriginalShortcut?.ToString());
         _live.Translated += blocks =>
         {
             var added = blocks.ToList();
@@ -562,7 +586,7 @@ public partial class App : Application
     private void UseNewShortcuts()
     {
         RegisterShortcuts();
-        _live?.ShowShortcut(_settings.LiveShortcut?.ToString());
+        _live?.ShowShortcuts(_settings.LiveShortcut?.ToString(), _settings.OriginalShortcut?.ToString());
         _tutorial?.ShowSettings(_settings);
         ShowStatus(_translation.Status);
     }
@@ -616,6 +640,7 @@ public partial class App : Application
         var taken = _snapshotKey is null ? _settings.AreaShortcut : null;
         taken ??= _againKey is null ? _settings.AgainShortcut : null;
         taken ??= _liveKey is null ? _settings.LiveShortcut : null;
+        taken ??= _originalKey is null ? _settings.OriginalShortcut : null;
         taken ??= _replyKey is null ? _settings.ReplyShortcut : null;
         _status = taken is not null && status == Strings.Ready ? Strings.ShortcutTaken(taken.ToString()) : status;
         _panel?.ShowStatus(_status);

@@ -31,6 +31,7 @@ public partial class SettingsWindow : GlassWindow
         SetUp(AreaBox, settings.AreaShortcut, shortcut => _settings with { AreaShortcut = shortcut });
         SetUp(AgainBox, settings.AgainShortcut, shortcut => _settings with { AgainShortcut = shortcut });
         SetUp(LiveBox, settings.LiveShortcut, shortcut => _settings with { LiveShortcut = shortcut });
+        SetUp(OriginalBox, settings.OriginalShortcut, shortcut => _settings with { OriginalShortcut = shortcut });
         SetUp(ReplyBox, settings.ReplyShortcut, shortcut => _settings with { ReplyShortcut = shortcut });
 
         AccurateSwitch.IsChecked = settings.IsAccurate;
@@ -92,7 +93,7 @@ public partial class SettingsWindow : GlassWindow
         box.RecordingChanged += OnRecordingChanged;
         box.Entered += shortcut =>
         {
-            var others = new[] { AreaBox, AgainBox, LiveBox, ReplyBox }.Where(other => other != box);
+            var others = new[] { AreaBox, AgainBox, LiveBox, OriginalBox, ReplyBox }.Where(other => other != box);
             if (!Accept(shortcut, others.Select(other => other.Shortcut))) return;
             box.Shortcut = shortcut;
             Change(change(shortcut));

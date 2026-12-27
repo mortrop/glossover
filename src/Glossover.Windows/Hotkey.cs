@@ -19,12 +19,17 @@ public sealed class Hotkey : IDisposable
 
     private readonly nint _window;
     private readonly int _id;
+    private readonly int _virtualKey;
 
-    private Hotkey(nint window, int id)
+    private Hotkey(nint window, int id, int virtualKey)
     {
         _window = window;
         _id = id;
+        _virtualKey = virtualKey;
     }
+
+    /// <summary>Whether the main key is still held. Windows does not report when it is released.</summary>
+    public bool IsHeld => GetAsyncKeyState(_virtualKey) < 0;
 
     /// <summary>Returns null when another program already uses the combination.</summary>
     /// <param name="window">Handle of the window that receives the messages.</param>
@@ -34,7 +39,7 @@ public sealed class Hotkey : IDisposable
     {
         var id = Interlocked.Increment(ref _lastId);
         return RegisterHotKey(window, id, (uint)modifiers | ModNoRepeat, (uint)virtualKey)
-            ? new Hotkey(window, id)
+            ? new Hotkey(window, id, virtualKey)
             : null;
     }
 

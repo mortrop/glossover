@@ -9,6 +9,8 @@
   "Stop": "중지",
   "KeepTranslating": "이 위치를 계속 번역",
   "TranslateLive": "실시간 번역",
+  "LiveOriginal": "실시간: 원문 보기",
+  "LiveOriginalHelp": "{0}: 누르면 전환, 누르고 있으면 잠깐 보기",
   "StopLive": "실시간 번역 중지",
   "Copy": "복사",
   "ShowOriginal": "누르고 있으면 원문 표시 (스페이스바)",

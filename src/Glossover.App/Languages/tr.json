@@ -9,6 +9,8 @@
   "Stop": "Durdur",
   "KeepTranslating": "Bu yeri çevirmeye devam et",
   "TranslateLive": "Canlı çevir",
+  "LiveOriginal": "Canlı: orijinali göster",
+  "LiveOriginalHelp": "{0}: geçiş için bas, kısaca bakmak için basılı tut",
   "StopLive": "Canlı çeviriyi durdur",
   "Copy": "Kopyala",
   "ShowOriginal": "Orijinali görmek için basılı tut (Boşluk)",
