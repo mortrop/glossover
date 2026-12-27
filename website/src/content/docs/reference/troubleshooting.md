@@ -72,5 +72,6 @@ info** and **Run anyway**.
 
 ## Something else
 
-[Report it on GitHub](https://github.com/mortrop/glossover/issues/new/choose). A screenshot
+Press **Report a problem** in the settings, or
+[report it on GitHub](https://github.com/mortrop/glossover/issues/new/choose) yourself. A screenshot
 and the steps to repeat it help the most.

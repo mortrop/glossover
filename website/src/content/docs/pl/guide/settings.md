@@ -13,6 +13,9 @@ Otwórz je z panelu przy zegarze.
 - **Dokładniejszy odczyt.** Większy model do odczytywania tekstu. Lepiej radzi sobie z
   ozdobnymi czcionkami, ale działa około trzy razy dłużej. Dotyczy języków z alfabetem
   łacińskim i chińskiego uproszczonego.
+- **Wygląd tłumaczeń.** Większy tekst oraz kolory: jak w oryginale, jasny na ciemnym albo ciemny na
+  jasnym. Większy tekst potrzebuje wolnego miejsca wokół, więc w tłoku jest mniejszy. Zmiana działa od
+  razu, także podczas tłumaczenia na żywo.
 - **Zapamiętane programy.** Programy, w których tłumaczenie na żywo
   [włącza się samo](/glossover/pl/guide/live/#zapamiętywanie-programu). Lista pojawia się po
   zapamiętaniu pierwszego.
@@ -22,3 +25,5 @@ Otwórz je z panelu przy zegarze.
 - **Pomoc.** **Samouczek** otwiera jeszcze raz samouczek z pierwszego uruchomienia. **Instrukcja**
   otwiera stronę o [częstych problemach](/glossover/pl/reference/troubleshooting/), z której można też
   zgłosić nowy.
+- **Zgłoś problem.** Otwiera formularz na GitHubie, gdzie potrzebne jest konto. Wersja, języki, Windows i
+  wielkość monitorów są już wpisane, a Ty decydujesz, czy go wysłać. Nie ma w nim Twoich tłumaczeń.
