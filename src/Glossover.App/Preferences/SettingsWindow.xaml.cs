@@ -78,8 +78,13 @@ public partial class SettingsWindow : GlassWindow
         TutorialRequested?.Invoke();
     }
 
-    private void OnGuideClick(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(Strings.HelpAddress) { UseShellExecute = true })?.Dispose();
+    private void OnGuideClick(object sender, RoutedEventArgs e) => OpenInBrowser(Strings.HelpAddress);
+
+    private void OnReportClick(object sender, RoutedEventArgs e) =>
+        OpenInBrowser(ProblemReport.Address(_settings, VisualTreeHelper.GetDpi(this).DpiScaleX));
+
+    private static void OpenInBrowser(string address) =>
+        Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 
     private void Change(Settings settings)
     {

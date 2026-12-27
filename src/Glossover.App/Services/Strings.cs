@@ -143,6 +143,9 @@ public static class Strings
     public static string Tutorial => Get();
     public static string Help => Get();
     public static string HelpInGuide => Get();
+    public static string ReportProblem => Get();
+    public static string ReportProblemHelp => Get();
+    public static string Report => Get();
     public static string Guide => Get();
     public static string Back => Get();
     public static string Next => Get();
