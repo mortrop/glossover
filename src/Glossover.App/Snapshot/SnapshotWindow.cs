@@ -88,6 +88,11 @@ public sealed class SnapshotWindow : Window
             Close();
             LiveRequested?.Invoke(ToScreen(target));
         };
+        view.PinRequested += (picture, area) =>
+        {
+            Close();
+            new PinnedWindow(picture, area.Offset(_monitor.X, _monitor.Y)).Show();
+        };
         view.Chosen += target => Chosen?.Invoke(ToScreen(target));
         Closed += (_, _) => view.CancelWork();
         Content = view;
