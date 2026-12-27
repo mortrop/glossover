@@ -9,6 +9,8 @@
   "Stop": "Zakończ",
   "KeepTranslating": "Tłumacz to miejsce na żywo",
   "TranslateLive": "Tłumacz na żywo",
+  "LiveOriginal": "Na żywo: pokaż oryginał",
+  "LiveOriginalHelp": "{0}: naciśnij, aby przełączyć, przytrzymaj, aby tylko zerknąć",
   "StopLive": "Zakończ tłumaczenie na żywo",
   "Copy": "Kopiuj",
   "ShowOriginal": "Przytrzymaj, aby zobaczyć oryginał (Spacja)",

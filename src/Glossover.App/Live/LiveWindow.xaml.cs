@@ -41,6 +41,7 @@ public partial class LiveWindow : Window
     private bool _mustArrange;
     private PixelRect _place;
     private bool _mustRestart;
+    private bool _showsOriginal;
     private DesktopWindow? _front;
 
     // One picture is being read while the next ones are taken
@@ -55,6 +56,7 @@ public partial class LiveWindow : Window
         _process = process;
         _place = target.Area;
         _bar.StopRequested += Close;
+        _bar.OriginalRequested += () => ShowsOriginal = !ShowsOriginal;
         _bar.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
     }
 
@@ -67,6 +69,20 @@ public partial class LiveWindow : Window
     /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused { get; set; }
 
+    /// <summary>The user wants to see the screen without the translation. Nothing is read then.</summary>
+    public bool ShowsOriginal
+    {
+        get => _showsOriginal;
+        set
+        {
+            _showsOriginal = value;
+            _bar.ShowOriginal(value);
+
+            // The next step decides whether to show them again
+            if (value) Blocks.Visibility = Visibility.Hidden;
+        }
+    }
+
     private nint Handle => new WindowInteropHelper(this).Handle;
 
     private double Scale => VisualTreeHelper.GetDpi(this).DpiScaleX;
@@ -74,8 +90,8 @@ public partial class LiveWindow : Window
     /// <summary>Translates everything again, for example into another language.</summary>
     public void Restart() => _mustRestart = true;
 
-    /// <summary>Shows the keys that stop the translation.</summary>
-    public void ShowShortcut(string? shortcut) => _bar.ShowShortcut(shortcut);
+    /// <summary>Shows the keys that stop the translation or hide it.</summary>
+    public void ShowShortcuts(string? stop, string? original) => _bar.ShowShortcuts(stop, original);
 
     /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered) => _bar.ShowApp(name, isRemembered);
@@ -153,9 +169,9 @@ public partial class LiveWindow : Window
         }
 
         var isInView = !IsPaused && !place.IsEmpty && _target.Window?.IsInView(place) != false;
-        var isActive = isInView && !hasMoved && !_bar.ShowsOriginal;
+        var isActive = isInView && !hasMoved && !ShowsOriginal;
         _bar.Visibility = isInView ? Visibility.Visible : Visibility.Hidden;
-        Blocks.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
+        if (!isActive) Blocks.Visibility = Visibility.Hidden;
         if (DesktopWindow.Foreground() is { } front && !front.Equals(_front))
         {
             _front = front;
@@ -178,6 +194,9 @@ public partial class LiveWindow : Window
         var hasWork = await Task.Run(() => _live.Glance(frame), cancellationToken);
         var cost = watch.Elapsed;
         ShowBlocks();
+
+        // Not earlier, because the texts may have changed while the translations were hidden
+        Blocks.Visibility = ShowsOriginal ? Visibility.Hidden : Visibility.Visible;
         await StartReadingAsync(frame, hasWork, cancellationToken);
         return cost;
     }

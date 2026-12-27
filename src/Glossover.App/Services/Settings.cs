@@ -27,6 +27,9 @@ public sealed record Settings
 
     public Shortcut? LiveShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.W);
 
+    /// <summary>Switches between the live translation and the original, or shows the original while it is held.</summary>
+    public Shortcut? OriginalShortcut { get; init; } = new(HotkeyModifiers.Alt | HotkeyModifiers.Shift, Key.W);
+
     public Shortcut? ReplyShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.E);
 
     /// <summary>Use the larger text recognition model.</summary>

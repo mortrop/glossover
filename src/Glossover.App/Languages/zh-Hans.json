@@ -9,6 +9,8 @@
   "Stop": "停止",
   "KeepTranslating": "持续翻译此处",
   "TranslateLive": "实时翻译",
+  "LiveOriginal": "实时：显示原文",
+  "LiveOriginalHelp": "{0}：按下切换，按住可临时查看",
   "StopLive": "停止实时翻译",
   "Copy": "复制",
   "ShowOriginal": "按住查看原文（空格键）",

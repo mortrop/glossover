@@ -9,6 +9,8 @@
   "Stop": "Stop",
   "KeepTranslating": "Keep translating this place",
   "TranslateLive": "Translate live",
+  "LiveOriginal": "Live: show the original",
+  "LiveOriginalHelp": "{0}: press to switch, hold for a quick look",
   "StopLive": "Stop live translation",
   "Copy": "Copy",
   "ShowOriginal": "Hold to see the original (Space)",

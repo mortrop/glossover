@@ -9,6 +9,8 @@
   "Stop": "Interrompi",
   "KeepTranslating": "Continua a tradurre questa zona",
   "TranslateLive": "Traduci dal vivo",
+  "LiveOriginal": "Dal vivo: mostra l’originale",
+  "LiveOriginalHelp": "{0}: premi per cambiare, tieni premuto per dare un’occhiata",
   "StopLive": "Interrompi la traduzione dal vivo",
   "Copy": "Copia",
   "ShowOriginal": "Tieni premuto per vedere l’originale (Spazio)",

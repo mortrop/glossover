@@ -31,8 +31,8 @@ public partial class LiveBar : Window
     /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
     public event Action<bool>? RememberChanged;
 
-    /// <summary>The user wants to see the screen without the translation.</summary>
-    public bool ShowsOriginal { get; private set; }
+    /// <summary>The user has clicked the button that switches between the translation and the original.</summary>
+    public event Action? OriginalRequested;
 
     private nint Handle => new WindowInteropHelper(this).Handle;
 
@@ -49,7 +49,18 @@ public partial class LiveBar : Window
     public void BringToFront() => WindowPlacement.MoveTopmost(Handle, WindowPlacement.GetBounds(Handle));
 
     /// <summary>Shows the keys that stop the translation on the stop button.</summary>
-    public void ShowShortcut(string? shortcut) => StopButton.Tag = shortcut;
+    public void ShowShortcuts(string? stop, string? original)
+    {
+        StopButton.Tag = stop;
+        OriginalButton.ToolTip = original is null ? null : Strings.LiveOriginalHelp(original);
+    }
+
+    /// <summary>Tells whether the screen is visible without the translation now.</summary>
+    public void ShowOriginal(bool isOriginal)
+    {
+        OriginalButton.Content = isOriginal ? Strings.Translation : Strings.Original;
+        Dot.Opacity = isOriginal ? 0.4 : 1;
+    }
 
     /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered)
@@ -106,12 +117,7 @@ public partial class LiveBar : Window
         MoveTo(area);
     }
 
-    private void OnOriginalClick(object sender, RoutedEventArgs e)
-    {
-        ShowsOriginal = !ShowsOriginal;
-        OriginalButton.Content = ShowsOriginal ? Strings.Translation : Strings.Original;
-        Dot.Opacity = ShowsOriginal ? 0.4 : 1;
-    }
+    private void OnOriginalClick(object sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
 
     private void OnRememberClick(object sender, RoutedEventArgs e) =>
         RememberChanged?.Invoke(RememberButton.IsChecked == true);

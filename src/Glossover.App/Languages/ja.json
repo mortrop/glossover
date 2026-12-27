@@ -9,6 +9,8 @@
   "Stop": "停止",
   "KeepTranslating": "この場所を翻訳し続ける",
   "TranslateLive": "ライブ翻訳",
+  "LiveOriginal": "ライブ：原文を表示",
+  "LiveOriginalHelp": "{0}：押すと切り替え、押し続けるとその間だけ表示",
   "StopLive": "ライブ翻訳を停止",
   "Copy": "コピー",
   "ShowOriginal": "押している間、原文を表示（スペース）",
