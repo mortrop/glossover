@@ -215,7 +215,9 @@ public partial class SnapshotView : UserControl
         else if (e.Key == Key.Escape) CloseRequested?.Invoke();
         else if (e.Key == Key.Space && !e.IsRepeat) Peek(true);
         else if (e.Key == Key.Enter) await SelectAsync(new Target(_picture.Bounds));
-        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) CopyResult();
+        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) Copy(block => block.Translation);
+        else if (e.Key == Key.C && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+            Copy(block => block.Source.Text);
     }
 
     protected override void OnKeyUp(KeyEventArgs e)
@@ -365,12 +367,12 @@ public partial class SnapshotView : UserControl
     private void Peek(bool showOriginal) =>
         Blocks.BeginAnimation(OpacityProperty, Fade(Blocks.Opacity, showOriginal ? 0 : 1));
 
-    private void CopyResult()
+    private void Copy(Func<TranslatedBlock, string> text)
     {
         if (_result.Count == 0) return;
         try
         {
-            Clipboard.SetText(string.Join(Environment.NewLine, _result.Select(block => block.Translation)));
+            Clipboard.SetText(string.Join(Environment.NewLine, _result.Select(text)));
             Status.Text = Strings.Copied;
         }
         catch (ExternalException)
@@ -382,7 +384,7 @@ public partial class SnapshotView : UserControl
 
     private void OnToolbarSizeChanged(object sender, SizeChangedEventArgs e) => PlaceToolbar();
 
-    private void OnCopyClick(object sender, RoutedEventArgs e) => CopyResult();
+    private void OnCopyClick(object sender, RoutedEventArgs e) => Copy(block => block.Translation);
 
     private async void OnFullScreenClick(object sender, RoutedEventArgs e) =>
         await SelectAsync(new Target(_picture.Bounds));

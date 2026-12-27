@@ -51,6 +51,7 @@ public static class Strings
     public static string LiveOriginalHelp(string shortcut) => Format(shortcut);
     public static string StopLive => Get();
     public static string Copy => Get();
+    public static string CopyHelp => Get();
     public static string ShowOriginal => Get();
     public static string Close => Get();
     public static string BlackPicture => Get();

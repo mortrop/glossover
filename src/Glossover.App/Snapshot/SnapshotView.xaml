@@ -38,7 +38,7 @@
                                     ToolTip="{x:Static services:Strings.KeepTranslating}" />
                             <Button Style="{StaticResource BarButton}" Tag="&#xE8C8;" Click="OnCopyClick"
                                     Content="{x:Static services:Strings.Copy}"
-                                    ToolTip="Ctrl+C" />
+                                    ToolTip="{x:Static services:Strings.CopyHelp}" />
                             <Button Style="{StaticResource BarButton}" Tag="&#xE890;"
                                     PreviewMouseLeftButtonDown="OnPeekStart" PreviewMouseLeftButtonUp="OnPeekEnd"
                                     MouseLeave="OnPeekEnd"

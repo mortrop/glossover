@@ -13,6 +13,7 @@
   "LiveOriginalHelp": "{0}: press to switch, hold for a quick look",
   "StopLive": "Stop live translation",
   "Copy": "Copy",
+  "CopyHelp": "Ctrl+C copies the translation, Ctrl+Shift+C the original",
   "ShowOriginal": "Hold to see the original (Space)",
   "Close": "Close",
   "BlackPicture": "The picture is black. Try borderless mode in the game",

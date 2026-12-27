@@ -13,6 +13,7 @@
   "LiveOriginalHelp": "{0}: pulsa para cambiar, mantén pulsado para echar un vistazo",
   "StopLive": "Detener la traducción en vivo",
   "Copy": "Copiar",
+  "CopyHelp": "Ctrl+C copia la traducción y Ctrl+Shift+C, el original",
   "ShowOriginal": "Mantén pulsado para ver el original (Espacio)",
   "Close": "Cerrar",
   "BlackPicture": "La imagen está en negro. Prueba el modo sin bordes en el juego",
