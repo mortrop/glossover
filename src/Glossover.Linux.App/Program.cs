@@ -11,7 +11,7 @@ internal static class Program
     {
         var isQuiet = args.Contains(Autostart.QuietArgument);
         var command = args.FirstOrDefault(argument => !argument.StartsWith('-'));
-        if (command is not null && !AppCommand.All.Contains(command))
+        if (args.Contains("--help") || (command is not null && !AppCommand.All.Contains(command)))
         {
             Console.Error.WriteLine($"glossover [{string.Join(" | ", AppCommand.All)}] [{Autostart.QuietArgument}]");
             return 2;
