@@ -11,7 +11,7 @@ internal static class DesktopEntry
         Name=Glossover
         Exec={AppCommand.With(argument)}
         {more}
-        """;
+        """.ReplaceLineEndings("\n");
 
     /// <summary>False also when the file leads to another copy of the app.</summary>
     public static bool Exists(string path, string entry) => File.Exists(path) && File.ReadAllText(path) == entry;
