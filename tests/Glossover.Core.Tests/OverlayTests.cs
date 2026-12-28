@@ -22,6 +22,22 @@ public class OverlayTests
     }
 
     [Fact]
+    public void Coloured_edges_of_letters_do_not_change_the_colour_of_the_text()
+    {
+        // Smoothing for flat screens: black strokes with a brown edge on the left and a blue one on the right
+        var paper = new Rgb(239, 230, 208);
+        var frame = Picture(200, 40);
+        Fill(frame, frame.Bounds, paper);
+        for (var x = 20; x < 80; x += 6)
+        {
+            Fill(frame, new PixelRect(x, 10, 1, 12), new Rgb(150, 70, 0));
+            Fill(frame, new PixelRect(x + 1, 10, 1, 12), new Rgb(0, 40, 110));
+        }
+
+        Assert.Equal(new TextColors(paper, new Rgb(0, 40, 0)), TextColors.Sample(frame, new PixelRect(10, 5, 100, 20)));
+    }
+
+    [Fact]
     public void Picks_a_readable_colour_when_there_is_no_contrast()
     {
         var colors = TextColors.Sample(Picture(50, 20), new PixelRect(0, 0, 50, 20));
