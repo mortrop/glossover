@@ -28,6 +28,12 @@ public interface IDesktop : IDisposable
     /// translations of this app. Returns null when it is not possible.
     /// </summary>
     IWindowCapture? Capture(IAppWindow window);
+
+    /// <summary>
+    /// Gives the keys to the X11 window with the focus although a program of another kind is in use.
+    /// They go back to that program at the end. Returns null when it is not possible.
+    /// </summary>
+    IDisposable? BorrowKeyboard();
 }
 
 /// <summary>Takes pictures of one window. Can be used on any thread, but not on two at once.</summary>

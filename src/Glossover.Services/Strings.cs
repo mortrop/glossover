@@ -150,6 +150,15 @@ public static class Strings
     public static string Remove => Get();
     public static string Autostart => Get();
 
+    // Only for Linux
+    public static string AddShortcuts => Get();
+    public static string AddShortcutsHelp => Get();
+    public static string SameAsSystem => Get();
+    public static string StartAtLogin => Get();
+    public static string ReservedBySystem => Get();
+    public static string LiveNeedsWindow => Get();
+    public static string DesktopNotSupported => Get();
+
     public static string AutoUpdate => Get();
     public static string AutoUpdateHelp => Get();
 

@@ -16,6 +16,9 @@ internal sealed class WaylandDesktop : IDesktop
     private readonly uint _outputSources;
     private readonly uint _windowSources;
     private readonly uint _details;
+    private readonly uint _compositor;
+    private readonly uint _layers;
+    private readonly uint _seat;
     private readonly string _ownApp;
     private readonly Lock _lock = new();
     private readonly Dictionary<uint, Output> _outputs = [];
@@ -32,6 +35,10 @@ internal sealed class WaylandDesktop : IDesktop
         _captureManager = connection.Bind("ext_image_copy_capture_manager_v1", 1);
         _outputSources = connection.Bind("ext_output_image_capture_source_manager_v1", 1);
         _windowSources = connection.Bind("ext_foreign_toplevel_image_capture_source_manager_v1", 1);
+
+        _compositor = connection.Bind("wl_compositor", 1);
+        _layers = connection.Bind("zwlr_layer_shell_v1", 1);
+        _seat = connection.Bind("wl_seat", 5);
 
         var places = connection.Bind("zxdg_output_manager_v1", 3);
         var outputs = new Queue<Output>();
@@ -123,6 +130,10 @@ internal sealed class WaylandDesktop : IDesktop
         window is WaylandWindow { IsOpen: true } known && _windowSources != 0
             ? new WindowCapture(known, Open(_windowSources, known.Handle))
             : null;
+
+    public IDisposable? BorrowKeyboard() => _compositor != 0 && _layers != 0 && _seat != 0
+        ? new BorrowedKeyboard(_connection, _compositor, _sharedMemory, _layers, _seat)
+        : null;
 
     public void Dispose() => _connection.Dispose();
 

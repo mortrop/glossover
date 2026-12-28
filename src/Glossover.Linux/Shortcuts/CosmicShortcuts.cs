@@ -15,25 +15,26 @@ public sealed record DesktopShortcut(HotkeyModifiers Modifiers, HotkeyKey Key, s
 /// Shortcuts in the settings of COSMIC. Programs cannot ask COSMIC for shortcuts of their own yet,
 /// so they are added to the list that the user can also edit under Keyboard → Custom shortcuts.
 /// </summary>
-public sealed partial class CosmicShortcuts(string? path = null)
+/// <param name="path">The list of the user.</param>
+/// <param name="systemPath">The shortcuts that COSMIC has from the beginning.</param>
+public sealed partial class CosmicShortcuts(string? path = null, string? systemPath = null)
 {
     private const string Prefix = "Glossover: ";
+    private const string Folder = "cosmic/com.system76.CosmicSettings.Shortcuts/v1";
 
-    private readonly string _path = path ?? Path.Combine(
-        Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } folder
-            ? folder
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
-        "cosmic", "com.system76.CosmicSettings.Shortcuts", "v1", "custom");
+    private readonly string _path = path ?? Path.Combine(ConfigFolder.Path, Folder, "custom");
+    private readonly string _systemPath = systemPath ?? Path.Combine("/usr/share", Folder, "defaults");
 
     public static bool IsUsed =>
         Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")?.Contains("COSMIC", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>Whether the user has let the app add its shortcuts.</summary>
-    public bool AreAdded => TrySplit(ReadFile(), out var entries) && entries.Exists(IsOwn);
+    public bool AreAdded => TrySplit(ReadFile(_path), out var entries) && entries.Exists(IsOwn);
 
     /// <summary>Whether the keys already do something else.</summary>
     public bool IsTaken(HotkeyModifiers modifiers, HotkeyKey key) =>
-        TrySplit(ReadFile(), out var entries) && entries.Exists(entry => !IsOwn(entry) && Matches(entry, modifiers, key));
+        new[] { _path, _systemPath }.Any(file => TrySplit(ReadFile(file), out var entries)
+            && entries.Exists(entry => !IsOwn(entry) && Matches(entry, modifiers, key)));
 
     /// <summary>
     /// Replaces the shortcuts of this app and leaves all others as they are. Returns false when the
@@ -41,7 +42,7 @@ public sealed partial class CosmicShortcuts(string? path = null)
     /// </summary>
     public bool Set(IReadOnlyCollection<DesktopShortcut> shortcuts)
     {
-        if (!TrySplit(ReadFile(), out var entries)) return false;
+        if (!TrySplit(ReadFile(_path), out var entries)) return false;
         entries.RemoveAll(IsOwn);
         entries.AddRange(shortcuts.Select(Write));
 
@@ -61,11 +62,11 @@ public sealed partial class CosmicShortcuts(string? path = null)
         }
     }
 
-    private string? ReadFile()
+    private static string? ReadFile(string path)
     {
         try
         {
-            return File.ReadAllText(_path);
+            return File.ReadAllText(path);
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
