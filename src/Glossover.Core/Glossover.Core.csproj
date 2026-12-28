@@ -3,6 +3,6 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Translation\Phrases.*.txt" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Translation\Phrases.*.txt" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 </Project>
