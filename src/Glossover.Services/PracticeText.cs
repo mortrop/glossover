@@ -1,6 +1,4 @@
-using Glossover.Services;
-
-namespace Glossover.App.Tutorial;
+namespace Glossover.Services;
 
 /// <summary>Something to translate in the tutorial, in the language that the user wants to read.</summary>
 /// <param name="Title">Title of a letter.</param>

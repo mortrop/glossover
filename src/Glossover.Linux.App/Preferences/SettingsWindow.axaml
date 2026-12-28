@@ -138,8 +138,10 @@
               </DockPanel>
               <Border Classes="line" />
               <DockPanel Classes="row">
-                <Button DockPanel.Dock="Right" Classes="value" Margin="16,0,0,0" Click="OnGuideClick"
-                        Content="{x:Static services:Strings.Guide}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                  <Button Classes="value" Click="OnTutorialClick" Content="{x:Static services:Strings.Tutorial}" />
+                  <Button Classes="value" Margin="8,0,0,0" Click="OnGuideClick" Content="{x:Static services:Strings.Guide}" />
+                </StackPanel>
                 <StackPanel Margin="0,12">
                   <TextBlock Text="{x:Static services:Strings.Help}" />
                   <TextBlock Text="{x:Static services:Strings.HelpInGuide}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0" />

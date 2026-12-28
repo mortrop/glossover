@@ -3,12 +3,14 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
-using Glossover.Core.Translation;
+using Glossover.Core.Translation
+;
 using Glossover.Linux.App;
 using Glossover.Linux.App.Live;
 using Glossover.Linux.App.Preferences;
 using Glossover.Linux.App.Snapshot;
 using Glossover.Linux.App.Tray;
+using Glossover.Linux.App.Tutorial;
 using Glossover.Linux.Shortcuts;
 using Glossover.Services;
 using PixelRect = Glossover.Core.Imaging.PixelRect;
@@ -31,6 +33,7 @@ public sealed class WindowTests : IDisposable
     [InlineData("history")]
     [InlineData("online")]
     [InlineData("live")]
+    [InlineData("tutorial")]
     public Task Opens(string name) => Run(() =>
     {
         Window window = name switch
@@ -41,10 +44,29 @@ public sealed class WindowTests : IDisposable
             "glossary" => new GlossaryWindow(new GlossaryStore(_folder), "en", "pl"),
             "history" => new HistoryWindow(new TranslationHistory(TimeProvider.System)),
             "online" => new OnlineWindow(new OnlineEngine(TimeProvider.System, _folder)),
+            "tutorial" => new TutorialWindow(new Settings(), usesShortcuts: false, "Ready"),
             _ => new LiveBar(),
         };
         window.Show();
         Assert.True(window.Bounds is { Width: > 100, Height: > 40 });
+        window.Close();
+    });
+
+    [Fact]
+    public Task The_tutorial_keeps_its_size_in_every_step() => Run(() =>
+    {
+        var window = new TutorialWindow(new Settings(), usesShortcuts: true, "Ready");
+        window.Show();
+        window.UpdateLayout();
+        var size = window.Bounds.Size;
+        foreach (var step in Enum.GetValues<TutorialStep>())
+        {
+            window.GoTo(step);
+            window.Complete(step);
+            window.UpdateLayout();
+            Assert.Equal(size, window.Bounds.Size);
+        }
+
         window.Close();
     });
 

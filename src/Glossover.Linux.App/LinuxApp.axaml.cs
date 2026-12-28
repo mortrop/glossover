@@ -15,6 +15,7 @@ using Glossover.Linux.App.Preferences;
 using Glossover.Linux.App.Reply;
 using Glossover.Linux.App.Snapshot;
 using Glossover.Linux.App.Tray;
+using Glossover.Linux.App.Tutorial;
 using Glossover.Linux.Shortcuts;
 using Glossover.Services;
 
@@ -55,6 +56,7 @@ public sealed partial class LinuxApp : Application
     private Target? _lastPlace;
 
     // The program under the live translation. Its languages may differ from the settings.
+    // Null when the user is trying the translation in the tutorial.
     private IAppWindow? _liveApp;
     private (string From, string To) _liveLanguages;
 
@@ -66,12 +68,16 @@ public sealed partial class LinuxApp : Application
     private HistoryWindow? _historyWindow;
     private OnlineWindow? _onlineWindow;
     private ReplyWindow? _replyWindow;
+    private TutorialWindow? _tutorial;
     private string _status = "";
 
     /// <param name="commands">Commands of other copies.</param>
     /// <param name="firstCommand">What to do after the start, or an empty text.</param>
     public LinuxApp(CommandSocket commands, string firstCommand) =>
         (_commands, _firstCommand) = (commands, firstCommand);
+
+    // Whether shortcuts work, or null when this desktop has none for programs
+    private bool? ShortcutState => CosmicShortcuts.IsUsed ? _usesShortcuts : null;
 
     private (string From, string To) Languages =>
         _live is null ? (_settings.From, _settings.To) : _liveLanguages;
@@ -131,7 +137,8 @@ public sealed partial class LinuxApp : Application
 
         _commands.Received += command => Dispatcher.UIThread.Post(() => Run(command));
         _commands.Start();
-        Run(_firstCommand);
+        if (_firstCommand == AppCommand.Panel && _desktop is not null && !_settings.HasSeenTutorial) OpenTutorial();
+        else Run(_firstCommand);
     }
 
     private void CleanUp()
@@ -208,6 +215,7 @@ public sealed partial class LinuxApp : Application
         if (isDone) _usesShortcuts = isOn;
         else ShowStatus(Strings.FileFailed);
         ShowLiveShortcuts();
+        _tutorial?.ShowSettings(_settings, ShortcutState);
     }
 
     private (string From, string To) LanguagesInFront() =>
@@ -257,6 +265,7 @@ public sealed partial class LinuxApp : Application
         // Load the models while the user is still selecting
         Prepare(from, to);
         var windows = desktop.Windows;
+        if (_tutorial is { IsActive: true } && desktop.OwnForeground is { } own) windows = [own, .. windows];
         var monitors = desktop.Monitors;
         if (place is not null) monitors = [.. monitors.Where(monitor => Contains(monitor.Bounds, place.CurrentArea)).Take(1)];
 
@@ -284,6 +293,7 @@ public sealed partial class LinuxApp : Application
                 {
                     var result = await _translation.TranslateAsync(part, from, to, token);
                     Remember(result);
+                    if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                     return result;
                 });
             snapshot.Chosen += target =>
@@ -376,7 +386,7 @@ public sealed partial class LinuxApp : Application
         _stoppedApp = stopped;
 
         _liveLanguages = languages;
-        _liveApp = target.Window;
+        _liveApp = target.Window?.Program == WindowClass ? null : target.Window;
         var live = _live = new LiveWindow(target, _desktop!, (live, frame, token) => _translation.RunAsync(
             _liveLanguages.From, _liveLanguages.To,
             (reader, translator) =>
@@ -391,7 +401,9 @@ public sealed partial class LinuxApp : Application
         ShowLiveShortcuts();
         live.Translated += blocks =>
         {
-            Remember(blocks);
+            var added = blocks.ToList();
+            Remember(added);
+            if (added.Count > 0) _tutorial?.Complete(TutorialStep.Live);
             _replyWindow?.BringToFront();
         };
         live.RememberChanged += isRemembered =>
@@ -454,7 +466,7 @@ public sealed partial class LinuxApp : Application
 
         var (from, to) = Languages;
         _panel = new TrayPanel(
-            _settings with { From = from, To = to }, _status, _live is not null, CosmicShortcuts.IsUsed ? _usesShortcuts : null);
+            _settings with { From = from, To = to }, _status, _live is not null, ShortcutState);
         _panel.Closed += (_, _) => _panel = null;
         _panel.LanguagesChanged += ChangeLanguages;
         _panel.Chosen += async action =>
@@ -531,10 +543,41 @@ public sealed partial class LinuxApp : Application
         {
             _settings = _settings with { From = from, To = to };
             _settings.Save();
+            _tutorial?.ShowSettings(_settings, ShortcutState);
         }
 
         _live?.Restart();
         Prepare();
+    }
+
+    private void OpenTutorial()
+    {
+        if (_tutorial is null)
+        {
+            _tutorial = new TutorialWindow(_settings, ShortcutState, _status);
+            _tutorial.LanguagesChanged += ChangeLanguages;
+            _tutorial.ShortcutsSwitched += SwitchShortcuts;
+            _tutorial.TranslateRequested += () => TakeSnapshot(isForLive: false);
+            _tutorial.LiveRequested += ToggleLive;
+            _tutorial.ReplyRequested += OpenReply;
+            _tutorial.PracticeEnded += () =>
+            {
+                if (_liveApp is null) _live?.Close();
+            };
+
+            // This also shows what the icon opens
+            _tutorial.Finished += TogglePanel;
+            _tutorial.Closed += (_, _) =>
+            {
+                _tutorial = null;
+                _settings = _settings with { HasSeenTutorial = true };
+                _settings.Save();
+            };
+            PauseLiveUnder(_tutorial);
+            _tutorial.Show();
+        }
+
+        _tutorial.Activate();
     }
 
     private void OpenReply()
@@ -555,23 +598,28 @@ public sealed partial class LinuxApp : Application
             MonitorInUse(),
             $"{from} → {to}".ToUpperInvariant(),
             (text, download, token) => _replies.TranslateAsync(text, from, to, download, token));
-        _replyWindow.Closed += (_, _) => _replyWindow = null;
+        _replyWindow.Closed += (_, _) =>
+        {
+            _replyWindow = null;
+            _tutorial?.FocusAnswer();
+        };
         _replyWindow.Show();
     }
 
     private PixelRect MonitorInUse()
     {
         if (_desktop?.Monitors is not { Count: > 0 } monitors) return default;
-        var front = _desktop.Foreground?.Bounds ?? default;
+        var front = (_desktop.Foreground ?? _desktop.OwnForeground)?.Bounds ?? default;
         return (monitors.FirstOrDefault(monitor => Contains(monitor.Bounds, front)) ?? monitors[0]).Bounds;
     }
 
-    // The live translation lies on top of everything, so it would cover the window
+    // The live translation lies on top of everything, so it would cover the window. One without
+    // a program was started in the tutorial, where the user is trying it.
     private void PauseLiveUnder(Window window)
     {
         void Pause(bool isPaused)
         {
-            if (_live is not null && _snapshots.Count == 0) _live.IsPaused = isPaused;
+            if (_live is not null && _snapshots.Count == 0) _live.IsPaused = isPaused && _liveApp is not null;
         }
 
         window.Activated += (_, _) => Pause(true);
@@ -592,6 +640,12 @@ public sealed partial class LinuxApp : Application
                 else AddShortcuts();
             };
             window.Changed += ApplySettings;
+            window.TutorialRequested += () =>
+            {
+                // Both show whether the shortcuts are on
+                window.Close();
+                OpenTutorial();
+            };
             return window;
         },
         () => _settingsWindow = null);
@@ -601,7 +655,12 @@ public sealed partial class LinuxApp : Application
         var previous = _settings;
 
         // The languages may have been changed in the tray panel in the meantime
-        _settings = settings with { From = previous.From, To = previous.To };
+        _settings = settings with
+        {
+            From = previous.From,
+            To = previous.To,
+            HasSeenTutorial = previous.HasSeenTutorial,
+        };
         _settings.Save();
 
         if (settings.InterfaceLanguage != previous.InterfaceLanguage)
@@ -616,6 +675,7 @@ public sealed partial class LinuxApp : Application
 
         _updates.IsEnabled = settings.ChecksForUpdates;
         ShowLiveShortcuts();
+        _tutorial?.ShowSettings(_settings, ShortcutState);
         if (_live is not null) _live.Look = settings.Look;
         if (settings.IsAccurate != previous.IsAccurate)
         {
@@ -643,5 +703,6 @@ public sealed partial class LinuxApp : Application
     {
         _status = _desktop is null ? Strings.DesktopNotSupported : status;
         _panel?.ShowStatus(_status);
+        _tutorial?.ShowStatus(_status);
     }
 }

@@ -79,26 +79,9 @@ public sealed partial class SettingsWindow : GlassWindow
     /// <summary>True while the window waits for keys, so shortcuts must not work then.</summary>
     public event Action<bool>? RecordingChanged;
 
-    private void ShowApps()
-    {
-        AppList.ItemsSource = _profiles.All;
-        AppsGroup.IsVisible = _profiles.All.Count > 0;
-    }
+    public event Action? TutorialRequested;
 
-    private void OnRemoveAppClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Button { DataContext: AppProfile profile }) _profiles.Remove(profile.App);
-    }
-
-    private void OnGuideClick(object? sender, RoutedEventArgs e) => OpenInBrowser(Strings.HelpAddress);
-
-    private void OnReportClick(object? sender, RoutedEventArgs e) =>
-        OpenInBrowser(ProblemReport.Address(_settings, ProblemReport.Describe(
-            $"{RuntimeInformation.OSDescription}, {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")}",
-            Screens.All.Select(screen => (screen.Bounds.Width, screen.Bounds.Height)),
-            RenderScaling)));
-
-    private static void ShowInMenu(bool isShown)
+    internal static void ShowInMenu(bool isShown)
     {
         if (!isShown)
         {
@@ -110,8 +93,29 @@ public sealed partial class SettingsWindow : GlassWindow
         AppMenu.Add(icon);
     }
 
-    private static void OpenInBrowser(string address) =>
+    internal static void OpenInBrowser(string address) =>
         Process.Start(new ProcessStartInfo("xdg-open", [address]))?.Dispose();
+
+    private void ShowApps()
+    {
+        AppList.ItemsSource = _profiles.All;
+        AppsGroup.IsVisible = _profiles.All.Count > 0;
+    }
+
+    private void OnRemoveAppClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: AppProfile profile }) _profiles.Remove(profile.App);
+    }
+
+    private void OnTutorialClick(object? sender, RoutedEventArgs e) => TutorialRequested?.Invoke();
+
+    private void OnGuideClick(object? sender, RoutedEventArgs e) => OpenInBrowser(Strings.HelpAddress);
+
+    private void OnReportClick(object? sender, RoutedEventArgs e) =>
+        OpenInBrowser(ProblemReport.Address(_settings, ProblemReport.Describe(
+            $"{RuntimeInformation.OSDescription}, {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")}",
+            Screens.All.Select(screen => (screen.Bounds.Width, screen.Bounds.Height)),
+            RenderScaling)));
 
     private void Change(Settings settings)
     {

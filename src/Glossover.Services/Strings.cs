@@ -200,6 +200,10 @@ public static class Strings
     public static string AllSet => Get();
     public static string AllSetHelp => Get();
     public static string TrayIconHelp => Get();
+    public static string AtHand => Get();
+    public static string AtHandHelp => Get();
+    public static string InPanelHelp => Get();
+    public static string NoIconHelp => Get();
     public static string AreaShort => Get();
     public static string ReplyShort => Get();
     public static string FullGuide => Get();

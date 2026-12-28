@@ -94,6 +94,14 @@ internal sealed class WaylandDesktop : IDesktop
         }
     }
 
+    public IAppWindow? OwnForeground
+    {
+        get
+        {
+            lock (_lock) return _front is { } front && !IsForeign(front) ? front : null;
+        }
+    }
+
     /// <summary>Returns null when the compositor cannot do what is needed.</summary>
     /// <param name="ownApp">The name by which the compositor knows windows of this app.</param>
     public static WaylandDesktop? TryCreate(string ownApp)

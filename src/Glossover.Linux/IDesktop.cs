@@ -20,6 +20,9 @@ public interface IDesktop : IDisposable
     /// <summary>The window of another program that the user works in.</summary>
     IAppWindow? Foreground { get; }
 
+    /// <summary>The window of this app that the user works in.</summary>
+    IAppWindow? OwnForeground { get; }
+
     /// <summary>Takes a picture of everything on a monitor, or returns null when it is not possible.</summary>
     ImageFrame? Take(Monitor monitor);
 
