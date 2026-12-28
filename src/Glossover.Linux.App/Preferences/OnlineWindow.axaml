@@ -1,0 +1,82 @@
+<controls:GlassWindow x:Class="Glossover.Linux.App.Preferences.OnlineWindow"
+                      xmlns="https://github.com/avaloniaui"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="using:Glossover.Linux.App.Controls"
+                      xmlns:services="using:Glossover.Services"
+                      Title="{x:Static services:Strings.Online}">
+  <controls:GlassPanel Padding="16" Width="480">
+    <StackPanel>
+      <controls:WindowTitle Text="{x:Static services:Strings.Online}" />
+
+      <Border Classes="group" Margin="0,16,0,0">
+        <DockPanel Classes="row">
+          <ToggleSwitch x:Name="OnlineSwitch" DockPanel.Dock="Right"
+                        AutomationProperties.Name="{x:Static services:Strings.TranslateOnline}" />
+          <StackPanel Margin="0,12">
+            <TextBlock Text="{x:Static services:Strings.TranslateOnline}" />
+            <TextBlock Text="{x:Static services:Strings.OnlineHelp}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <!-- Always one line high, so that the window does not jump -->
+      <TextBlock x:Name="Message" Classes="secondary" MinHeight="16" Margin="12,8,12,0" TextTrimming="CharacterEllipsis" />
+
+      <TextBlock Text="{x:Static services:Strings.Connection}" Classes="group" Margin="12,16,12,8" />
+      <Border Classes="group">
+        <StackPanel>
+          <DockPanel Classes="row">
+            <ComboBox x:Name="ServiceList" DockPanel.Dock="Right" Width="264"
+                      AutomationProperties.Name="{x:Static services:Strings.Service}" />
+            <TextBlock Text="{x:Static services:Strings.Service}" />
+          </DockPanel>
+          <Border Classes="line" />
+          <DockPanel Classes="row">
+            <TextBox x:Name="AddressBox" DockPanel.Dock="Right" Width="264"
+                     AutomationProperties.Name="{x:Static services:Strings.Address}" />
+            <TextBlock Text="{x:Static services:Strings.Address}" />
+          </DockPanel>
+          <Border Classes="line" />
+          <DockPanel Classes="row">
+            <TextBox x:Name="ModelBox" DockPanel.Dock="Right" Width="264"
+                     AutomationProperties.Name="{x:Static services:Strings.Model}" />
+            <TextBlock Text="{x:Static services:Strings.Model}" />
+          </DockPanel>
+          <Border Classes="line" />
+          <DockPanel Classes="row">
+            <TextBox x:Name="KeyBox" DockPanel.Dock="Right" Width="264" PasswordChar="•"
+                     AutomationProperties.Name="{x:Static services:Strings.Key}" />
+            <StackPanel x:Name="SavedKey" DockPanel.Dock="Right" Orientation="Horizontal">
+              <TextBlock Text="{x:Static services:Strings.KeySaved}" Classes="secondary" />
+              <Button Classes="value" Margin="16,0,0,0" Content="{x:Static services:Strings.Remove}" Click="OnRemoveKeyClick" />
+            </StackPanel>
+            <TextBlock Text="{x:Static services:Strings.Key}" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+      <DockPanel Margin="12,4,0,0">
+        <Button x:Name="KeyPageButton" DockPanel.Dock="Right" Foreground="{StaticResource AccentText}" VerticalAlignment="Top"
+                Margin="8,0,0,0" Content="{x:Static services:Strings.GetKey}" Click="OnKeyPageClick" />
+        <!-- Services have notes of different length -->
+        <TextBlock x:Name="ServiceHelp" Classes="secondary" TextWrapping="Wrap" MinHeight="48" Margin="0,4,0,0"
+                   VerticalAlignment="Top" />
+      </DockPanel>
+
+      <TextBlock Text="{x:Static services:Strings.Usage}" Classes="group" Margin="12,16,12,8" />
+      <Border Classes="group">
+        <StackPanel>
+          <DockPanel Classes="row">
+            <TextBlock x:Name="UsedText" DockPanel.Dock="Right" />
+            <TextBlock Text="{x:Static services:Strings.ThisMonth}" />
+          </DockPanel>
+          <Border Classes="line" />
+          <DockPanel Classes="row">
+            <ComboBox x:Name="LimitList" DockPanel.Dock="Right" Width="160"
+                      AutomationProperties.Name="{x:Static services:Strings.MonthlyLimit}" />
+            <TextBlock Text="{x:Static services:Strings.MonthlyLimit}" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{x:Static services:Strings.LimitHelp}" Classes="secondary" TextWrapping="Wrap" Margin="12,8,12,0" />
+    </StackPanel>
+  </controls:GlassPanel>
+</controls:GlassWindow>

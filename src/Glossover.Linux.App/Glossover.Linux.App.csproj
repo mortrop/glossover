@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>glossover</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Glossover.Linux.App</RootNamespace>
+    <!-- Windows are made only in code, with arguments -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="..\Glossover.App\Glossover.ico" Link="Glossover.ico" />
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Panlingo.LanguageIdentification.CLD3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
+    <ProjectReference Include="..\Glossover.Engines\Glossover.Engines.csproj" />
+    <ProjectReference Include="..\Glossover.Linux\Glossover.Linux.csproj" />
+    <ProjectReference Include="..\Glossover.Services\Glossover.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Glossover.Linux.Tests" />
+  </ItemGroup>
+</Project>

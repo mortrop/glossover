@@ -1,0 +1,47 @@
+<controls:GlassWindow x:Class="Glossover.Linux.App.Preferences.HistoryWindow"
+                      xmlns="https://github.com/avaloniaui"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="using:Glossover.Linux.App.Controls"
+                      xmlns:services="using:Glossover.Services"
+                      xmlns:translation="using:Glossover.Core.Translation"
+                      Title="{x:Static services:Strings.History}">
+  <controls:GlassPanel Padding="16" Width="480">
+    <StackPanel>
+      <controls:WindowTitle Text="{x:Static services:Strings.History}" />
+      <TextBox x:Name="SearchBox" PlaceholderText="{x:Static services:Strings.Search}" Margin="0,16,0,0" />
+
+      <Border Classes="group" Padding="12,0,4,0" Margin="0,16,0,0" Height="400">
+        <Panel>
+          <TextBlock x:Name="EmptyText" Classes="secondary" HorizontalAlignment="Center" />
+          <ListBox x:Name="EntryList">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="translation:HistoryEntry">
+                <DockPanel Margin="0,12">
+                  <Button DockPanel.Dock="Right" Classes="icon" Margin="8,0,0,0" Click="OnCopyClick"
+                          ToolTip.Tip="{x:Static services:Strings.Copy}"
+                          AutomationProperties.Name="{x:Static services:Strings.Copy}">
+                    <PathIcon Data="{StaticResource CopyIcon}" />
+                  </Button>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Time, StringFormat=HH:mm}" Classes="secondary" Margin="16,0,0,0" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Translation}" TextWrapping="Wrap"
+                               FlowDirection="{Binding Translation, Converter={x:Static controls:TextDirection.Converter}}" />
+                    <TextBlock Text="{Binding Source}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0"
+                               FlowDirection="{Binding Source, Converter={x:Static controls:TextDirection.Converter}}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </Border>
+
+      <DockPanel Margin="0,16,0,0">
+        <Button x:Name="ClearButton" DockPanel.Dock="Right" Classes="value" Margin="16,0,0,0"
+                Content="{x:Static services:Strings.Clear}" Click="OnClearClick" />
+        <TextBlock x:Name="Message" Text="{x:Static services:Strings.HistoryHelp}" Classes="secondary" Margin="12,0,0,0"
+                   TextWrapping="Wrap" />
+      </DockPanel>
+    </StackPanel>
+  </controls:GlassPanel>
+</controls:GlassWindow>

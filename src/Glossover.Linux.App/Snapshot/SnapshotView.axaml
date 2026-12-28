@@ -1,0 +1,88 @@
+<UserControl x:Class="Glossover.Linux.App.Snapshot.SnapshotView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Glossover.Linux.App.Controls"
+             xmlns:services="using:Glossover.Services"
+             Cursor="Cross" Focusable="True" FocusAdorner="{x:Null}">
+  <Panel>
+    <Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None" />
+    <Canvas x:Name="Blocks" IsHitTestVisible="False" Opacity="0">
+      <Canvas.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+        </Transitions>
+      </Canvas.Transitions>
+    </Canvas>
+    <Path x:Name="Shade" Fill="#66000000" IsHitTestVisible="False" Opacity="0">
+      <Path.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+        </Transitions>
+      </Path.Transitions>
+    </Path>
+    <Path x:Name="Outline" Stroke="#D9FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+    <Path x:Name="BlockOutline" Stroke="{StaticResource AccentHover}" StrokeThickness="2" IsHitTestVisible="False" />
+
+    <Panel x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0" Cursor="Arrow">
+      <Border Classes="shadow" />
+      <controls:GlassPanel x:Name="HintGlass" Padding="8">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="HintText" Margin="12,0,0,0" />
+          <Border Classes="separator" />
+          <Button Classes="bar" Click="OnFullScreenClick">
+            <controls:IconLabel Icon="{StaticResource DesktopIcon}" Text="{x:Static services:Strings.FullScreen}" />
+          </Button>
+          <Button Classes="bar exit" Click="OnCloseClick">
+            <controls:IconLabel Icon="{StaticResource DismissIcon}" Text="{x:Static services:Strings.Cancel}" Hint="Esc" />
+          </Button>
+        </StackPanel>
+      </controls:GlassPanel>
+    </Panel>
+
+    <Canvas>
+      <Panel x:Name="Toolbar" IsVisible="False" Cursor="Arrow">
+        <Border Classes="shadow" />
+        <controls:GlassPanel x:Name="ToolbarGlass" Padding="8">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Status" Margin="12,0,0,0" />
+            <Border Classes="separator" />
+            <StackPanel x:Name="Actions" Orientation="Horizontal">
+              <Button Classes="bar" Click="OnLiveClick" ToolTip.Tip="{x:Static services:Strings.KeepTranslating}">
+                <controls:IconLabel Icon="{StaticResource PlayIcon}" Text="{x:Static services:Strings.Live}" />
+              </Button>
+              <Button Classes="bar" Click="OnCopyClick" ToolTip.Tip="{x:Static services:Strings.CopyHelp}">
+                <controls:IconLabel Icon="{StaticResource CopyIcon}" Text="{x:Static services:Strings.Copy}" />
+              </Button>
+              <Button x:Name="PinButton" Classes="bar" Click="OnPinClick" ToolTip.Tip="{x:Static services:Strings.PinHelp}">
+                <controls:IconLabel Icon="{StaticResource PinIcon}" Text="{x:Static services:Strings.Pin}" />
+              </Button>
+              <Button x:Name="PeekButton" Classes="bar" ToolTip.Tip="{x:Static services:Strings.ShowOriginal}">
+                <controls:IconLabel Icon="{StaticResource EyeIcon}" Text="{x:Static services:Strings.Original}" />
+              </Button>
+            </StackPanel>
+            <Button Classes="bar exit" Click="OnCloseClick">
+              <controls:IconLabel Icon="{StaticResource DismissIcon}" Text="{x:Static services:Strings.Close}" Hint="Esc" />
+            </Button>
+          </StackPanel>
+        </controls:GlassPanel>
+      </Panel>
+      <Panel x:Name="Editor" IsVisible="False" Cursor="Arrow" Width="400">
+        <Border Classes="shadow" />
+        <controls:GlassPanel x:Name="EditorGlass" Padding="8">
+          <StackPanel>
+            <TextBlock x:Name="EditorSource" Classes="secondary" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       MaxHeight="64" Margin="12,8"
+                       FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="primary" VerticalAlignment="Bottom" Margin="8,0,0,0"
+                      Content="{x:Static services:Strings.Save}" Click="OnSaveClick" />
+              <TextBox x:Name="EditorBox" Cursor="Ibeam" MaxHeight="120" TextWrapping="Wrap"
+                       FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
+                       AutomationProperties.Name="{x:Static services:Strings.Translation}" />
+            </DockPanel>
+          </StackPanel>
+        </controls:GlassPanel>
+      </Panel>
+    </Canvas>
+  </Panel>
+</UserControl>

@@ -11,6 +11,10 @@ Glossover uses the following work of others.
 | [.NET](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) | MIT | Running the app |
 | [Visual C++ libraries](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) | Microsoft Visual Studio terms, redistributable | Needed by ONNX Runtime |
 | [Velopack](https://github.com/velopack/velopack) | MIT | Installing and updating |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | MIT | Windows of the app for Linux |
+| [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) | MIT | Icons of the app for Linux |
+| [Compact Language Detector 3](https://github.com/google/cld3) | Apache 2.0 | Recognising the language on Linux |
+| [Panlingo](https://github.com/gluschenko/panlingo) | MIT | Using the detector above from .NET |
 | [Firefox Translations](https://github.com/mozilla/translations) models | MPL 2.0 | Translating text |
 
 The models are not part of this repository. They are downloaded when they are

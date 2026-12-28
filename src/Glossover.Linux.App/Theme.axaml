@@ -1,0 +1,237 @@
+<!-- Sizes come from one scale: 4, 8, 12, 16. Corners: 8 for buttons, 8 + 8 of padding = 16 for bars. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Text" Color="#F2FFFFFF" />
+    <SolidColorBrush x:Key="SecondaryText" Color="#A6FFFFFF" />
+    <SolidColorBrush x:Key="Divider" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="Control" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Hover" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="Pressed" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="Warning" Color="#FFB340" />
+    <SolidColorBrush x:Key="Accent" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHover" Color="#3B74F0" />
+    <SolidColorBrush x:Key="AccentText" Color="#8AB4FF" />
+    <SolidColorBrush x:Key="MenuBackground" Color="#F52A2A2E" />
+
+    <!-- The parts of the standard theme that are used as they are -->
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FF2A2A2E" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#8AB4FF" />
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+    <SolidColorBrush x:Key="ToolTipBackground" Color="#FF2A2A2E" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="ToolTipForeground" Color="#D9FFFFFF" />
+    <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
+    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3B74F0" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2563EB" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFFFFFFF" />
+
+    <ControlTheme x:Key="FlatTheme" TargetType="Button">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="Back" CornerRadius="8" Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#Back">
+        <Setter Property="Background" Value="{StaticResource Hover}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#Back">
+        <Setter Property="Background" Value="{StaticResource Pressed}" />
+      </Style>
+      <Style Selector="^:disabled /template/ Border#Back">
+        <Setter Property="Opacity" Value="0.4" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#Back">
+        <Setter Property="BoxShadow" Value="0 0 0 2 #CCFFFFFF" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+  </Style>
+  <Style Selector="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource SecondaryText}" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="12,0" />
+  </Style>
+  <Style Selector="TextBlock.warning">
+    <Setter Property="Foreground" Value="{StaticResource Warning}" />
+  </Style>
+
+  <Style Selector="Border.separator">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="12,0,8,0" />
+    <Setter Property="Background" Value="#33FFFFFF" />
+  </Style>
+
+  <!-- Lies under a glass panel, so that the shadow does not blur its text -->
+  <Style Selector="Border.shadow">
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="BoxShadow" Value="0 4 24 0 #66000000" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="Theme" Value="{StaticResource FlatTheme}" />
+  </Style>
+  <Style Selector="Button.row">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.wide">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- Shows a value that can be changed by clicking -->
+  <Style Selector="Button.value">
+    <Setter Property="Background" Value="{StaticResource Control}" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource Accent}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ Border#Back">
+    <Setter Property="Background" Value="{StaticResource AccentHover}" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ Border#Back">
+    <Setter Property="Background" Value="{StaticResource Accent}" />
+  </Style>
+
+  <!-- A labelled button on a bar -->
+  <Style Selector="Button.bar">
+    <Setter Property="Background" Value="{StaticResource Control}" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.bar:pointerover /template/ Border#Back">
+    <Setter Property="Background" Value="#40FFFFFF" />
+  </Style>
+
+  <!-- The way out: the brightest button, always last -->
+  <Style Selector="Button.exit">
+    <Setter Property="Background" Value="#EBFFFFFF" />
+    <Setter Property="Foreground" Value="#1C1C20" />
+  </Style>
+  <Style Selector="Button.exit:pointerover /template/ Border#Back">
+    <Setter Property="Background" Value="White" />
+  </Style>
+  <Style Selector="Button.exit:pressed /template/ Border#Back">
+    <Setter Property="Background" Value="#C8FFFFFF" />
+  </Style>
+  <Style Selector="Button.exit PathIcon">
+    <Setter Property="Foreground" Value="#1C1C20" />
+  </Style>
+
+  <Style Selector="PathIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="11,7" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+    <Setter Property="CaretBrush" Value="{StaticResource Text}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource AccentHover}" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,0,0,0" />
+    <Setter Property="MaxDropDownHeight" Value="288" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{StaticResource Control}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="12,5" />
+  </Style>
+
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Margin" Value="16,0,-8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Rows of settings: a title above, one rounded group, lines between rows -->
+  <Style Selector="TextBlock.group">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="12,24,12,8" />
+  </Style>
+  <Style Selector="Border.group">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="DockPanel.row">
+    <Setter Property="MinHeight" Value="48" />
+  </Style>
+  <Style Selector="Border.line">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{StaticResource Divider}" />
+  </Style>
+
+  <!-- Rows with lines between them -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="Padding" Value="0,0,12,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Divider}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

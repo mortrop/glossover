@@ -1,0 +1,35 @@
+<controls:FloatingWindow x:Class="Glossover.Linux.App.Snapshot.PinnedWindow"
+                        xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="using:Glossover.Linux.App.Controls"
+                        xmlns:services="using:Glossover.Services"
+                        Focusable="False" SizeToContent="WidthAndHeight">
+  <controls:FloatingWindow.Styles>
+    <Style Selector="Button.close">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="#EB1C1C20" CornerRadius="12">
+            <PathIcon Data="{StaticResource DismissIcon}" Width="10" Height="10" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Panel:pointerover > Button.close">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </controls:FloatingWindow.Styles>
+
+  <!-- The margin leaves room for the shadow -->
+  <Panel x:Name="Panel" Margin="24" Cursor="SizeAll" ToolTip.Tip="{x:Static services:Strings.PinnedHelp}">
+    <Border Classes="shadow" CornerRadius="8" />
+    <Border x:Name="Picture" CornerRadius="8" />
+
+    <!-- Two lines, so that it can be seen on bright and dark pictures -->
+    <Border BorderBrush="#80000000" BorderThickness="1" CornerRadius="8" />
+    <Border BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="7" Margin="1" />
+    <Button Classes="close" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Width="24" Height="24"
+            Focusable="False" Cursor="Hand" Click="OnCloseClick"
+            AutomationProperties.Name="{x:Static services:Strings.Close}" />
+  </Panel>
+</controls:FloatingWindow>
