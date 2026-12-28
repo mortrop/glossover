@@ -2,8 +2,10 @@
 
 ## Building
 
-You need Windows 10 (2004) or newer and the .NET SDK version from
+You need Windows 10 (2004) or newer, or Linux, and the .NET SDK version from
 [global.json](global.json).
+
+On Windows:
 
 ```
 dotnet build
@@ -11,16 +13,27 @@ dotnet test
 dotnet run --project src/Glossover.App
 ```
 
+On Linux:
+
+```
+dotnet test --project tests/Glossover.Linux.Tests
+dotnet run --project src/Glossover.Linux.App
+```
+
+To check on Linux that the Windows projects still build, use
+`dotnet build -p:EnableWindowsTargeting=true`.
+
 Some tests use the real models and download them on the first run. They are kept
 in the temporary folder, or in the one that `GLOSSOVER_MODELS` points to.
 
-`tools/pack.ps1` builds the installer and the ZIP file into `artifacts/releases`.
+`tools/pack.ps1` builds the installer and the ZIP file into `artifacts/releases`. On Linux
+`tools/pack-linux.sh` builds the AppImage there. It needs `squashfs-tools`, and `clang` or `gcc`.
 
 ## Where things are
 
 The [architecture](docs/architecture.md) page describes the projects and the
-reasons behind the main choices. Code that does not need Windows belongs in
-`Glossover.Core`, where it can be tested without a display.
+reasons behind the main choices. Code that needs neither Windows nor Linux
+belongs in `Glossover.Core`, where it can be tested without a display.
 
 ## Website
 

@@ -69,23 +69,45 @@ fractions of the window, so it survives a change of resolution.
 
 | Project | Contents |
 |---|---|
-| `Glossover.Core` | Pipeline, text blocks, phrase book, cache, colours and font sizes. No Windows APIs. |
+| `Glossover.Core` | Pipeline, text blocks, phrase book, cache, colours and font sizes. No system APIs. |
 | `Glossover.Engines` | OCR and translation engines, model downloads |
+| `Glossover.Services` | Settings, languages of the app, glossaries, remembered apps and updates, the same on both systems |
 | `Glossover.Windows` | Screen capture, hotkeys, window placement |
 | `Glossover.App` | WPF tray app, selection, overlay and settings |
+| `Glossover.Linux` | Wayland capture, X11 windows, shortcuts of the desktop, commands from outside |
+| `Glossover.Linux.App` | The same app for Linux, made with Avalonia |
+| `Glossover.Linux.Launcher` | The small program that starts first and passes commands on |
 
 `Core` takes images as input, so the whole pipeline can be tested on saved
 screenshots without a display.
 
+## Linux
+
+Wayland keeps programs apart, so the app does some things in another way than on Windows. Every
+kind of desktop has its own ways, which are behind `IDesktop`. COSMIC is the first one.
+
+- **Pictures** come from the protocol `ext-image-copy-capture`, for a monitor or for one window. A
+  picture of a window does not contain what lies over it, so live translation follows a window
+  and never reads its own output.
+- **Overlays are X11 windows**, shown through XWayland. Wayland does not let a program choose the place
+  of its window or lay it over a full screen. X11 windows that no window manager controls can do both.
+- **Keys.** An overlay takes the focus of X11 and gives it back when it closes. Over a native Wayland
+  window the app first has to get the keys from the compositor, with an invisible surface of the
+  layer shell. It passes them on to the overlay.
+- **Shortcuts** are entries in the settings of COSMIC that run the app with a command such as
+  `area`. They are added only when the user agrees. The launcher sends the command to
+  the running app through a socket. It is compiled ahead of time, so this takes about 0.03 s.
+- **Language detection** uses CLD3, because the service of Windows is not there.
+
 ## Main choices
 
-**Capture: GDI.** It is simple and takes a few milliseconds for a subtitle strip.
+**Capture on Windows: GDI.** It is simple and takes a few milliseconds for a subtitle strip.
 In live mode the overlay is excluded from captures, so the app cannot end up
 translating its own output.
 
 **Overlay: an ordinary topmost window.** Nothing is injected into other
 programs. The cost is that it cannot appear over games running in exclusive
-fullscreen, which need to be switched to borderless mode.
+fullscreen, which need to be switched to borderless mode on Windows.
 
 **OCR: PP-OCRv6 through ONNX Runtime, on the processor.** The two smallest
 models take 6 MB and read a dense 1080p screen in about 0.25 s. Lines are read
@@ -111,7 +133,7 @@ subtitle take seconds. The last four short exchanges are sent along with a new t
 the gender of the speaker decides about many endings. When the service fails, the offline models translate and the
 service is tried again after half a minute.
 
-**Language detection: Windows.** Its service answers in a fraction of a millisecond and adds nothing
+**Language detection on Windows: its own service.** It answers in a fraction of a millisecond and adds nothing
 to the size of the app. It needs a sentence, so shorter texts keep the last language, and similar
 languages do not replace each other. The recognition model has to be chosen
 before anything is read, which limits detection to languages that share one model.
@@ -131,13 +153,14 @@ installed from the tray panel or at the next start. Settings and models are kept
 of the install folder.
 Uninstalling removes downloaded models from the default folder and keeps settings.
 A copy from the ZIP file has them in `Data`, next to the folder that updates replace.
+On Linux the app is one AppImage file, which an update replaces as a whole.
 
 ## Releasing
 
 1. Set the version in `Directory.Build.props`, describe it in `CHANGELOG.md` and merge both.
 2. Push a tag with the same version, for example `v1.0.0`.
-3. The release workflow runs the tests, builds the installer and the ZIP file and prepares a draft
-   release with the description from the changelog. Try both and publish the draft.
+3. The release workflow runs the tests, builds the installer, the ZIP file and the AppImage and prepares a draft
+   release with the description from the changelog. Try them and publish the draft.
 
 ## Privacy
 
@@ -145,7 +168,7 @@ A copy from the ZIP file has them in `Data`, next to the folder that updates rep
 - The app connects to the internet to download models and to look for updates,
   which can be turned off.
 - Online translation is off by default. When enabled, the service receives text only, over
-  https. Keys are encrypted by Windows and tied to the address of the service, so a changed
+  https. Keys are encrypted, on Windows by the system, and tied to the address of the service, so a changed
   address never gets the key of another one.
 - The app keeps no logs. Translations are remembered in memory only. An error that closes the app
   leaves `error.txt` with the version and the stack trace, without messages, which could contain a path.

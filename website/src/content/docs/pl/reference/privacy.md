@@ -7,9 +7,11 @@ description: Co tłumacz ekranu Glossover przechowuje i kiedy łączy się z int
 - Odczyt i tłumaczenie działają na Twoim komputerze. Przetłumaczone teksty nie trafiają na dysk.
 - [Tłumaczenie online](/glossover/pl/guide/online/) jest wyłączone, dopóki go nie włączysz. Wtedy
   tekst znaleziony na ekranie trafia do wybranej przez Ciebie usługi, prosto z Twojego komputera.
-  Klucz jest zaszyfrowany przez Windows dla Twojego konta.
+  Klucz jest zaszyfrowany przez Windows dla Twojego konta. Na Linuksie szyfruje go drugi klucz,
+  zapisany w pliku, który tylko Ty możesz odczytać.
 - Ustawienia, słowniki i lista zapamiętanych programów są tylko na Twoim komputerze, w folderze
-  `%LocalAppData%\Glossover`, a w wersji z pliku ZIP w folderze `Data` obok programu.
+  `%LocalAppData%\Glossover`, w wersji z pliku ZIP w folderze `Data` obok programu, a na Linuksie w
+  `~/.local/share/Glossover`.
 - Jeśli program zamknie się z powodu błędu, zostawi w tym samym folderze notatkę `error.txt`: wersję,
   czas i miejsce w programie. Nie ma w niej tekstów z ekranu i nigdzie nie jest wysyłana.
 - Poza tym program łączy się z internetem w dwóch celach: żeby pobrać modele z serwerów Mozilli
