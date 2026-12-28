@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Działają w każdym oknie. Znajdziesz je też w ustawieniach COSMIC, w sekcji Klawiatura.",
   "SameAsSystem": "Jak w systemie",
   "StartAtLogin": "Uruchamiaj po zalogowaniu",
+  "ShowInMenu": "Pokaż w menu aplikacji",
   "ReservedBySystem": "Ten skrót jest potrzebny systemowi.",
   "LiveNeedsWindow": "Tu nie ma okna",
   "DesktopNotSupported": "Nieobsługiwany pulpit",

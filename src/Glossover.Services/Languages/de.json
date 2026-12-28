@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Sie funktionieren in jedem Fenster. Du findest sie auch in den Einstellungen von COSMIC unter Tastatur.",
   "SameAsSystem": "Wie im System",
   "StartAtLogin": "Beim Anmelden starten",
+  "ShowInMenu": "Im Anwendungsmenü anzeigen",
   "ReservedBySystem": "Das System braucht dieses Tastenkürzel.",
   "LiveNeedsWindow": "Hier ist kein Fenster",
   "DesktopNotSupported": "Desktop nicht unterstützt",

@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "They work in every window. You will also find them in the settings of COSMIC, under Keyboard.",
   "SameAsSystem": "Same as the system",
   "StartAtLogin": "Start at login",
+  "ShowInMenu": "Show in the app menu",
   "ReservedBySystem": "The system needs this shortcut.",
   "LiveNeedsWindow": "No window here",
   "DesktopNotSupported": "Unsupported desktop",

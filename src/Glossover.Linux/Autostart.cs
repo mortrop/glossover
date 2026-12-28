@@ -6,31 +6,18 @@ public static class Autostart
     /// <summary>Tells the app that nobody is waiting for it, so it should not open its panel.</summary>
     public const string QuietArgument = "--quiet";
 
-    private static string FilePath => Path.Combine(ConfigFolder.Path, "autostart", "glossover.desktop");
+    private static string FilePath => Path.Combine(UserFolders.Config, "autostart", DesktopEntry.FileName);
 
-    private static string Entry => $"""
-        [Desktop Entry]
-        Type=Application
-        Name=Glossover
-        Exec={AppCommand.With(QuietArgument)}
-
-        """;
+    private static string Entry => DesktopEntry.Describe(QuietArgument);
 
     /// <summary>False also when the entry leads to another copy of the app.</summary>
     public static bool IsEnabled
     {
-        get => File.Exists(FilePath) && File.ReadAllText(FilePath) == Entry;
+        get => DesktopEntry.Exists(FilePath, Entry);
         set
         {
-            if (value)
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, Entry);
-            }
-            else
-            {
-                File.Delete(FilePath);
-            }
+            if (value) DesktopEntry.Write(FilePath, Entry);
+            else DesktopEntry.Delete(FilePath);
         }
     }
 }

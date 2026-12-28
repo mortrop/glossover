@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Funcionan en todas las ventanas. También los encontrarás en los ajustes de COSMIC, en Teclado.",
   "SameAsSystem": "Igual que el sistema",
   "StartAtLogin": "Iniciar al entrar en la sesión",
+  "ShowInMenu": "Mostrar en el menú de aplicaciones",
   "ReservedBySystem": "El sistema necesita este atajo.",
   "LiveNeedsWindow": "Aquí no hay ventana",
   "DesktopNotSupported": "Escritorio no compatible",

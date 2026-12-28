@@ -412,7 +412,7 @@ public partial class App : Application
         _panel.GlossaryRequested += () => OpenGlossary(_translation.Resolve(Languages.From), Languages.To);
         _panel.UpdateRequested += () =>
         {
-            _updates.InstallAfterExit();
+            _updates.InstallAfterExit(Autostart.QuietArgument);
             Shutdown();
         };
         _panel.LanguagesChanged += (from, to) =>

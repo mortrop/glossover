@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Her pencerede çalışırlar. COSMIC ayarlarında, Klavye bölümünde de bulunurlar.",
   "SameAsSystem": "Sistemle aynı",
   "StartAtLogin": "Oturum açılınca başlat",
+  "ShowInMenu": "Uygulama menüsünde göster",
   "ReservedBySystem": "Bu kısayol sistem için gerekli.",
   "LiveNeedsWindow": "Burada pencere yok",
   "DesktopNotSupported": "Desteklenmeyen masaüstü",

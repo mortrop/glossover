@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Funcionam em todas as janelas. Também ficam nas configurações do COSMIC, em Teclado.",
   "SameAsSystem": "Igual ao sistema",
   "StartAtLogin": "Iniciar ao entrar na sessão",
+  "ShowInMenu": "Mostrar no menu de aplicativos",
   "ReservedBySystem": "O sistema precisa deste atalho.",
   "LiveNeedsWindow": "Não há janela aqui",
   "DesktopNotSupported": "Ambiente não compatível",

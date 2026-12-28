@@ -21,7 +21,7 @@ public abstract class GlassWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         SizeToContent = SizeToContent.WidthAndHeight;
         if (Screens.Primary is { } screen) MaxHeight = screen.WorkingArea.Height / screen.Scaling;
-        using var icon = AssetLoader.Open(new Uri("avares://glossover/Glossover.ico"));
+        using var icon = AssetLoader.Open(new Uri("avares://glossover/Glossover.png"));
         Icon = new WindowIcon(icon);
     }
 

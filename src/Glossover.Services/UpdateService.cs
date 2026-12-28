@@ -1,9 +1,8 @@
 using System.Reflection;
-using Glossover.Windows;
 using Velopack;
 using Velopack.Sources;
 
-namespace Glossover.App;
+namespace Glossover.Services;
 
 /// <summary>
 /// Looks for a new version once a day and downloads it. It is installed when the user
@@ -48,8 +47,9 @@ public sealed class UpdateService : IDisposable
     }
 
     /// <summary>Installs the new version and starts it as soon as this process ends.</summary>
-    public void InstallAfterExit() =>
-        _manager.WaitExitThenApplyUpdates(_ready!, silent: true, restart: true, [Autostart.QuietArgument]);
+    /// <param name="argument">Given to the new version.</param>
+    public void InstallAfterExit(string argument) =>
+        _manager.WaitExitThenApplyUpdates(_ready!, silent: true, restart: true, [argument]);
 
     public void Dispose() => _timer.Dispose();
 

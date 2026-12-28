@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "在任何窗口中都有效。也可以在 COSMIC 设置的“键盘”中找到。",
   "SameAsSystem": "与系统相同",
   "StartAtLogin": "登录时启动",
+  "ShowInMenu": "在应用菜单中显示",
   "ReservedBySystem": "系统需要使用这个快捷键。",
   "LiveNeedsWindow": "这里没有窗口",
   "DesktopNotSupported": "不支持此桌面",

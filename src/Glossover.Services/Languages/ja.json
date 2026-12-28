@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "どのウィンドウでも使えます。COSMIC の設定の「キーボード」でも確認できます。",
   "SameAsSystem": "システムと同じ",
   "StartAtLogin": "ログイン時に起動",
+  "ShowInMenu": "アプリメニューに表示",
   "ReservedBySystem": "このショートカットはシステムが使用します。",
   "LiveNeedsWindow": "ここにウィンドウはありません",
   "DesktopNotSupported": "未対応のデスクトップ",

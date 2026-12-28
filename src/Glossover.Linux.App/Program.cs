@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using Avalonia;
+using Velopack;
 
 namespace Glossover.Linux.App;
 
@@ -18,6 +19,9 @@ internal static class Program
 
         command ??= isQuiet ? "" : AppCommand.Panel;
         if (CommandSocket.TrySend(command)) return 0;
+
+        // Installs an update that has been downloaded. Then this call never returns.
+        VelopackApp.Build().Run();
 
         try
         {

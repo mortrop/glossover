@@ -45,6 +45,7 @@
       <Border Classes="line" Margin="0,8,0,4" />
       <Button x:Name="ShortcutsButton" Classes="row" Foreground="{StaticResource AccentText}"
               Content="{x:Static services:Strings.AddShortcuts}" ToolTip.Tip="{x:Static services:Strings.AddShortcutsHelp}" />
+      <Button x:Name="UpdateButton" Classes="row" Foreground="{StaticResource AccentText}" IsVisible="False" />
       <Button x:Name="GlossaryButton" Classes="row" Content="{x:Static services:Strings.Glossary}" />
       <Button x:Name="HistoryButton" Classes="row" Content="{x:Static services:Strings.History}" />
       <Button x:Name="OnlineButton" Classes="row" Content="{x:Static services:Strings.Online}" />

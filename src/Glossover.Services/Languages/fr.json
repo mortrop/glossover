@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "Ils fonctionnent dans toutes les fenêtres. Ils se trouvent aussi dans les paramètres de COSMIC, sous Clavier.",
   "SameAsSystem": "Comme le système",
   "StartAtLogin": "Démarrer à l’ouverture de session",
+  "ShowInMenu": "Afficher dans le menu des applications",
   "ReservedBySystem": "Le système a besoin de ce raccourci.",
   "LiveNeedsWindow": "Aucune fenêtre ici",
   "DesktopNotSupported": "Bureau non pris en charge",

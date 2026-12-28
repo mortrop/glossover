@@ -125,6 +125,19 @@
               </DockPanel>
               <Border Classes="line" />
               <DockPanel Classes="row">
+                <ToggleSwitch x:Name="MenuSwitch" DockPanel.Dock="Right" AutomationProperties.Name="{x:Static services:Strings.ShowInMenu}" />
+                <TextBlock Text="{x:Static services:Strings.ShowInMenu}" />
+              </DockPanel>
+              <Border Classes="line" />
+              <DockPanel Classes="row">
+                <ToggleSwitch x:Name="UpdateSwitch" DockPanel.Dock="Right" AutomationProperties.Name="{x:Static services:Strings.AutoUpdate}" />
+                <StackPanel Margin="0,12">
+                  <TextBlock Text="{x:Static services:Strings.AutoUpdate}" />
+                  <TextBlock Text="{x:Static services:Strings.AutoUpdateHelp}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+              </DockPanel>
+              <Border Classes="line" />
+              <DockPanel Classes="row">
                 <Button DockPanel.Dock="Right" Classes="value" Margin="16,0,0,0" Click="OnGuideClick"
                         Content="{x:Static services:Strings.Guide}" />
                 <StackPanel Margin="0,12">

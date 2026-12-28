@@ -115,6 +115,7 @@
   "AddShortcutsHelp": "모든 창에서 작동합니다. COSMIC 설정의 키보드에서도 볼 수 있습니다.",
   "SameAsSystem": "시스템과 동일",
   "StartAtLogin": "로그인할 때 시작",
+  "ShowInMenu": "앱 메뉴에 표시",
   "ReservedBySystem": "시스템에서 사용하는 단축키입니다.",
   "LiveNeedsWindow": "여기에 창이 없습니다",
   "DesktopNotSupported": "지원되지 않는 데스크톱",

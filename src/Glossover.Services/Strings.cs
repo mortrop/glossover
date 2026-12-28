@@ -155,6 +155,7 @@ public static class Strings
     public static string AddShortcutsHelp => Get();
     public static string SameAsSystem => Get();
     public static string StartAtLogin => Get();
+    public static string ShowInMenu => Get();
     public static string ReservedBySystem => Get();
     public static string LiveNeedsWindow => Get();
     public static string DesktopNotSupported => Get();

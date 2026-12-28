@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Glossover.Linux.App.Controls;
 using Glossover.Linux.Shortcuts;
 using Glossover.Services;
@@ -63,6 +64,10 @@ public sealed partial class SettingsWindow : GlassWindow
         Heading.Details = $"Glossover {typeof(SettingsWindow).Assembly.GetName().Version!.ToString(3)}";
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
         AutostartSwitch.IsCheckedChanged += (_, _) => Autostart.IsEnabled = AutostartSwitch.IsChecked == true;
+        MenuSwitch.IsChecked = AppMenu.IsAdded;
+        MenuSwitch.IsCheckedChanged += (_, _) => ShowInMenu(MenuSwitch.IsChecked == true);
+        UpdateSwitch.IsChecked = settings.ChecksForUpdates;
+        UpdateSwitch.IsCheckedChanged += (_, _) => Change(_settings with { ChecksForUpdates = UpdateSwitch.IsChecked == true });
     }
 
     /// <summary>Raised with the new settings after every change.</summary>
@@ -92,6 +97,18 @@ public sealed partial class SettingsWindow : GlassWindow
             $"{RuntimeInformation.OSDescription}, {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")}",
             Screens.All.Select(screen => (screen.Bounds.Width, screen.Bounds.Height)),
             RenderScaling)));
+
+    private static void ShowInMenu(bool isShown)
+    {
+        if (!isShown)
+        {
+            AppMenu.Remove();
+            return;
+        }
+
+        using var icon = AssetLoader.Open(new Uri("avares://glossover/Glossover.png"));
+        AppMenu.Add(icon);
+    }
 
     private static void OpenInBrowser(string address) =>
         Process.Start(new ProcessStartInfo("xdg-open", [address]))?.Dispose();

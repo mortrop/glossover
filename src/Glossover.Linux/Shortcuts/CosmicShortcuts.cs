@@ -22,7 +22,7 @@ public sealed partial class CosmicShortcuts(string? path = null, string? systemP
     private const string Prefix = "Glossover: ";
     private const string Folder = "cosmic/com.system76.CosmicSettings.Shortcuts/v1";
 
-    private readonly string _path = path ?? Path.Combine(ConfigFolder.Path, Folder, "custom");
+    private readonly string _path = path ?? Path.Combine(UserFolders.Config, Folder, "custom");
     private readonly string _systemPath = systemPath ?? Path.Combine("/usr/share", Folder, "defaults");
 
     public static bool IsUsed =>

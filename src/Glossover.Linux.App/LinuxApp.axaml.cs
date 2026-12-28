@@ -42,6 +42,7 @@ public sealed partial class LinuxApp : Application
     private TranslationService _translation = null!;
     private ReplyTranslator _replies = null!;
     private AppProfiles _profiles = null!;
+    private UpdateService _updates = null!;
     private TrayIcon _icon = null!;
     private bool _usesShortcuts;
 
@@ -118,6 +119,9 @@ public sealed partial class LinuxApp : Application
         if (_desktop is not null)
             _desktop.ForegroundChanged += () => Dispatcher.UIThread.Post(StartInRememberedApp);
 
+        _updates = new UpdateService { IsEnabled = _settings.ChecksForUpdates };
+        _updates.Ready += () => Dispatcher.UIThread.Post(OfferUpdate);
+
         ShowIcon();
         Prepare();
         NetworkChange.NetworkAvailabilityChanged += (_, e) => Dispatcher.UIThread.Post(() =>
@@ -134,6 +138,7 @@ public sealed partial class LinuxApp : Application
     {
         _live?.Close();
         _icon.Dispose();
+        _updates.Dispose();
         _desktop?.Dispose();
         _translation.Dispose();
         _replies.Dispose();
@@ -150,7 +155,7 @@ public sealed partial class LinuxApp : Application
             return item;
         }
 
-        using var picture = AssetLoader.Open(new Uri("avares://glossover/Glossover.ico"));
+        using var picture = AssetLoader.Open(new Uri("avares://glossover/Glossover.png"));
         _icon ??= new TrayIcon { Icon = new WindowIcon(picture), ToolTipText = "Glossover" };
 
         // Some desktops open the menu also with the left button
@@ -461,6 +466,12 @@ public sealed partial class LinuxApp : Application
         PauseLiveUnder(_panel);
         _panel.Show();
         _panel.Activate();
+        OfferUpdate();
+    }
+
+    private void OfferUpdate()
+    {
+        if (_updates.ReadyVersion is { } version) _panel?.OfferUpdate(version);
     }
 
     private void Run(PanelAction action)
@@ -473,6 +484,10 @@ public sealed partial class LinuxApp : Application
             case PanelAction.AddShortcuts:
                 SwitchShortcuts(true);
                 TogglePanel();
+                break;
+            case PanelAction.Update:
+                _updates.InstallAfterExit(Autostart.QuietArgument);
+                Quit();
                 break;
             case PanelAction.OpenGlossary:
                 var (from, to) = (_translation.Resolve(Languages.From), Languages.To);
@@ -599,6 +614,7 @@ public sealed partial class LinuxApp : Application
             Prepare();
         }
 
+        _updates.IsEnabled = settings.ChecksForUpdates;
         ShowLiveShortcuts();
         if (_live is not null) _live.Look = settings.Look;
         if (settings.IsAccurate != previous.IsAccurate)

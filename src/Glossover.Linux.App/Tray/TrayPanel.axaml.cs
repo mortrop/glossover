@@ -11,6 +11,7 @@ public enum PanelAction
     TranslateLive,
     Reply,
     AddShortcuts,
+    Update,
     OpenGlossary,
     OpenHistory,
     OpenOnline,
@@ -53,6 +54,7 @@ public sealed partial class TrayPanel : GlassWindow
         SetUp(LiveButton, PanelAction.TranslateLive);
         SetUp(ReplyButton, PanelAction.Reply);
         SetUp(ShortcutsButton, PanelAction.AddShortcuts);
+        SetUp(UpdateButton, PanelAction.Update);
         SetUp(GlossaryButton, PanelAction.OpenGlossary);
         SetUp(HistoryButton, PanelAction.OpenHistory);
         SetUp(OnlineButton, PanelAction.OpenOnline);
@@ -71,6 +73,12 @@ public sealed partial class TrayPanel : GlassWindow
 
     /// <summary>Raised after the panel has closed.</summary>
     public event Action<PanelAction>? Chosen;
+
+    public void OfferUpdate(string version)
+    {
+        UpdateButton.Content = Strings.InstallUpdate(version);
+        UpdateButton.IsVisible = true;
+    }
 
     public void ShowStatus(string status) => Status.Text = status;
 
