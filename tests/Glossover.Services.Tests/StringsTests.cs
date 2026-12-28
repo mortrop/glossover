@@ -2,9 +2,8 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Glossover.App.Services;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed partial class StringsTests
 {

@@ -2,7 +2,7 @@ using Glossover.Core.Translation;
 using Glossover.Engines.Models;
 using Glossover.Engines.Translation;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>
 /// Translates what the user writes. It works in the opposite direction than the screen,

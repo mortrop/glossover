@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>Keeps an object in a readable file.</summary>
 internal static class JsonFile

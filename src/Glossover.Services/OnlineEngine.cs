@@ -1,7 +1,7 @@
 using Glossover.Core.Translation;
 using Glossover.Engines.Translation;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>Something that the user still has to enter.</summary>
 public enum OnlineGap

@@ -1,7 +1,6 @@
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed class AppProfilesTests : IDisposable
 {

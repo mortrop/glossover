@@ -4,8 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using Glossover.App.Controls;
-using Glossover.App.Services;
 using Glossover.Core.Translation;
+using Glossover.Services;
 
 namespace Glossover.App.Preferences;
 

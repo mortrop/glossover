@@ -5,9 +5,8 @@ using Glossover.Core.Translation;
 using Glossover.Engines.Models;
 using Glossover.Engines.Ocr;
 using Glossover.Engines.Translation;
-using Glossover.Windows;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>
 /// Loads the engines for the chosen languages. Frees their memory when nobody uses them
@@ -20,8 +19,9 @@ public sealed class TranslationService : IDisposable
 
     private const string FirstGuess = "en";
 
-    // The error code of Windows
-    private const int DiskFull = unchecked((int)0x80070070);
+    // The error codes of Windows and Linux
+    private const int WindowsDiskFull = unchecked((int)0x80070070);
+    private const int LinuxDiskFull = 28;
 
     private readonly TimeSpan _idleTime;
     private readonly Timer _idleTimer;
@@ -38,11 +38,16 @@ public sealed class TranslationService : IDisposable
     private (string From, string To) _loaded;
     private string _status = "";
 
-    public TranslationService(string modelsFolder, TimeSpan idleTime, GlossaryStore glossaries, OnlineEngine online)
+    public TranslationService(
+        string modelsFolder,
+        TimeSpan idleTime,
+        GlossaryStore glossaries,
+        OnlineEngine online,
+        Func<string, IReadOnlyList<string>> detectLanguage)
     {
         _glossaries = glossaries;
         _online = online;
-        _follower = new LanguageFollower(LanguageDetector.Detect, CanTranslate, FirstGuess);
+        _follower = new LanguageFollower(detectLanguage, CanTranslate, FirstGuess);
         _store = new ModelStore(modelsFolder, new HttpClient());
         _idleTime = idleTime;
         _idleTimer = new Timer(_ => UnloadIfFree());
@@ -191,7 +196,7 @@ public sealed class TranslationService : IDisposable
     {
         HttpRequestException => Strings.Offline,
         NotSupportedException => Strings.NotSupported,
-        IOException { HResult: DiskFull } => Strings.DiskFull,
+        IOException { HResult: WindowsDiskFull or LinuxDiskFull } => Strings.DiskFull,
         _ => Strings.Failed,
     });
 

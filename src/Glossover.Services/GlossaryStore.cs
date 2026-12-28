@@ -1,7 +1,7 @@
 using System.Text;
 using Glossover.Core.Translation;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>Keeps the user's glossaries, one CSV file for each pair of languages.</summary>
 public sealed class GlossaryStore(string? folder = null)

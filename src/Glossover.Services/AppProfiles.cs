@@ -1,6 +1,6 @@
 using Glossover.Core.Imaging;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>How to translate one program when it opens.</summary>
 /// <param name="App">Full path of the program. Many games share a file name like Game.exe.</param>

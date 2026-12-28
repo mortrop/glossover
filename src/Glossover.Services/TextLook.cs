@@ -1,7 +1,7 @@
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 public enum LookColors
 {

@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
-using Glossover.App.Services;
+using Glossover.Services;
 
 namespace Glossover.App.Controls;
 

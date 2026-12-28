@@ -1,9 +1,8 @@
 using System.Net;
 using System.Net.Http;
 using System.Text;
-using Glossover.App.Services;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed class OnlineEngineTests : IDisposable
 {

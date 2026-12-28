@@ -1,8 +1,7 @@
 using System.Text;
-using Glossover.App.Services;
 using Glossover.Core.Translation;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed class GlossaryStoreTests : IDisposable
 {

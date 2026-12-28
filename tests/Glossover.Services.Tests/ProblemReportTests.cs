@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
-using Glossover.App.Services;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed partial class ProblemReportTests
 {
@@ -10,8 +9,8 @@ public sealed partial class ProblemReportTests
     {
         Assert.Equal(
             "Windows 11 (26100), 2560×1440 + 1920×1080, 125%",
-            ProblemReport.Describe(26100, [(2560, 1440), (1920, 1080)], 1.25));
-        Assert.StartsWith("Windows 10 (19045)", ProblemReport.Describe(19045, [(1920, 1080)], 1), StringComparison.Ordinal);
+            ProblemReport.Describe(ProblemReport.WindowsName(26100), [(2560, 1440), (1920, 1080)], 1.25));
+        Assert.StartsWith("Windows 10 (19045)", ProblemReport.WindowsName(19045), StringComparison.Ordinal);
     }
 
     [Fact]

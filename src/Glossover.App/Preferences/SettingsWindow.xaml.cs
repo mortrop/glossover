@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Glossover.App.Controls;
-using Glossover.App.Services;
+using Glossover.Services;
 using Glossover.Windows;
 
 namespace Glossover.App.Preferences;
@@ -89,7 +89,10 @@ public partial class SettingsWindow : GlassWindow
     private void OnGuideClick(object sender, RoutedEventArgs e) => OpenInBrowser(Strings.HelpAddress);
 
     private void OnReportClick(object sender, RoutedEventArgs e) =>
-        OpenInBrowser(ProblemReport.Address(_settings, VisualTreeHelper.GetDpi(this).DpiScaleX));
+        OpenInBrowser(ProblemReport.Address(_settings, ProblemReport.Describe(
+            ProblemReport.WindowsName(Environment.OSVersion.Version.Build),
+            System.Windows.Forms.Screen.AllScreens.Select(screen => (screen.Bounds.Width, screen.Bounds.Height)),
+            VisualTreeHelper.GetDpi(this).DpiScaleX)));
 
     private static void OpenInBrowser(string address) =>
         Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();

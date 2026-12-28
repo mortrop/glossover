@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Glossover.App.Services;
-using Glossover.Windows;
+using Glossover.Core.Input;
+using Glossover.Services;
 
 namespace Glossover.App.Preferences;
 
@@ -63,7 +63,9 @@ public sealed class ShortcutBox : Button
         }
 
         var isRemoved = modifiers == HotkeyModifiers.None && key is Key.Delete or Key.Back;
-        Entered?.Invoke(isRemoved ? null : new Shortcut(modifiers, key));
+        var code = (HotkeyKey)KeyInterop.VirtualKeyFromKey(key);
+        if (!Enum.IsDefined(code)) return;
+        Entered?.Invoke(isRemoved ? null : new Shortcut(modifiers, code));
         SetRecording(false);
     }
 

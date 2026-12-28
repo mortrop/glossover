@@ -1,6 +1,5 @@
-using Glossover.App.Services;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public sealed class SettingsTests : IDisposable
 {
@@ -111,7 +110,9 @@ public sealed class SettingsTests : IDisposable
     {
         var path = Path.Combine(_folder, "settings.json");
         new Settings { From = "ja" }.Save(path);
-        using var other = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        // Something is in the way of the new file
+        Directory.CreateDirectory(path + ".new");
 
         new Settings { From = "ko" }.Save(path);
 

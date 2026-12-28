@@ -3,7 +3,7 @@ using Glossover.Windows;
 using Velopack;
 using Velopack.Sources;
 
-namespace Glossover.App.Services;
+namespace Glossover.App;
 
 /// <summary>
 /// Looks for a new version once a day and downloads it. It is installed when the user

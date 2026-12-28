@@ -6,10 +6,10 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using Glossover.App.Controls;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Translation;
+using Glossover.Services;
 
 namespace Glossover.App.Snapshot;
 

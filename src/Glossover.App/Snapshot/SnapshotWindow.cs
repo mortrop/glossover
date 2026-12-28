@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Translation;
+using Glossover.Services;
 using Glossover.Windows;
 
 namespace Glossover.App.Snapshot;

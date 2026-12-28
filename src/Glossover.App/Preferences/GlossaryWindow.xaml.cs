@@ -2,8 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Glossover.App.Controls;
-using Glossover.App.Services;
 using Glossover.Core.Translation;
+using Glossover.Services;
 using Microsoft.Win32;
 
 namespace Glossover.App.Preferences;

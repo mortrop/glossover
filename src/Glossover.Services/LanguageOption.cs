@@ -2,7 +2,7 @@ using System.Globalization;
 using Glossover.Engines.Ocr;
 using Glossover.Engines.Translation;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>A language to choose from a list, under its own name.</summary>
 public sealed record LanguageOption(string Code, string Name)

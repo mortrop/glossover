@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Glossover.App.Controls;
-using Glossover.App.Services;
+using Glossover.Services;
 
 namespace Glossover.App.Tutorial;
 

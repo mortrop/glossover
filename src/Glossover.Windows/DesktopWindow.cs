@@ -1,12 +1,13 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Glossover.Core.Imaging;
+using Glossover.Core.Screen;
 using static Glossover.Windows.NativeMethods;
 
 namespace Glossover.Windows;
 
 /// <summary>A window of another program.</summary>
-public sealed class DesktopWindow : IEquatable<DesktopWindow>
+public sealed class DesktopWindow : IAppWindow, IEquatable<DesktopWindow>
 {
     private const int FrameBounds = 9;
     private const int Cloaked = 14;

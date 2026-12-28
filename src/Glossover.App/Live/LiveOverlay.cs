@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
-using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
+using Glossover.Services;
 
 namespace Glossover.App.Live;
 

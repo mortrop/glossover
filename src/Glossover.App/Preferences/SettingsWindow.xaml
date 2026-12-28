@@ -3,7 +3,7 @@
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:controls="clr-namespace:Glossover.App.Controls"
                       xmlns:local="clr-namespace:Glossover.App.Preferences"
-                      xmlns:services="clr-namespace:Glossover.App.Services"
+                      xmlns:services="clr-namespace:Glossover.Services;assembly=Glossover.Services"
                       Title="{x:Static services:Strings.Settings}">
     <!-- The margin leaves room for the shadow -->
     <Grid Margin="24" Width="480">

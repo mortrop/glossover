@@ -1,8 +1,6 @@
-using System.Windows.Input;
-using Glossover.App.Services;
-using Glossover.Windows;
+using Glossover.Core.Input;
 
-namespace Glossover.App.Tests;
+namespace Glossover.Services.Tests;
 
 public class ShortcutTests
 {
@@ -35,5 +33,5 @@ public class ShortcutTests
 
     [Fact]
     public void Default_is_the_letter_Q_with_Alt() =>
-        Assert.Equal(new Shortcut(HotkeyModifiers.Alt, Key.Q), new Settings().AreaShortcut);
+        Assert.Equal(new Shortcut(HotkeyModifiers.Alt, HotkeyKey.Q), new Settings().AreaShortcut);
 }

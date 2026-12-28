@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Glossover.App.Controls;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
+using Glossover.Services;
 
 namespace Glossover.App.Snapshot;
 

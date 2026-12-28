@@ -42,7 +42,7 @@ name in `src/content/docs/pl`. The site is published after a change reaches `mai
 - Run `dotnet format` first. The build treats warnings as errors.
 - Start the title with `feat:`, `fix:`, `perf:`, `docs:`, `test:`, `ci:` or
   `chore:`. It becomes the commit message on `main`.
-- Texts in the interface are in `src/Glossover.App/Languages`, one file for each
+- Texts in the interface are in `src/Glossover.Services/Languages`, one file for each
   language. See below.
 - For a larger change, open an issue first, so that nobody works in vain.
 
@@ -61,7 +61,7 @@ A release is a tag such as `v1.1.0`. Its version is in `Directory.Build.props`, 
 
 ## Translating the app
 
-Every file in `src/Glossover.App/Languages` holds the texts in one language, for example
+Every file in `src/Glossover.Services/Languages` holds the texts in one language, for example
 `de.json`. English and Polish are kept by the author. The other languages have not been
 checked by native speakers yet, so corrections are very welcome.
 

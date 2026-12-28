@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Glossover.Engines.Translation;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>What the user entered for one service.</summary>
 /// <param name="Address">Beginning of the address of the service.</param>
@@ -22,8 +22,8 @@ public sealed record OnlineAccount(string Address, string Model, string? Protect
         if (ProtectedKey is null || Uri is not { } address) return null;
         try
         {
-            return Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                Convert.FromBase64String(ProtectedKey), PurposeOf(address), DataProtectionScope.CurrentUser));
+            return Encoding.UTF8.GetString(KeyProtection.Unprotect(
+                Convert.FromBase64String(ProtectedKey), PurposeOf(address)));
         }
         catch (Exception e) when (e is CryptographicException or FormatException)
         {
@@ -35,8 +35,8 @@ public sealed record OnlineAccount(string Address, string Model, string? Protect
     public OnlineAccount WithKey(string key) => this with
     {
         ProtectedKey = key.Trim() is { Length: > 0 } text && Uri is { } address
-            ? Convert.ToBase64String(ProtectedData.Protect(
-                Encoding.UTF8.GetBytes(text), PurposeOf(address), DataProtectionScope.CurrentUser))
+            ? Convert.ToBase64String(KeyProtection.Protect(
+                Encoding.UTF8.GetBytes(text), PurposeOf(address)))
             : null,
     };
 

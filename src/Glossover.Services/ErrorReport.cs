@@ -1,12 +1,12 @@
 using System.Reflection;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>
 /// Leaves a note about what has closed the app, so that the user can attach it to a report.
 /// It contains no texts from the screen.
 /// </summary>
-internal static class ErrorReport
+public static class ErrorReport
 {
     private static readonly string FilePath = Path.Combine(Settings.DefaultFolder, "error.txt");
 

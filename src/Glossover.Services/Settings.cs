@@ -1,20 +1,19 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
-using System.Windows.Input;
+using Glossover.Core.Input;
 using Glossover.Engines.Translation;
-using Glossover.Windows;
 
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>What the user chose, kept in a JSON file.</summary>
 public sealed record Settings
 {
     private const double MaxTextSize = 2;
 
-    internal static readonly string DefaultFolder = FolderFor(AppContext.BaseDirectory);
+    public static readonly string DefaultFolder = FolderFor(AppContext.BaseDirectory);
 
     private static readonly string DefaultPath = Path.Combine(DefaultFolder, "settings.json");
-    internal static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
+    public static readonly string DefaultModelsFolder = Path.Combine(DefaultFolder, "models");
 
     public string From { get; init; } = "en";
 
@@ -23,17 +22,17 @@ public sealed record Settings
     /// <summary>Language of the interface, for example "pl". Null means the one of Windows.</summary>
     public string? InterfaceLanguage { get; init; }
 
-    public Shortcut? AreaShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.Q);
+    public Shortcut? AreaShortcut { get; init; } = new(HotkeyModifiers.Alt, HotkeyKey.Q);
 
     /// <summary>Translates the last area once more, for example the next page of a dialogue.</summary>
-    public Shortcut? AgainShortcut { get; init; } = new(HotkeyModifiers.Alt | HotkeyModifiers.Shift, Key.Q);
+    public Shortcut? AgainShortcut { get; init; } = new(HotkeyModifiers.Alt | HotkeyModifiers.Shift, HotkeyKey.Q);
 
-    public Shortcut? LiveShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.W);
+    public Shortcut? LiveShortcut { get; init; } = new(HotkeyModifiers.Alt, HotkeyKey.W);
 
     /// <summary>Switches between the live translation and the original, or shows the original while it is held.</summary>
-    public Shortcut? OriginalShortcut { get; init; } = new(HotkeyModifiers.Alt | HotkeyModifiers.Shift, Key.W);
+    public Shortcut? OriginalShortcut { get; init; } = new(HotkeyModifiers.Alt | HotkeyModifiers.Shift, HotkeyKey.W);
 
-    public Shortcut? ReplyShortcut { get; init; } = new(HotkeyModifiers.Alt, Key.E);
+    public Shortcut? ReplyShortcut { get; init; } = new(HotkeyModifiers.Alt, HotkeyKey.E);
 
     /// <summary>Use the larger text recognition model.</summary>
     public bool IsAccurate { get; init; }

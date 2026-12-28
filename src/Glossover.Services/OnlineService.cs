@@ -1,4 +1,4 @@
-namespace Glossover.App.Services;
+namespace Glossover.Services;
 
 /// <summary>A place where texts can be translated online.</summary>
 /// <param name="Name">Name to show to the user. It also identifies the service in the settings.</param>
