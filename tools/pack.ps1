@@ -33,8 +33,9 @@ $download = @"
 |---|---|
 | **[Installer]($files/Glossover.App-win-Setup.exe)** | Most people. Adds Glossover to the Start menu. |
 | **[ZIP, without installing]($files/Glossover.App-win-Portable.zip)** | Unpack it anywhere and open ``Glossover.exe``. Settings stay in the same folder. |
+| **[AppImage for Linux]($files/Glossover.App.AppImage)** | COSMIC desktop. Allow the file to be started as a program and open it. |
 
-Both update themselves. They are not signed yet, so Windows may warn about an unknown publisher:
+All of them update themselves. They are not signed yet, so Windows may warn about an unknown publisher:
 choose **More info** and then **Run anyway**. The other files below are for the updates.
 "@
 [IO.File]::WriteAllText((Join-Path (Get-Location) $notes), "$download`n`n$($section.Groups[1].Value.Trim())")

@@ -4,6 +4,7 @@
     <Project Path="src/Glossover.Core/Glossover.Core.csproj" />
     <Project Path="src/Glossover.Engines/Glossover.Engines.csproj" />
     <Project Path="src/Glossover.Linux.App/Glossover.Linux.App.csproj" />
+    <Project Path="src/Glossover.Linux.Launcher/Glossover.Linux.Launcher.csproj" />
     <Project Path="src/Glossover.Linux/Glossover.Linux.csproj" />
     <Project Path="src/Glossover.Services/Glossover.Services.csproj" />
     <Project Path="src/Glossover.Windows/Glossover.Windows.csproj" />
