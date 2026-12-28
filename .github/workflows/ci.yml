@@ -33,3 +33,24 @@ jobs:
       - run: dotnet format --no-restore --verify-no-changes
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release
+
+  # The parts that both systems share, and the app for Linux
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GLOSSOVER_MODELS: ${{ github.workspace }}/models
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: models-${{ hashFiles('src/Glossover.Engines/**/*Models.cs') }}
+      - run: dotnet test --project tests/Glossover.Core.Tests -c Release
+      - run: dotnet test --project tests/Glossover.Services.Tests -c Release
+      - run: dotnet test --project tests/Glossover.Engines.Tests -c Release
