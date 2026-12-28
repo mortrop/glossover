@@ -16,6 +16,9 @@ public abstract class OverlayWindow : Window
 
     private IDisposable? _borrowed;
 
+    // A closed window does not know its number any more
+    private nint _keyboardUser;
+
     protected OverlayWindow()
     {
         WindowDecorations = WindowDecorations.None;
@@ -53,16 +56,17 @@ public abstract class OverlayWindow : Window
     {
         base.OnClosed(e);
         _borrowed?.Dispose();
-        if (KeyboardOwners.Remove(Handle, out var owner)) XWindow.Focus(owner);
+        if (KeyboardOwners.Remove(_keyboardUser, out var owner)) XWindow.Focus(owner);
     }
 
     /// <summary>Gives the keyboard to this window until it is closed.</summary>
     protected void TakeKeyboard(IDesktop desktop)
     {
         if (Handle == 0) return;
-        var previous = XWindow.Focus(Handle);
+        _keyboardUser = Handle;
+        var previous = XWindow.Focus(_keyboardUser);
         var owner = KeyboardOwners.GetValueOrDefault(previous, previous);
-        if (KeyboardOwners.TryAdd(Handle, owner) && !XWindow.IsWindow(owner)) _borrowed = desktop.BorrowKeyboard();
+        if (KeyboardOwners.TryAdd(_keyboardUser, owner) && !XWindow.IsWindow(owner)) _borrowed = desktop.BorrowKeyboard();
     }
 
     protected void MoveTo(int x, int y) => Position = new PixelPoint(x, y);
