@@ -36,7 +36,7 @@ public sealed partial class LinuxApp : Application
     private readonly string _firstCommand;
     private readonly GlossaryStore _glossaries = new();
     private readonly TranslationHistory _history = new(TimeProvider.System);
-    private readonly CosmicShortcuts _shortcuts = new();
+    private readonly IDesktopShortcuts? _shortcuts = Desktop.FindShortcuts();
     private Settings _settings = new();
     private IDesktop? _desktop;
     private OnlineEngine _online = null!;
@@ -77,7 +77,7 @@ public sealed partial class LinuxApp : Application
         (_commands, _firstCommand) = (commands, firstCommand);
 
     // Whether shortcuts work, or null when this desktop has none for programs
-    private bool? ShortcutState => CosmicShortcuts.IsUsed ? _usesShortcuts : null;
+    private bool? ShortcutState => _shortcuts is null ? null : _usesShortcuts;
 
     private (string From, string To) Languages =>
         _live is null ? (_settings.From, _settings.To) : _liveLanguages;
@@ -93,8 +93,9 @@ public sealed partial class LinuxApp : Application
 
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
+        Strings.Desktop = CurrentDesktop.Name;
         _status = Strings.Loading;
-        _usesShortcuts = CosmicShortcuts.IsUsed && _shortcuts.AreAdded;
+        _usesShortcuts = _shortcuts?.AreAdded == true;
 
         // The app may have been moved since the last start
         if (_usesShortcuts) AddShortcuts();
@@ -205,13 +206,13 @@ public sealed partial class LinuxApp : Application
             (_settings.OriginalShortcut, Strings.LiveOriginal, AppCommand.Original),
             (_settings.ReplyShortcut, Strings.Reply, AppCommand.Reply),
         };
-        return _shortcuts.Set([.. wanted.Where(one => one.Keys is not null).Select(one =>
-            new DesktopShortcut(one.Keys!.Modifiers, one.Keys.Key, one.Name, AppCommand.With(one.Command)))]);
+        return _shortcuts?.Set([.. wanted.Where(one => one.Keys is not null).Select(one =>
+            new DesktopShortcut(one.Keys!.Modifiers, one.Keys.Key, one.Name, one.Command))]) == true;
     }
 
     private void SwitchShortcuts(bool isOn)
     {
-        var isDone = isOn ? AddShortcuts() : _shortcuts.Set([]);
+        var isDone = isOn ? AddShortcuts() : _shortcuts?.Set([]) == true;
         if (isDone) _usesShortcuts = isOn;
         else ShowStatus(Strings.FileFailed);
         ShowLiveShortcuts();
@@ -636,7 +637,7 @@ public sealed partial class LinuxApp : Application
             window.RecordingChanged += isRecording =>
             {
                 if (!_usesShortcuts) return;
-                if (isRecording) _shortcuts.Set([]);
+                if (isRecording) _shortcuts?.Set([]);
                 else AddShortcuts();
             };
             window.Changed += ApplySettings;

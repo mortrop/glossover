@@ -13,7 +13,17 @@ public static unsafe partial class XWindow
     // The connection of the interface library cannot be used from here
     private static readonly Lazy<nint> Connection = new(() => OpenDisplay(0));
 
-    private static nint _focused;
+    private static nint _keyboardUser;
+
+    /// <summary>The window with the keyboard.</summary>
+    public static nint Focused
+    {
+        get
+        {
+            _ = GetInputFocus(Display, out var window, out _);
+            return window;
+        }
+    }
 
     private static nint Display => Connection.Value;
 
@@ -44,10 +54,10 @@ public static unsafe partial class XWindow
     public static nint Focus(nint window)
     {
         const int revertToPointerRoot = 1;
-        _ = GetInputFocus(Display, out var previous, out _);
+        var previous = Focused;
         _ = SetInputFocus(Display, window, revertToPointerRoot, 0);
         _ = Sync(Display, 0);
-        _focused = window;
+        _keyboardUser = window;
         return previous;
     }
 
@@ -64,7 +74,7 @@ public static unsafe partial class XWindow
     public static void SendKey(uint key, uint state, bool isPressed)
     {
         const int press = 2, release = 3, firstKey = 8;
-        var window = _focused;
+        var window = _keyboardUser;
         if (!IsWindow(window)) return;
         var message = new KeyMessage
         {

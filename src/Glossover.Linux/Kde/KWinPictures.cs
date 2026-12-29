@@ -10,28 +10,13 @@ internal sealed partial class KWinPictures : IDisposable
 {
     private const string Service = "org.kde.KWin";
     private const string Interface = "org.kde.KWin.ScreenShot2";
-    private static readonly TimeSpan AnswerTime = TimeSpan.FromSeconds(3);
 
     private readonly DBusConnection _bus;
 
     private KWinPictures(DBusConnection bus) => _bus = bus;
 
     /// <summary>Returns null when D-Bus does not work.</summary>
-    public static KWinPictures? TryOpen()
-    {
-        if (DBusAddress.Session is not { } address) return null;
-        var bus = new DBusConnection(address);
-        try
-        {
-            bus.ConnectAsync().AsTask().Wait(AnswerTime);
-            return new KWinPictures(bus);
-        }
-        catch (AggregateException)
-        {
-            bus.Dispose();
-            return null;
-        }
-    }
+    public static KWinPictures? TryOpen() => SessionBus.TryOpen() is { } bus ? new KWinPictures(bus) : null;
 
     public ImageFrame? TakeMonitor(string name) => Take("CaptureScreen", name);
 
@@ -44,9 +29,9 @@ internal sealed partial class KWinPictures : IDisposable
     {
         try
         {
-            return TakeAsync(method, name).WaitAsync(AnswerTime).GetAwaiter().GetResult();
+            return TakeAsync(method, name).WaitAsync(SessionBus.AnswerTime).GetAwaiter().GetResult();
         }
-        catch (Exception e) when (e is DBusErrorReplyException or DBusConnectionException or TimeoutException or IOException)
+        catch (Exception e) when (SessionBus.IsProblem(e))
         {
             return null;
         }

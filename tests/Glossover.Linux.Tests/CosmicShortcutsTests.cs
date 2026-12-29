@@ -22,7 +22,7 @@ public sealed class CosmicShortcutsTests : IDisposable
         }
         """;
 
-    private static readonly DesktopShortcut Area = new(HotkeyModifiers.Alt, HotkeyKey.Q, "Translate", "/opt/glossover area");
+    private static readonly DesktopShortcut Area = new(HotkeyModifiers.Alt, HotkeyKey.Q, "Translate", AppCommand.Area);
 
     private readonly string _folder = Directory.CreateTempSubdirectory("glossover-").FullName;
 
@@ -45,7 +45,7 @@ public sealed class CosmicShortcutsTests : IDisposable
         Assert.Contains("""description: Some("Record, \"now\" {("),""", text, StringComparison.Ordinal);
         Assert.Contains("""Spawn("/usr/bin/record --now")""", text, StringComparison.Ordinal);
         Assert.Contains("): Disable,", text, StringComparison.Ordinal);
-        Assert.Contains("""Spawn("/opt/glossover area")""", text, StringComparison.Ordinal);
+        Assert.Contains($"Spawn(\"{AppCommand.With(AppCommand.Area)}\")", text, StringComparison.Ordinal);
 
         Assert.True(Shortcuts.Set([]));
         Assert.False(Shortcuts.AreAdded);

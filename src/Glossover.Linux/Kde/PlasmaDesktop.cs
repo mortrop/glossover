@@ -89,7 +89,7 @@ internal sealed class PlasmaDesktop : IDesktop
     /// <param name="ownApp">The name by which KWin knows windows of this app.</param>
     public static PlasmaDesktop? TryCreate(string ownApp)
     {
-        if (!IsUsed) return null;
+        if (!CurrentDesktop.IsPlasma) return null;
         var permission = PlasmaPermission.Ask();
         var connection = permission.WaitFor(WindowList);
         if (connection is not null && KWinPictures.TryOpen() is { } pictures)
@@ -143,9 +143,6 @@ internal sealed class PlasmaDesktop : IDesktop
                 .OfType<PlasmaWindow>().Where(other => other != window && IsForeign(other) && other.IsShown)];
         }
     }
-
-    private static bool IsUsed =>
-        Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")?.Contains("KDE", StringComparison.OrdinalIgnoreCase) == true;
 
     private bool IsForeign(PlasmaWindow window) => window.AppId != _ownApp;
 

@@ -14,15 +14,15 @@ namespace Glossover.Linux.App.Preferences;
 /// <summary>All settings except the languages, which are in the tray panel. Changes work at once.</summary>
 public sealed partial class SettingsWindow : GlassWindow
 {
-    private readonly CosmicShortcuts _shortcuts;
+    private readonly IDesktopShortcuts? _shortcuts;
     private readonly AppProfiles _profiles;
     private Settings _settings;
 
     /// <param name="settings">Current settings.</param>
-    /// <param name="shortcuts">Shortcuts of the desktop.</param>
+    /// <param name="shortcuts">Shortcuts of the desktop, or null when it has none for programs.</param>
     /// <param name="usesShortcuts">Whether the user has added the ones of this app.</param>
     /// <param name="profiles">Remembered programs.</param>
-    public SettingsWindow(Settings settings, CosmicShortcuts shortcuts, bool usesShortcuts, AppProfiles profiles)
+    public SettingsWindow(Settings settings, IDesktopShortcuts? shortcuts, bool usesShortcuts, AppProfiles profiles)
     {
         InitializeComponent();
         _settings = settings;
@@ -32,7 +32,7 @@ public sealed partial class SettingsWindow : GlassWindow
         Closed += (_, _) => _profiles.Changed -= ShowApps;
         ShowApps();
 
-        ShortcutsSwitch.IsEnabled = CosmicShortcuts.IsUsed;
+        ShortcutsSwitch.IsEnabled = shortcuts is not null;
         ShortcutsSwitch.IsChecked = usesShortcuts;
         ShortcutsSwitch.IsCheckedChanged += (_, _) => ShortcutsSwitched?.Invoke(ShortcutsSwitch.IsChecked == true);
         SetUp(AreaBox, settings.AreaShortcut, shortcut => _settings with { AreaShortcut = shortcut });
@@ -159,7 +159,7 @@ public sealed partial class SettingsWindow : GlassWindow
             ShortcutProblem.NeedsModifier => Strings.NeedsModifier,
             ShortcutProblem.Reserved => Strings.ReservedBySystem,
             _ when others.Contains(shortcut) => Strings.UsedTwice,
-            _ when _shortcuts.IsTaken(shortcut.Modifiers, shortcut.Key) => Strings.Taken,
+            _ when _shortcuts?.IsTaken(shortcut.Modifiers, shortcut.Key) == true => Strings.Taken,
             _ => null,
         };
 

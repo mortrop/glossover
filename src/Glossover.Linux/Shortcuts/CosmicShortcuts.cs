@@ -4,20 +4,13 @@ using Glossover.Core.Input;
 
 namespace Glossover.Linux.Shortcuts;
 
-/// <summary>A combination of keys that starts a program.</summary>
-/// <param name="Modifiers">Keys to hold.</param>
-/// <param name="Key">The main key.</param>
-/// <param name="Name">Shown in the settings of the desktop.</param>
-/// <param name="Command">What to start.</param>
-public sealed record DesktopShortcut(HotkeyModifiers Modifiers, HotkeyKey Key, string Name, string Command);
-
 /// <summary>
 /// Shortcuts in the settings of COSMIC. Programs cannot ask COSMIC for shortcuts of their own yet,
 /// so they are added to the list that the user can also edit under Keyboard → Custom shortcuts.
 /// </summary>
 /// <param name="path">The list of the user.</param>
 /// <param name="systemPath">The shortcuts that COSMIC has from the beginning.</param>
-public sealed partial class CosmicShortcuts(string? path = null, string? systemPath = null)
+public sealed partial class CosmicShortcuts(string? path = null, string? systemPath = null) : IDesktopShortcuts
 {
     private const string Prefix = "Glossover: ";
     private const string Folder = "cosmic/com.system76.CosmicSettings.Shortcuts/v1";
@@ -25,21 +18,12 @@ public sealed partial class CosmicShortcuts(string? path = null, string? systemP
     private readonly string _path = path ?? Path.Combine(UserFolders.Config, Folder, "custom");
     private readonly string _systemPath = systemPath ?? Path.Combine("/usr/share", Folder, "defaults");
 
-    public static bool IsUsed =>
-        Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")?.Contains("COSMIC", StringComparison.OrdinalIgnoreCase) == true;
-
-    /// <summary>Whether the user has let the app add its shortcuts.</summary>
     public bool AreAdded => TrySplit(ReadFile(_path), out var entries) && entries.Exists(IsOwn);
 
-    /// <summary>Whether the keys already do something else.</summary>
     public bool IsTaken(HotkeyModifiers modifiers, HotkeyKey key) =>
         new[] { _path, _systemPath }.Any(file => TrySplit(ReadFile(file), out var entries)
             && entries.Exists(entry => !IsOwn(entry) && Matches(entry, modifiers, key)));
 
-    /// <summary>
-    /// Replaces the shortcuts of this app and leaves all others as they are. Returns false when the
-    /// file cannot be read or written, and then changes nothing.
-    /// </summary>
     public bool Set(IReadOnlyCollection<DesktopShortcut> shortcuts)
     {
         if (!TrySplit(ReadFile(_path), out var entries)) return false;
@@ -127,7 +111,7 @@ public sealed partial class CosmicShortcuts(string? path = null, string? systemP
                 modifiers: [{string.Join(", ", NamesOf(shortcut.Modifiers))}],
                 key: "{KeyNames.ToXkb(shortcut.Key)}",
                 description: Some("{Escape(Prefix + shortcut.Name)}"),
-            ): Spawn("{Escape(shortcut.Command)}")
+            ): Spawn("{Escape(AppCommand.With(shortcut.Command))}")
         """;
 
     private static string Escape(string text) => text.Replace("\\", "\\\\").Replace("\"", "\\\"");
