@@ -9,9 +9,6 @@ namespace Glossover.Linux.Kde;
 /// <param name="id">Its name for other services of KWin.</param>
 internal sealed class PlasmaWindow(PlasmaDesktop desktop, uint handle, string id) : IAppWindow
 {
-    // How much other windows may cover
-    private const double AllowedCovered = 0.1;
-
     public uint Handle => handle;
 
     public string Id => id;
@@ -43,14 +40,6 @@ internal sealed class PlasmaWindow(PlasmaDesktop desktop, uint handle, string id
     /// <summary>Whether the user can see it, unless something covers it.</summary>
     public bool IsShown => IsOpen && !IsMinimized && !IsPartOfDesktop && !Place.IsEmpty && desktop.IsOnActiveWorkspace(this);
 
-    public bool IsInView(PixelRect area)
-    {
-        if (!IsShown) return false;
-        var allowed = AllowedCovered * area.Width * area.Height;
-        return desktop.WindowsOver(this).All(window =>
-        {
-            var covered = window.Bounds.Intersect(area);
-            return covered.IsEmpty || (double)covered.Width * covered.Height <= allowed;
-        });
-    }
+    public bool IsInView(PixelRect area) =>
+        IsShown && !area.IsCoveredBy(desktop.WindowsOver(this).Select(window => window.Bounds));
 }

@@ -61,8 +61,21 @@ public static unsafe partial class XWindow
         return previous;
     }
 
-    /// <summary>Whether the window is a real one. X11 gives other numbers when no X11 program has the keyboard.</summary>
-    public static bool IsWindow(nint window) => window > 1;
+    /// <summary>
+    /// Whether the window belongs to a program. When no X11 program has the keyboard, a window manager
+    /// gives it to a tiny window of its own or to none.
+    /// </summary>
+    public static bool IsWindow(nint window)
+    {
+        if (window <= 1) return false;
+        if (GetGeometry(Display, window, out _, out _, out _, out var width, out var height, out _, out _) == 0) return false;
+        if (width > 1 || height > 1) return true;
+
+        // Programs also have such windows for the keyboard, but inside of others
+        if (QueryTree(Display, window, out var root, out var parent, out var children, out _) == 0) return false;
+        if (children != 0) _ = Free(children);
+        return parent != root;
+    }
 
     /// <summary>
     /// Tells the window that got the keyboard from <see cref="Focus"/> about a key. A compositor
@@ -129,6 +142,16 @@ public static unsafe partial class XWindow
 
     [LibraryImport("libX11.so.6", EntryPoint = "XSetInputFocus")]
     private static partial int SetInputFocus(nint display, nint window, int revertTo, nint time);
+
+    [LibraryImport("libX11.so.6", EntryPoint = "XGetGeometry")]
+    private static partial int GetGeometry(
+        nint display, nint window, out nint root, out int x, out int y, out uint width, out uint height, out uint border, out uint depth);
+
+    [LibraryImport("libX11.so.6", EntryPoint = "XQueryTree")]
+    private static partial int QueryTree(nint display, nint window, out nint root, out nint parent, out nint children, out uint count);
+
+    [LibraryImport("libX11.so.6", EntryPoint = "XFree")]
+    private static partial int Free(nint data);
 
     [LibraryImport("libX11.so.6", EntryPoint = "XMoveWindow")]
     private static partial int Move(nint display, nint window, int x, int y);

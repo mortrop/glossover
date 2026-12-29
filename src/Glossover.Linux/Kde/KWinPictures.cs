@@ -54,14 +54,8 @@ internal sealed partial class KWinPictures : IDisposable
         var stride = (int)about["stride"].GetUInt32();
         var data = new byte[stride * height];
         await pixels.ReadExactlyAsync(data).ConfigureAwait(false);
-        if (about["format"].GetUInt32() is >= redFirst and <= redFirstPremultiplied) SwapRedAndBlue(data);
+        if (about["format"].GetUInt32() is >= redFirst and <= redFirstPremultiplied) PictureScaling.SwapRedAndBlue(data);
         return new ImageFrame(data, width, height, stride);
-    }
-
-    private static void SwapRedAndBlue(byte[] pixels)
-    {
-        foreach (ref var pixel in MemoryMarshal.Cast<byte, uint>(pixels.AsSpan()))
-            pixel = pixel & 0xff00ff00 | (pixel & 0xff) << 16 | pixel >> 16 & 0xff;
     }
 
     private MessageBuffer Request(string method, string name, SafeFileHandle pipe)

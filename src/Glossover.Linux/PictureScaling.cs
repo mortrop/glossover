@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Glossover.Core.Imaging;
 
 namespace Glossover.Linux;
@@ -42,6 +43,13 @@ internal static class PictureScaling
             }
         });
         return result;
+    }
+
+    /// <summary>Changes the order of colours in a picture with 4 bytes per pixel.</summary>
+    public static void SwapRedAndBlue(byte[] pixels)
+    {
+        foreach (ref var pixel in MemoryMarshal.Cast<byte, uint>(pixels.AsSpan()))
+            pixel = pixel & 0xff00ff00 | (pixel & 0xff) << 16 | pixel >> 16 & 0xff;
     }
 
     // The two old pixels around the middle of a new one, and how close it is to the second

@@ -11,6 +11,7 @@ internal static class OverlayKeyboard
     // The one with the keyboard is the last
     private static readonly List<nint> Overlays = [];
 
+    // 0 when it was not an X11 one. Then the desktop itself chooses the last program when the overlay disappears.
     private static nint _program;
     private static IDisposable? _borrowed;
 
@@ -20,8 +21,8 @@ internal static class OverlayKeyboard
         var previous = XWindow.Focus(overlay);
 
         // The user may have gone to another program since the first overlay
-        if (isFirst || _borrowed is null && !Overlays.Contains(previous)) _program = previous;
-        if (isFirst) _borrowed = desktop.BorrowKeyboard(XWindow.IsWindow(previous));
+        if (isFirst || _borrowed is null && !Overlays.Contains(previous)) _program = XWindow.IsWindow(previous) ? previous : 0;
+        if (isFirst) _borrowed = desktop.BorrowKeyboard(_program != 0);
         Overlays.Remove(overlay);
         Overlays.Add(overlay);
     }
@@ -40,6 +41,6 @@ internal static class OverlayKeyboard
 
         _borrowed?.Dispose();
         _borrowed = null;
-        if (!isElsewhere) XWindow.Focus(_program);
+        if (!isElsewhere && _program != 0) XWindow.Focus(_program);
     }
 }

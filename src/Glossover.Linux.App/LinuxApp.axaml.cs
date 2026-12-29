@@ -184,6 +184,8 @@ public sealed partial class LinuxApp : Application
 
     private void Run(string command)
     {
+        // As when the user chooses the command in the panel. Otherwise it would keep the keyboard.
+        if (command != AppCommand.Panel) _panel?.Close();
         switch (command)
         {
             case AppCommand.Area: TakeSnapshot(isForLive: false); break;

@@ -12,6 +12,8 @@ public static class CurrentDesktop
 
     public static bool IsGnome => Is("GNOME");
 
+    public static bool IsWayland => Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 };
+
     /// <summary>To show to the user.</summary>
     public static string Name => IsPlasma ? "KDE Plasma" : IsGnome ? "GNOME" : Names.Split(':')[^1];
 
