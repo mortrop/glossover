@@ -18,6 +18,7 @@ internal static class TranslationText
     private const double PlateCorner = 8;
     private const double MinPlateFont = 14;
     private const double MinCrowdedFont = 9;
+    private const double MinColumnFont = 12;
     private const double NarrowLine = 1.1;
 
     private static readonly Thickness WidePadding = new(12, 4, 12, 4);
@@ -39,10 +40,8 @@ internal static class TranslationText
         // Found areas start a little before the first letter
         var padding = block.Source.LineHeight / scale * PaddingToLineHeight;
         var textWidth = width - 2 * padding;
-        var isLabel = block.Source.Lines.Count == 1;
-        var originalLine = isLabel
-            ? height
-            : (original.Height - block.Source.LineHeight) / (block.Source.Lines.Count - 1) / scale;
+        var isLabel = block.Source.IsLabel;
+        var originalLine = block.Source.LineStep / scale;
         var lineHeight = originalLine;
 
         // A label stays at the edge where it was, so that a menu is still even. A paragraph
@@ -61,16 +60,33 @@ internal static class TranslationText
         var textHeight = Math.Max(height, Math.Min(roomHeight, height * look.Size * look.Size));
         if (isLabel) largest = Math.Min(largest, lineRoom / scale / NarrowLine);
         var size = largest;
-        for (var smallest = Math.Min(normal, largest) * MinShrink; size > smallest; size -= 0.5)
+        var isColumn = block.Source.IsVertical;
+        var smallest = isColumn ? Math.Min(MinColumnFont, largest) : Math.Min(normal, largest) * MinShrink;
+        for (; size > smallest; size -= 0.5)
         {
             if (!isLabel) lineHeight = size > normal ? originalLine * size / normal : Math.Min(lineHeight, originalLine);
             text.SetFontSize(size);
             text.MaxTextWidth = isLabel ? 0 : textWidth;
-            if (isLabel ? text.WidthIncludingTrailingWhitespace <= textWidth : LineCount(text) * lineHeight <= textHeight + 1) break;
+            if (isLabel ? text.WidthIncludingTrailingWhitespace <= textWidth : FitsHeight() && (!isColumn || LongestWord() < textWidth)) break;
             if (!isLabel) lineHeight = Math.Min(lineHeight, size * 1.5);
         }
 
         text.SetFontSize(size);
+
+        // A column can be narrower than one word, so in the end its translation takes some place beside it
+        if (isColumn)
+        {
+            for (var most = room.Width / scale; width < most && (!FitsHeight() || LongestWord() >= textWidth);)
+            {
+                width = Math.Min(most, width + size);
+                textWidth = width - 2 * padding;
+                text.MaxTextWidth = textWidth;
+            }
+        }
+
+        bool FitsHeight() => LineCount(text) * lineHeight <= textHeight + 1;
+        double LongestWord() => text.MinWidth + 1;
+
         var colors = look.Over(block.Colors);
         var label = new TextBlock
         {
@@ -111,15 +127,29 @@ internal static class TranslationText
         }
 
         var needed = isLabel ? text.WidthIncludingTrailingWhitespace + 2 * padding + 1 : width;
-        var cover = new Border
+        var cover = new Grid
         {
-            Background = colors.Background.ToBrush(),
-            CornerRadius = new CornerRadius(Corner),
             Width = Math.Min(width, Math.Max(original.Width / scale, needed)),
             Height = coverHeight,
-            Child = label,
         };
-        var left = original.X / scale;
+        Border Cover() => new() { Background = colors.Background.ToBrush(), CornerRadius = new CornerRadius(Corner) };
+
+        // Beside a column only the lines of the translation are covered, and not the outline of the bubble
+        var isWider = isColumn && width > block.Area.Width / scale;
+        if (isWider)
+        {
+            var column = Cover();
+            column.Width = block.Area.Width / scale;
+            cover.Children.Add(column);
+        }
+
+        var background = Cover();
+        background.Child = label;
+        background.VerticalAlignment = isWider ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+        cover.Children.Add(background);
+        var left = isColumn
+            ? KeepIn((block.Area.X + block.Area.Right) / scale / 2 - width / 2, width, room.X / scale, room.Width / scale)
+            : original.X / scale;
         if (TextDirection.Of(block.Source.Text) == FlowDirection.RightToLeft) left = original.Right / scale - cover.Width;
         Canvas.SetLeft(cover, left);
         Canvas.SetTop(cover, KeepIn(original.Y / scale - (coverHeight - original.Height / scale) / 2, coverHeight, roomTop, roomHeight));
@@ -146,7 +176,7 @@ internal static class TranslationText
         double width = original.Width / scale, height = original.Height / scale;
         double roomWidth = room.Width / scale, roomHeight = room.Height / scale;
         var direction = TextDirection.Of(block.Translation);
-        var isCentered = block.Source.Lines.Count == 1 ? !isInColumn : block.Source.CanBeCentered;
+        var isCentered = block.Source.IsLabel ? !isInColumn : block.Source.CanBeCentered;
 
         // The letters begin where the original ones did, if both languages begin on the left
         var keepsEdge = !isCentered && direction == FlowDirection.LeftToRight

@@ -18,8 +18,9 @@ public static class LineGrouper
 
     public static IReadOnlyList<TextBlock> Group(IEnumerable<TextLine> lines)
     {
+        var (bubbles, rows) = ColumnGrouper.Group([.. lines]);
         var groups = new List<List<TextLine>>();
-        var ordered = JoinRows(lines).OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X).ToList();
+        var ordered = JoinRows(rows).OrderBy(l => l.Bounds.Y).ThenBy(l => l.Bounds.X).ToList();
         var entries = FindEntries(ordered);
 
         foreach (var line in ordered)
@@ -34,7 +35,7 @@ public static class LineGrouper
             else group.Add(line);
         }
 
-        return groups.ConvertAll(ToBlock);
+        return [.. bubbles.Select(bubble => ToBlock(bubble.Columns) with { Bounds = bubble.Bounds }), .. groups.Select(ToBlock)];
     }
 
     /// <summary>

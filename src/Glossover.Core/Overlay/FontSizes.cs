@@ -54,23 +54,33 @@ public static partial class FontSizes
     public static double Estimate(ImageFrame frame, TextLine line, TextColors colors)
     {
         var area = line.Bounds.Intersect(frame.Bounds);
-        int top = area.Y, bottom = area.Bottom;
-        while (top < bottom && !HasInk(frame, area, top, colors)) top++;
-        while (bottom > top && !HasInk(frame, area, bottom - 1, colors)) bottom--;
+
+        // Letters of a column are as wide as they would be high
+        var length = line.IsVertical ? area.Width : area.Height;
+        PixelRect Slice(int i) => line.IsVertical
+            ? area with { X = area.X + i, Width = 1 }
+            : area with { Y = area.Y + i, Height = 1 };
+
+        int start = 0, end = length;
+        while (start < end && !HasInk(frame, Slice(start), colors)) start++;
+        while (end > start && !HasInk(frame, Slice(end - 1), colors)) end--;
 
         // Ink from edge to edge means a picture in the background
-        var ink = bottom - top;
-        return ink == 0 || ink >= area.Height - 1
-            ? area.Height * AreaToFont
+        var ink = end - start;
+        return ink == 0 || ink >= length - 1
+            ? length * AreaToFont
             : ink / InkHeight(line.Text);
     }
 
-    private static bool HasInk(ImageFrame frame, PixelRect area, int y, TextColors colors)
+    private static bool HasInk(ImageFrame frame, PixelRect slice, TextColors colors)
     {
         var threshold = colors.Text.DistanceTo(colors.Background) / 2;
-        for (var x = area.X; x < area.Right; x++)
+        for (var y = slice.Y; y < slice.Bottom; y++)
         {
-            if (frame[x, y].DistanceTo(colors.Background) > threshold) return true;
+            for (var x = slice.X; x < slice.Right; x++)
+            {
+                if (frame[x, y].DistanceTo(colors.Background) > threshold) return true;
+            }
         }
 
         return false;

@@ -7,6 +7,7 @@ Glossover uses the following work of others.
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | Running the text recognition models |
 | [PP-OCRv5 and PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) models | Apache 2.0 | Finding and reading text |
 | [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0 | The models above in ONNX format |
+| [PP-OCRv6 manga](https://huggingface.co/Kellenok/PP-OCRv6_manga) | Apache 2.0 | Reading Japanese |
 | [BergamotTranslatorSharp](https://github.com/Freeesia/BergamotTranslatorSharp) and [Bergamot Translator](https://github.com/browsermt/bergamot-translator) | MPL 2.0 | Running the translation models |
 | [.NET](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) | MIT | Running the app |
 | [Visual C++ libraries](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) | Microsoft Visual Studio terms, redistributable | Needed by ONNX Runtime |

@@ -114,6 +114,20 @@ public class OverlayTests
     }
 
     [Fact]
+    public void Translation_of_a_column_grows_to_both_sides()
+    {
+        var frame = Picture(300, 140);
+        Fill(frame, new PixelRect(50, 0, 2, 140), Light);
+        Fill(frame, new PixelRect(200, 0, 2, 140), Light);
+        var column = new TextLine("Settings", new PixelRect(110, 10, 24, 120)) { IsVertical = true };
+        var translator = new PictureTranslator(new FakeReader(column), new FakeTranslator());
+
+        var block = Assert.Single(translator.Translate(frame, TestContext.Current.CancellationToken));
+
+        Assert.Equal(PixelRect.FromEdges(60, 10, 192, 130), block.Area);
+    }
+
+    [Fact]
     public void Translates_only_what_needs_it()
     {
         var reader = new FakeReader(
@@ -150,6 +164,16 @@ public class OverlayTests
     }
 
     [Fact]
+    public void Font_size_of_a_column_comes_from_its_width()
+    {
+        var frame = Picture(200, 300);
+        Fill(frame, new PixelRect(50, 20, 44, 250), Light);
+        var line = new TextLine("この剣は", new PixelRect(40, 10, 64, 270)) { IsVertical = true };
+
+        Assert.Equal(50, FontSizes.Estimate(frame, line, new TextColors(Dark, Light)), tolerance: 0.5);
+    }
+
+    [Fact]
     public void Recognises_centred_text()
     {
         TextBlock Block(int secondLineX) => LineGrouper.Group(
@@ -173,6 +197,19 @@ public class OverlayTests
         Assert.Equal((20, 20), (crop.Width, crop.Height));
         Assert.Equal(Light, crop[10, 10]);
         Assert.Equal(Dark, crop[11, 10]);
+    }
+
+    [Fact]
+    public void Turned_crop_starts_with_the_top_edge()
+    {
+        var frame = Picture(40, 60);
+        Fill(frame, new PixelRect(12, 10, 1, 1), Light);
+
+        var turned = frame.CropTurned(new PixelRect(10, 10, 20, 50));
+
+        Assert.Equal((50, 20), (turned.Width, turned.Height));
+        Assert.Equal(Light, turned[0, 17]);
+        Assert.Equal(Dark, turned[1, 17]);
     }
 
     private static ImageFrame Picture(int width, int height)
