@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0
+
+New:
+
+- **Glossover for Linux**, as one AppImage file for GNOME, KDE Plasma 6, COSMIC and desktops with X11.
+  It does the same as on Windows, and
+  [the guide](https://mortrop.github.io/glossover/start/linux/) describes the few differences.
+- Japanese and Chinese **written in columns**, as in manga. The columns of a bubble are translated
+  together, and the small furigana next to them are left out.
+- **Several places live at the same time.** **Add** on the bar marks one more place, for example a list
+  of tasks next to the dialogues. Remembered programs keep all of them.
+- A new model reads Japanese. The app downloads it (21 MB) the next time you translate from Japanese.
+
+Fixed:
+
+- The bar of the live translation stays on the screen when the marked place is at its edge.
+
 ## 1.2.0
 
 New:
