@@ -66,7 +66,7 @@ public abstract class OverlayWindow : Window
         _keyboardUser = Handle;
         var previous = XWindow.Focus(_keyboardUser);
         var owner = KeyboardOwners.GetValueOrDefault(previous, previous);
-        if (KeyboardOwners.TryAdd(_keyboardUser, owner) && !XWindow.IsWindow(owner)) _borrowed = desktop.BorrowKeyboard();
+        if (KeyboardOwners.TryAdd(_keyboardUser, owner)) _borrowed ??= desktop.BorrowKeyboard(XWindow.IsWindow(owner));
     }
 
     protected void MoveTo(int x, int y) => Position = new PixelPoint(x, y);

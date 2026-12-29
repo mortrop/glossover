@@ -114,7 +114,7 @@ internal sealed class WaylandDesktop : IDesktop
             ? new WindowCapture(known, Open(_windowSources, known.Handle))
             : null;
 
-    public IDisposable? BorrowKeyboard() => _compositor != 0 && _layers != 0 && _seat != 0
+    public IDisposable? BorrowKeyboard(bool isX11Used) => !isX11Used && _compositor != 0 && _layers != 0 && _seat != 0
         ? new BorrowedKeyboard(_connection, _compositor, _sharedMemory, _layers, _seat)
         : null;
 

@@ -13,6 +13,8 @@ public static unsafe partial class XWindow
     // The connection of the interface library cannot be used from here
     private static readonly Lazy<nint> Connection = new(() => OpenDisplay(0));
 
+    private static nint _focused;
+
     private static nint Display => Connection.Value;
 
     /// <summary>
@@ -45,20 +47,24 @@ public static unsafe partial class XWindow
         _ = GetInputFocus(Display, out var previous, out _);
         _ = SetInputFocus(Display, window, revertToPointerRoot, 0);
         _ = Sync(Display, 0);
+        _focused = window;
         return previous;
     }
 
     /// <summary>Whether the window is a real one. X11 gives other numbers when no X11 program has the keyboard.</summary>
     public static bool IsWindow(nint window) => window > 1;
 
-    /// <summary>Tells the window with the keyboard that a key has been pressed or released.</summary>
+    /// <summary>
+    /// Tells the window that got the keyboard from <see cref="Focus"/> about a key. A compositor
+    /// may have taken the focus away from it in the meantime.
+    /// </summary>
     /// <param name="key">Its number in the kernel.</param>
     /// <param name="state">Modifiers and the layout.</param>
     /// <param name="isPressed">False when it has been released.</param>
     public static void SendKey(uint key, uint state, bool isPressed)
     {
         const int press = 2, release = 3, firstKey = 8;
-        _ = GetInputFocus(Display, out var window, out _);
+        var window = _focused;
         if (!IsWindow(window)) return;
         var message = new KeyMessage
         {

@@ -45,10 +45,10 @@ internal sealed class PlasmaPermission : IDisposable
     {
         for (var i = 0; i < Tries; i++)
         {
-            Thread.Sleep(TryTime);
             if (WaylandConnection.TryOpen() is not { } connection) return null;
             if (connection.Has(type)) return connection;
             connection.Dispose();
+            Thread.Sleep(TryTime);
         }
 
         return null;

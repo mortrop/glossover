@@ -15,7 +15,7 @@ internal sealed class PlasmaDesktop : IDesktop
     private readonly WaylandConnection _connection;
     private readonly WaylandOutputs _outputs;
     private readonly KWinPictures _pictures;
-    private readonly PlasmaPermission? _permission;
+    private readonly PlasmaPermission _permission;
     private readonly uint _windowList;
     private readonly uint _workspaceList;
     private readonly uint _compositor;
@@ -31,7 +31,7 @@ internal sealed class PlasmaDesktop : IDesktop
     private string[] _order = [];
     private PlasmaWindow? _front;
 
-    private PlasmaDesktop(WaylandConnection connection, KWinPictures pictures, PlasmaPermission? permission, string ownApp)
+    private PlasmaDesktop(WaylandConnection connection, KWinPictures pictures, PlasmaPermission permission, string ownApp)
     {
         _connection = connection;
         _pictures = pictures;
@@ -90,15 +90,8 @@ internal sealed class PlasmaDesktop : IDesktop
     public static PlasmaDesktop? TryCreate(string ownApp)
     {
         if (!IsUsed) return null;
-        if (WaylandConnection.TryOpen() is not { } connection) return null;
-        PlasmaPermission? permission = null;
-        if (!connection.Has(WindowList))
-        {
-            connection.Dispose();
-            permission = PlasmaPermission.Ask();
-            connection = permission.WaitFor(WindowList);
-        }
-
+        var permission = PlasmaPermission.Ask();
+        var connection = permission.WaitFor(WindowList);
         if (connection is not null && KWinPictures.TryOpen() is { } pictures)
         {
             try
@@ -112,7 +105,7 @@ internal sealed class PlasmaDesktop : IDesktop
         }
 
         connection?.Dispose();
-        permission?.Dispose();
+        permission.Dispose();
         return null;
     }
 
@@ -122,7 +115,8 @@ internal sealed class PlasmaDesktop : IDesktop
     public IWindowCapture? Capture(IAppWindow window) =>
         window is PlasmaWindow { IsOpen: true } known ? new WindowCapture(known, _pictures) : null;
 
-    public IDisposable? BorrowKeyboard() => _compositor != 0 && _layers != 0 && _seat != 0
+    // When an overlay gets the focus, KWin thinks that no window is in use and keeps letters to itself
+    public IDisposable? BorrowKeyboard(bool isX11Used) => _compositor != 0 && _layers != 0 && _seat != 0
         ? new BorrowedKeyboard(_connection, _compositor, _sharedMemory, _layers, _seat)
         : null;
 
@@ -130,7 +124,7 @@ internal sealed class PlasmaDesktop : IDesktop
     {
         _connection.Dispose();
         _pictures.Dispose();
-        _permission?.Dispose();
+        _permission.Dispose();
     }
 
     public PixelRect ToScreen(PixelRect place) => _outputs.ToScreen(place);

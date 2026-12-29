@@ -33,10 +33,11 @@ public interface IDesktop : IDisposable
     IWindowCapture? Capture(IAppWindow window);
 
     /// <summary>
-    /// Gives the keys to the X11 window with the focus although a program of another kind is in use.
-    /// They go back to that program at the end. Returns null when it is not possible.
+    /// Gives the keys to the overlay that took the focus last, because X11 alone cannot always do that.
+    /// They go back at the end. Returns null when it is not needed or not possible.
     /// </summary>
-    IDisposable? BorrowKeyboard();
+    /// <param name="isX11Used">Whether the program in use is an X11 one too.</param>
+    IDisposable? BorrowKeyboard(bool isX11Used);
 }
 
 /// <summary>Takes pictures of one window. Can be used on any thread, but not on two at once.</summary>
