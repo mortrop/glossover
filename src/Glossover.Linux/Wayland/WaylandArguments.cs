@@ -9,6 +9,16 @@ internal ref struct WaylandArguments(ReadOnlySpan<byte> data)
 {
     private ReadOnlySpan<byte> _data = data;
 
+    /// <summary>A text as an argument of a request: its length, then the letters with a zero at the end.</summary>
+    public static uint[] Write(string text)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text + "\0");
+        var result = new uint[1 + (bytes.Length + 3) / 4];
+        result[0] = (uint)bytes.Length;
+        bytes.CopyTo(MemoryMarshal.AsBytes(result.AsSpan(1)));
+        return result;
+    }
+
     public uint ReadUInt()
     {
         var value = BinaryPrimitives.ReadUInt32LittleEndian(_data);

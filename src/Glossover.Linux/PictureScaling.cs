@@ -4,6 +4,20 @@ namespace Glossover.Linux;
 
 internal static class PictureScaling
 {
+    /// <summary>
+    /// Where a place on the screen is in a picture of a window. On a scaled monitor the picture can
+    /// have more pixels than the window has for X11 programs.
+    /// </summary>
+    public static PixelRect PartOf(int width, int height, PixelRect area, PixelRect window)
+    {
+        if (area.IsEmpty || window.IsEmpty) return default;
+        double x = (double)width / window.Width, y = (double)height / window.Height;
+        return PixelRect.FromEdges(
+            (int)((area.X - window.X) * x), (int)((area.Y - window.Y) * y),
+            (int)((area.Right - window.X) * x), (int)((area.Bottom - window.Y) * y))
+            .Intersect(new PixelRect(0, 0, width, height));
+    }
+
     /// <summary>Returns the same frame when it already has this size.</summary>
     public static ImageFrame Resize(this ImageFrame frame, int width, int height)
     {
