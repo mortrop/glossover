@@ -37,7 +37,6 @@ public partial class LiveWindow : Window, ILiveView
     private readonly LiveBar _bar = new();
 
     private readonly LiveOverlay _overlay = new();
-    private IReadOnlyList<TranslatedBlock> _shown = [];
     private bool _mustArrange;
     private PixelRect _place;
     private bool _mustRestart;
@@ -57,6 +56,7 @@ public partial class LiveWindow : Window, ILiveView
         _place = target.Area;
         _bar.StopRequested += Close;
         _bar.OriginalRequested += () => OriginalRequested?.Invoke();
+        _bar.WindowRequested += () => WindowRequested?.Invoke();
         _bar.AddRequested += () => AddRequested?.Invoke();
         _bar.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
     }
@@ -65,9 +65,15 @@ public partial class LiveWindow : Window, ILiveView
 
     public event Action? AddRequested;
 
+    public event Action? WindowRequested;
+
     public event Action<bool>? RememberChanged;
 
     public event Action<IEnumerable<TranslatedBlock>>? Translated;
+
+    public event Action? ShownChanged;
+
+    public IReadOnlyList<TranslatedBlock> Shown { get; private set; } = [];
 
     public Target Target => _target;
 
@@ -96,6 +102,18 @@ public partial class LiveWindow : Window, ILiveView
             _bar.ShowOriginal(value);
 
             // The next step decides whether to show them again
+            if (value) Blocks.Visibility = Visibility.Hidden;
+        }
+    }
+
+    public bool IsInWindow
+    {
+        get;
+        set
+        {
+            field = value;
+            _bar.ShowInWindow(value);
+            _mustArrange = true;
             if (value) Blocks.Visibility = Visibility.Hidden;
         }
     }
@@ -213,7 +231,7 @@ public partial class LiveWindow : Window, ILiveView
         ShowBlocks();
 
         // Not earlier, because the texts may have changed while the translations were hidden
-        Blocks.Visibility = ShowsOriginal ? Visibility.Hidden : Visibility.Visible;
+        Blocks.Visibility = ShowsOriginal || IsInWindow ? Visibility.Hidden : Visibility.Visible;
         await StartReadingAsync(frame, hasWork, cancellationToken);
         return cost;
     }
@@ -234,22 +252,35 @@ public partial class LiveWindow : Window, ILiveView
 
     private void ShowBlocks()
     {
-        var (previous, isMoving) = (_shown, _live.IsMoving);
-        _shown = _live.Visible;
-        if (ReferenceEquals(previous, _shown) && (isMoving || !_mustArrange)) return;
+        var (previous, isMoving) = (Shown, _live.IsMoving);
+        Shown = _live.Visible;
+        var isSame = ReferenceEquals(previous, Shown);
+        if (!isSame) ShownChanged?.Invoke();
+        if (IsInWindow)
+        {
+            if (!isSame) ReportNew(previous);
+            return;
+        }
+
+        if (isSame && (isMoving || !_mustArrange)) return;
 
         // Texts that move differently can come close to each other, which is checked when they stop
         _mustArrange = isMoving;
-        if (isMoving && _overlay.TryMove(_shown, Scale)) return;
+        if (isMoving && _overlay.TryMove(Shown, Scale)) return;
 
         var limit = new PixelRect(0, 0, _place.Width, _place.Height).Inflate(0, (int)(Margins * Scale));
-        var elements = _overlay.Arrange(_shown, limit, Scale);
+        var elements = _overlay.Arrange(Shown, limit, Scale);
         foreach (var old in Blocks.Children.OfType<FrameworkElement>().Except(elements).ToList()) Blocks.Children.Remove(old);
         foreach (var added in elements.Where(element => element.Parent is null)) Blocks.Children.Add(added);
         BringToFront();
 
+        ReportNew(previous);
+    }
+
+    private void ReportNew(IReadOnlyList<TranslatedBlock> previous)
+    {
         var known = previous.Select(block => (block.Source.Text, block.Translation)).ToHashSet();
-        Translated?.Invoke(_shown.Where(block => !known.Contains((block.Source.Text, block.Translation))));
+        Translated?.Invoke(Shown.Where(block => !known.Contains((block.Source.Text, block.Translation))));
     }
 
     // Some games put themselves on top again

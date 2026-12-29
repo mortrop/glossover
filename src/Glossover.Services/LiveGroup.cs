@@ -14,11 +14,20 @@ public interface ILiveView
     /// <summary>The user wants to translate one more place at the same time.</summary>
     event Action? AddRequested;
 
+    /// <summary>The user wants to read the translations in a separate window, or over the text again.</summary>
+    event Action? WindowRequested;
+
     /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
     event Action<bool>? RememberChanged;
 
     /// <summary>Raised with the translations that have just appeared.</summary>
     event Action<IEnumerable<TranslatedBlock>>? Translated;
+
+    /// <summary>Raised when <see cref="Shown"/> has changed.</summary>
+    event Action? ShownChanged;
+
+    /// <summary>All the current translations.</summary>
+    IReadOnlyList<TranslatedBlock> Shown { get; }
 
     Target Target { get; }
 
@@ -33,6 +42,9 @@ public interface ILiveView
 
     /// <summary>The user wants to see the screen without the translation. Nothing is read then.</summary>
     bool ShowsOriginal { get; set; }
+
+    /// <summary>The translations are in a separate window, so nothing lies over the text.</summary>
+    bool IsInWindow { get; set; }
 
     void Show();
 
@@ -72,9 +84,11 @@ public sealed class LiveGroup
         {
             view.Closed += (_, _) => OnClosed(view);
             view.Translated += blocks => Translated?.Invoke(blocks);
+            view.ShownChanged += () => ShownChanged?.Invoke();
         }
 
         First.OriginalRequested += () => ShowsOriginal = !ShowsOriginal;
+        First.WindowRequested += () => WindowRequested?.Invoke();
         First.AddRequested += () => AddRequested?.Invoke();
         First.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
         foreach (var view in _views.Skip(1)) view.ShowOnlyStop();
@@ -87,6 +101,9 @@ public sealed class LiveGroup
     /// <inheritdoc cref="ILiveView.AddRequested"/>
     public event Action? AddRequested;
 
+    /// <inheritdoc cref="ILiveView.WindowRequested"/>
+    public event Action? WindowRequested;
+
     /// <inheritdoc cref="ILiveView.RememberChanged"/>
     public event Action<bool>? RememberChanged;
 
@@ -95,6 +112,13 @@ public sealed class LiveGroup
 
     /// <inheritdoc cref="ILiveView.Translated"/>
     public event Action<IEnumerable<TranslatedBlock>>? Translated;
+
+    /// <inheritdoc cref="ILiveView.ShownChanged"/>
+    public event Action? ShownChanged;
+
+    /// <summary>All the current translations, place by place, from the top.</summary>
+    public IEnumerable<TranslatedBlock> Shown =>
+        _views.SelectMany(view => view.Shown.OrderBy(block => block.Source.Bounds.Y));
 
     public IReadOnlyList<Target> Places => [.. _views.Select(view => view.Target)];
 
@@ -108,7 +132,19 @@ public sealed class LiveGroup
     public bool ShowsOriginal
     {
         get => First.ShowsOriginal;
-        set => _views.ForEach(view => view.ShowsOriginal = value);
+
+        // The original is not covered when the translations are in a window
+        set => _views.ForEach(view => view.ShowsOriginal = value && !view.IsInWindow);
+    }
+
+    /// <inheritdoc cref="ILiveView.IsInWindow"/>
+    public bool IsInWindow
+    {
+        set
+        {
+            if (value) ShowsOriginal = false;
+            _views.ForEach(view => view.IsInWindow = value);
+        }
     }
 
     /// <inheritdoc cref="ILiveView.Look"/>
@@ -160,6 +196,7 @@ public sealed class LiveGroup
         if (!isFirst)
         {
             ShowAdd();
+            ShownChanged?.Invoke();
             PlaceRemoved?.Invoke();
             return;
         }

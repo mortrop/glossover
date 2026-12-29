@@ -33,6 +33,9 @@ public partial class LiveBar : Window
     /// <summary>The user has clicked the button that switches between the translation and the original.</summary>
     public event Action? OriginalRequested;
 
+    /// <summary>The user wants to read the translations in a separate window, or over the text again.</summary>
+    public event Action? WindowRequested;
+
     /// <summary>The user wants to translate one more place at the same time.</summary>
     public event Action? AddRequested;
 
@@ -64,6 +67,16 @@ public partial class LiveBar : Window
         Dot.Opacity = isOriginal ? 0.4 : 1;
     }
 
+    /// <summary>Tells whether the translations are in a separate window now.</summary>
+    public void ShowInWindow(bool isInWindow)
+    {
+        WindowButton.Content = isInWindow ? Strings.OverText : Strings.InWindow;
+        WindowButton.ToolTip = isInWindow ? Strings.OverTextHelp : Strings.InWindowHelp;
+        if (WindowButton.Visibility == Visibility.Visible)
+            OriginalButton.Visibility = isInWindow ? Visibility.Collapsed : Visibility.Visible;
+        if (IsVisible) PlaceAt(_place);
+    }
+
     /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered)
     {
@@ -89,6 +102,7 @@ public partial class LiveBar : Window
         Status.Visibility = Visibility.Collapsed;
         Separator.Visibility = Visibility.Collapsed;
         OriginalButton.Visibility = Visibility.Collapsed;
+        WindowButton.Visibility = Visibility.Collapsed;
     }
 
     public void ShowProblem(string text)
@@ -97,6 +111,7 @@ public partial class LiveBar : Window
         Dot.Fill = Brushes.Orange;
         Status.Text = text;
         OriginalButton.Visibility = Visibility.Collapsed;
+        WindowButton.Visibility = Visibility.Collapsed;
         RememberButton.Visibility = Visibility.Collapsed;
         AddButton.Visibility = Visibility.Collapsed;
     }
@@ -132,6 +147,8 @@ public partial class LiveBar : Window
     }
 
     private void OnOriginalClick(object sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+
+    private void OnWindowClick(object sender, RoutedEventArgs e) => WindowRequested?.Invoke();
 
     private void OnAddClick(object sender, RoutedEventArgs e) => AddRequested?.Invoke();
 

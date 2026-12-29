@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Glossover.Core.Input;
+using Glossover.Core.Overlay;
 using Glossover.Engines.Translation;
 
 namespace Glossover.Services;
@@ -41,6 +42,12 @@ public sealed record Settings
     public double TextSize { get; init; } = 1;
 
     public LookColors Colors { get; init; }
+
+    /// <summary>Show live translations in a separate window and not over the text.</summary>
+    public bool IsLiveInWindow { get; init; }
+
+    /// <summary>Where the user has left that window.</summary>
+    public WindowPlace? LiveWindow { get; init; }
 
     /// <summary>Look for new versions on GitHub.</summary>
     public bool ChecksForUpdates { get; init; } = true;

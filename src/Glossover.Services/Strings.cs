@@ -147,6 +147,10 @@ public static class Strings
     public static string EnterModel => Get();
     public static string EnterKey => Get();
     public static string AddPlaceHelp => Get();
+    public static string InWindow => Get();
+    public static string InWindowHelp => Get();
+    public static string OverText => Get();
+    public static string OverTextHelp => Get();
     public static string Remember => Get();
     public static string Remembered => Get();
     public static string Apps => Get();

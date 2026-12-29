@@ -18,6 +18,30 @@ public static class ScreenCapture
     public static PixelRect MonitorOf(PixelRect area) => ToPixelRect(
         InfoAt(new Point { X = area.X + area.Width / 2, Y = area.Y + area.Height / 2 }).Bounds);
 
+    /// <summary>All the monitors.</summary>
+    public static unsafe IReadOnlyList<PixelRect> Monitors()
+    {
+        var monitors = new List<PixelRect>();
+        var data = GCHandle.Alloc(monitors);
+        try
+        {
+            EnumDisplayMonitors(0, 0, &Collect, GCHandle.ToIntPtr(data));
+        }
+        finally
+        {
+            data.Free();
+        }
+
+        return monitors;
+    }
+
+    [UnmanagedCallersOnly]
+    private static unsafe int Collect(nint monitor, nint context, Rect* bounds, nint data)
+    {
+        ((List<PixelRect>)GCHandle.FromIntPtr(data).Target!).Add(ToPixelRect(*bounds));
+        return 1;
+    }
+
     private static PixelRect ToPixelRect(Rect rect) =>
         PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom);
 

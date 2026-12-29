@@ -1,6 +1,7 @@
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Screen;
+using Glossover.Core.Text;
 
 namespace Glossover.Services.Tests;
 
@@ -98,6 +99,39 @@ public class LiveGroupTests
         Assert.True(_views[0].CanAdd);
     }
 
+    [Fact]
+    public void In_a_window_nothing_covers_the_original()
+    {
+        var group = Create(Dialogue, Tasks);
+        var requests = 0;
+        group.WindowRequested += () => requests++;
+        group.ShowsOriginal = true;
+
+        _views[0].PressWindow();
+        group.IsInWindow = true;
+        Assert.Equal(1, requests);
+        Assert.All(_views, view => Assert.True(view.IsInWindow));
+        Assert.All(_views, view => Assert.False(view.ShowsOriginal));
+
+        group.ShowsOriginal = true;
+        Assert.All(_views, view => Assert.False(view.ShowsOriginal));
+    }
+
+    [Fact]
+    public void Translations_of_all_places_are_read_from_the_top()
+    {
+        var group = Create(Dialogue, Tasks);
+        IEnumerable<string> shown = [];
+        group.ShownChanged += () => shown = [.. group.Shown.Select(block => block.Translation)];
+
+        _views[1].Translate(("task 2", 50), ("task 1", 10));
+        _views[0].Translate(("dialogue", 700));
+        Assert.Equal(["dialogue", "task 1", "task 2"], shown);
+
+        _views[1].Close();
+        Assert.Equal(["dialogue"], shown);
+    }
+
     private LiveGroup Create(params Target[] places) => new(places, place =>
     {
         _views.Add(new View(place));
@@ -118,6 +152,8 @@ public class LiveGroupTests
     {
         public event EventHandler? Closed;
         public event Action? OriginalRequested;
+        public event Action? WindowRequested;
+        public event Action? ShownChanged;
         public event Action? AddRequested { add { } remove { } }
         public event Action<bool>? RememberChanged { add { } remove { } }
         public event Action<IEnumerable<TranslatedBlock>>? Translated { add { } remove { } }
@@ -127,11 +163,23 @@ public class LiveGroupTests
         public TextLook Look { get; set; } = TextLook.Original;
         public bool IsPaused { get; set; }
         public bool ShowsOriginal { get; set; }
+        public bool IsInWindow { get; set; }
+        public IReadOnlyList<TranslatedBlock> Shown { get; private set; } = [];
         public bool IsClosed { get; private set; }
         public bool CanAdd { get; private set; }
         public bool HasOnlyStop { get; private set; }
 
         public void PressOriginal() => OriginalRequested?.Invoke();
+
+        public void PressWindow() => WindowRequested?.Invoke();
+
+        public void Translate(params (string Text, int Y)[] texts)
+        {
+            Shown = [.. texts.Select(text => new TranslatedBlock(
+                new TextBlock(text.Text, new PixelRect(0, text.Y, 100, 20), []),
+                text.Text, default, 16, default, IsPlain: true))];
+            ShownChanged?.Invoke();
+        }
 
         public void Close()
         {

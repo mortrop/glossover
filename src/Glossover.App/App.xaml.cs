@@ -54,6 +54,7 @@ public partial class App : Application
     private readonly TranslationHistory _history = new(TimeProvider.System);
     private SnapshotWindow? _snapshot;
     private LiveGroup? _live;
+    private TextWindow? _textWindow;
 
     // What was marked last, to translate it again
     private Target? _lastPlace;
@@ -337,7 +338,14 @@ public partial class App : Application
             token)))
         {
             Look = _settings.Look,
+            IsInWindow = _settings.IsLiveInWindow,
         };
+        _live.ShownChanged += () =>
+        {
+            UpdateTextWindow(group);
+            _textWindow?.BringToFront();
+        };
+        _live.WindowRequested += () => ShowLiveInWindow(!_settings.IsLiveInWindow);
         _live.ShowShortcuts(_settings.LiveShortcut?.ToString(), _settings.OriginalShortcut?.ToString());
         _live.Translated += blocks =>
         {
@@ -364,13 +372,55 @@ public partial class App : Application
             // A splash screen may have closed after the main window was opened
             await Task.Delay(CloseDelay);
             StartInRememberedApp();
+
+            // The same window stays when another place is added
+            if (!_isStarting) ShowTextWindow();
         };
 
         // The user has chosen a new place in a program that is already remembered
         if (_profiles.Find(_liveApp?.Program) is not null) Remember(places);
         else ShowApp();
         _live.Show();
+        ShowTextWindow();
     }
+
+    private void ShowLiveInWindow(bool isInWindow)
+    {
+        _settings = _settings with { IsLiveInWindow = isInWindow };
+        _settings.Save();
+        if (_live is not null) _live.IsInWindow = isInWindow;
+        ShowTextWindow();
+    }
+
+    // Opens or closes the window with the translations
+    private void ShowTextWindow()
+    {
+        var isNeeded = _live is not null && _settings.IsLiveInWindow;
+        if (isNeeded == _textWindow is not null) return;
+        if (!isNeeded)
+        {
+            var open = _textWindow;
+            _textWindow = null;
+            open?.Close();
+            return;
+        }
+
+        var window = _textWindow = new TextWindow(_settings.LiveWindow, _live!.Places[0].CurrentArea)
+        {
+            Look = _settings.Look,
+        };
+        window.PlaceChanged += changed =>
+        {
+            _settings = _settings with { LiveWindow = changed };
+            _settings.Save();
+        };
+        window.OverTextRequested += () => ShowLiveInWindow(false);
+        window.Show();
+        UpdateTextWindow(_live);
+    }
+
+    private void UpdateTextWindow(LiveGroup live) =>
+        _textWindow?.Update(live.Shown, [.. live.Places.Select(place => place.CurrentArea)]);
 
     private void Remember(IEnumerable<TranslatedBlock> blocks)
     {
@@ -621,6 +671,8 @@ public partial class App : Application
             From = previous.From,
             To = previous.To,
             HasSeenTutorial = previous.HasSeenTutorial,
+            IsLiveInWindow = previous.IsLiveInWindow,
+            LiveWindow = previous.LiveWindow,
         };
         _settings.Save();
 
@@ -634,6 +686,7 @@ public partial class App : Application
 
         _updates.IsEnabled = settings.ChecksForUpdates;
         if (_live is not null) _live.Look = settings.Look;
+        _textWindow?.Look = settings.Look;
         if (settings.IsAccurate != previous.IsAccurate)
         {
             _translation.IsAccurate = settings.IsAccurate;
