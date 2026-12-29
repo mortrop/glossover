@@ -325,7 +325,11 @@ public sealed partial class LinuxApp : Application
                 _stoppedApp = null;
                 StartLive(target, windows, (from, to));
             };
-            snapshot.Closed += (_, _) => CloseSnapshots();
+            snapshot.Closed += (_, _) =>
+            {
+                // Those on the other monitors close when the user has chosen this one
+                if (_snapshots.Contains(snapshot)) CloseSnapshots();
+            };
             snapshots.Add(snapshot);
         }
 
