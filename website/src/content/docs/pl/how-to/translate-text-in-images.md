@@ -22,7 +22,7 @@ Zamiast przeciągać, możesz nacisnąć **Enter** i przetłumaczyć cały ekran
 - skany PDF, zdjęcia dokumentów i zrzuty ekranu,
 - komunikaty o błędach i instalatory,
 - programy bez polskiej wersji,
-- komiksy z poziomym tekstem,
+- komiksy i manga,
 - schematy, mapy i prezentacje.
 
 Obraz nigdzie nie jest wysyłany. Odczyt i tłumaczenie działają na
@@ -33,5 +33,7 @@ to znaczenie przy umowach i dokumentach medycznych.
 
 - Mały tekst powiększ, zanim naciśniesz skrót.
 - Zaznaczaj całe zdania, a nie pojedyncze wiersze. Tłumaczenie będzie lepsze.
-- Pisma odręcznego i pionowego tekstu Glossover jeszcze nie czyta.
+- Do mangi wybierz japoński na liście **Z** i zaznacz całą stronę. Tłumaczenie bywa dłuższe niż
+  oryginał, więc najpierw powiększ stronę.
+- Pismo odręczne i ozdobne napisy z odgłosami Glossover często czyta z błędami.
 - Ważny dokument możesz tak zrozumieć, ale nie zastąpi to tłumaczenia przysięgłego.

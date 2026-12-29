@@ -16,6 +16,9 @@ Glossover tłumaczy **z** tych języków:
 | Arabskie | arabski, perski |
 | Inne | grecki, hindi, marathi, tajski, tamilski, telugu |
 
+Japoński i chiński Glossover czyta w wierszach i w kolumnach, więc radzi sobie też z mangą. Pomija
+małe znaki obok kolumny, które tylko podają wymowę.
+
 ## Wykrywanie języka
 
 Wybierz **Wykryj język** na początku listy **Z**, a Glossover sam rozpozna język. Teksty, które już

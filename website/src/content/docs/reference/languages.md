@@ -16,6 +16,9 @@ Glossover can translate **from** these languages:
 | Arabic | Arabic, Persian |
 | Other | Greek, Hindi, Marathi, Tamil, Telugu, Thai |
 
+Japanese and Chinese are read in rows and in columns, so manga works too. Small letters beside a
+column that only show the pronunciation are left out.
+
 ## Detecting the language
 
 Choose **Detect language** at the top of the **From** list, and Glossover recognises the language by itself.

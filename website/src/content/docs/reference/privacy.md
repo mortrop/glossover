@@ -19,8 +19,8 @@ description: What the screen translator Glossover stores and when it goes online
   version, the time and the place in the program. There is no text from the screen in it, and it is
   never sent.
 - Otherwise the app goes online for two things: to download models from the servers of
-  Mozilla (`storage.googleapis.com`) and ModelScope (`modelscope.cn`), and to look
-  for updates on GitHub. These servers see your IP address, as with any download.
+  Mozilla (`storage.googleapis.com`), ModelScope (`modelscope.cn`) and, for Japanese, Hugging Face
+  (`huggingface.co`), and to look for updates on GitHub. These servers see your IP address, as with any download.
   They do not get any text from your screen.
 - Updates can be turned off in the settings.
 - There is no telemetry, advertising or account.
