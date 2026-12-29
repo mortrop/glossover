@@ -22,6 +22,20 @@ public class OverlayTests
     }
 
     [Fact]
+    public void Bold_letters_on_a_picture_are_not_the_background()
+    {
+        // Every column has another shade, so the letters are the most common colour
+        var frame = Picture(200, 40);
+        for (var x = 0; x < 200; x++) Fill(frame, new PixelRect(x, 0, 1, 40), new Rgb((byte)(20 + x / 2), 60, (byte)(120 - x / 2)));
+        for (var x = 12; x < 190; x += 12) Fill(frame, new PixelRect(x, 10, 5, 20), new Rgb(255, 255, 255));
+
+        var colors = TextColors.SampleForCover(frame, new PixelRect(5, 5, 190, 30));
+
+        Assert.Equal(new Rgb(255, 255, 255), colors.Text);
+        Assert.True(colors.Background.Luminance < 0.5);
+    }
+
+    [Fact]
     public void Picks_a_readable_colour_when_there_is_no_contrast()
     {
         var colors = TextColors.Sample(Picture(50, 20), new PixelRect(0, 0, 50, 20));

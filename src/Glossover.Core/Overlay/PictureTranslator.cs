@@ -55,7 +55,7 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
         IReadOnlyCollection<double>? sizesInUse = null,
         CancellationToken cancellationToken = default)
     {
-        var colors = blocks.ConvertAll(block => TextColors.Sample(frame, block.Bounds));
+        var colors = blocks.ConvertAll(block => TextColors.SampleForCover(frame, block.Bounds));
         var sizes = FontSizes.Even([.. blocks.Zip(colors, (block, color) => FontSizes.Estimate(frame, block, color))], sizesInUse);
 
         foreach (var part in Enumerable.Range(0, blocks.Count).Chunk(Math.Min(translator.BatchSize, Math.Max(1, blocks.Count))))
