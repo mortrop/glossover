@@ -17,6 +17,8 @@ Fixed:
 
 - Texts in crowded lists no longer become very small when only a little space is missing.
 - After translating a full screen, the bar moves to the top when there is a translation under it.
+- Bold subtitles on a picture no longer get a white or black box in place of the picture's colour.
+- ONNX Runtime, which reads the text, no longer gives Windows events about its own use.
 
 ## 1.1.0
 
