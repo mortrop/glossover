@@ -22,6 +22,8 @@ public sealed class PaddleTextReader : ITextReader
     private readonly InferenceSession _recognizer;
     private readonly string[] _alphabet;
 
+    static PaddleTextReader() => OnnxTelemetry.TurnOff();
+
     public PaddleTextReader(string detectorPath, string recognizerPath)
     {
         _detector = Load(detectorPath, Threads);
