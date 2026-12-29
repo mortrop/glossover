@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0
+
+New:
+
+- **Alt+Shift+W** hides the live translation and shows it again. Hold the keys to only take a look at
+  the original.
+- **Pin** on the bar after **Alt+Q** leaves the translation on the screen, for example a map or a list
+  of tasks.
+- Choose larger letters, or always light on dark or dark on light, under **Look of translations** in the
+  settings.
+- **Ctrl+Shift+C** after **Alt+Q** copies the original text, for example to look it up in a dictionary.
+- **Report a problem** in the settings opens a form with the version and the system already filled in.
+
+Fixed:
+
+- Texts in crowded lists no longer become very small when only a little space is missing.
+- After translating a full screen, the bar moves to the top when there is a translation under it.
+- Bold subtitles on a picture no longer get a white or black box in place of the picture's colour.
+- ONNX Runtime, which reads the text, no longer gives Windows events about its own use.
+
 ## 1.1.0
 
 New:

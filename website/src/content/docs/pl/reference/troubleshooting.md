@@ -66,5 +66,6 @@ repozytorium lub z Twojego komputera, wybierz **Więcej informacji**, a potem **
 
 ## Coś innego
 
-[Zgłoś to na GitHubie](https://github.com/mortrop/glossover/issues/new/choose), może być po polsku.
+Kliknij **Zgłoś problem** w ustawieniach albo
+[zgłoś to na GitHubie](https://github.com/mortrop/glossover/issues/new/choose) samodzielnie, może być po polsku.
 Najbardziej pomagają zrzut ekranu i opis, jak to powtórzyć.
