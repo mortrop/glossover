@@ -45,7 +45,8 @@ public sealed class CosmicShortcutsTests : IDisposable
         Assert.Contains("""description: Some("Record, \"now\" {("),""", text, StringComparison.Ordinal);
         Assert.Contains("""Spawn("/usr/bin/record --now")""", text, StringComparison.Ordinal);
         Assert.Contains("): Disable,", text, StringComparison.Ordinal);
-        Assert.Contains($"Spawn(\"{AppCommand.With(AppCommand.Area)}\")", text, StringComparison.Ordinal);
+        var command = AppCommand.With(AppCommand.Area).Replace("\\", "\\\\", StringComparison.Ordinal);
+        Assert.Contains($"Spawn(\"{command}\")", text, StringComparison.Ordinal);
 
         Assert.True(Shortcuts.Set([]));
         Assert.False(Shortcuts.AreAdded);
