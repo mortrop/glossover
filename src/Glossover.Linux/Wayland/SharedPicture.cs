@@ -61,7 +61,7 @@ internal sealed unsafe partial class SharedPicture : IDisposable
     public static uint? ChooseFormat(IReadOnlyCollection<uint> offered) =>
         new uint[] { Bgrx, Bgra, Rgbx, Rgba }.Where(offered.Contains).Select(format => (uint?)format).FirstOrDefault();
 
-    /// <summary>Copies a part of the picture, turned back to how the user sees it.</summary>
+    /// <summary>Copies a part of the picture, turned back to how the user sees it. Rows above it become black.</summary>
     public void CopyTo(ImageFrame target, int left, int top)
     {
         var pixels = MemoryMarshal.Cast<byte, uint>(target.Pixels.AsSpan());
@@ -70,6 +70,12 @@ internal sealed unsafe partial class SharedPicture : IDisposable
         for (var y = 0; y < target.Height; y++)
         {
             var row = pixels.Slice(y * rowLength, target.Width);
+            if (top + y < 0)
+            {
+                row.Clear();
+                continue;
+            }
+
             var start = IndexOf(left, top + y);
             var step = IndexOf(left + 1, top + y) - start;
             if (step == 1) source.Slice(start, row.Length).CopyTo(row);

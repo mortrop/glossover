@@ -19,6 +19,20 @@ internal static class PictureScaling
             .Intersect(new PixelRect(0, 0, width, height));
     }
 
+    /// <summary>
+    /// The same for a picture without the title bar that the compositor draws over some windows.
+    /// The place of the title bar is above the picture, so it has negative rows.
+    /// </summary>
+    public static PixelRect PartBelowTitle(int width, int height, PixelRect area, PixelRect window)
+    {
+        const int roundingError = 2;
+        if (window.IsEmpty) return default;
+        var title = (int)Math.Round((double)window.Height * width / window.Width) - height;
+        return title > roundingError
+            ? PartOf(width, height + title, area, window).Offset(0, -title)
+            : PartOf(width, height, area, window);
+    }
+
     /// <summary>Returns the same frame when it already has this size.</summary>
     public static ImageFrame Resize(this ImageFrame frame, int width, int height)
     {

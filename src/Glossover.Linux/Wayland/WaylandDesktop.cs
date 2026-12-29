@@ -226,7 +226,7 @@ internal sealed class WaylandDesktop : IDesktop
 
             var bounds = window.Bounds;
             area = area.Intersect(bounds);
-            var part = PictureScaling.PartOf(session.Size.Width, session.Size.Height, area, bounds);
+            var part = PictureScaling.PartBelowTitle(session.Size.Width, session.Size.Height, area, bounds);
             return part.IsEmpty ? null : session.Copy(part, reuse).Resize(area.Width, area.Height);
         }
 

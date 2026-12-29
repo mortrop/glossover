@@ -79,7 +79,7 @@ internal sealed class CaptureSession : IDisposable
     }
 
     /// <summary>Copies a part of the last picture.</summary>
-    /// <param name="area">Has to lie inside.</param>
+    /// <param name="area">Has to lie inside. Only negative rows are allowed, and they stay black.</param>
     /// <param name="reuse">An old frame that may be overwritten if it has the same size.</param>
     public ImageFrame Copy(PixelRect area, ImageFrame? reuse)
     {
