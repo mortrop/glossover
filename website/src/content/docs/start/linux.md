@@ -1,13 +1,14 @@
 ---
 title: Linux
-description: Glossover for Linux translates games, films and apps on the screen. One AppImage file for the COSMIC desktop, without an account.
+description: Glossover for Linux translates games, films and apps on the screen. One AppImage file for GNOME, KDE Plasma and COSMIC, without an account.
 head:
   - tag: title
-    content: Screen translator for Linux (COSMIC, Wayland) | Glossover
+    content: Screen translator for Linux (GNOME, KDE, COSMIC) | Glossover
 ---
 
-The Linux version is new and works on the **COSMIC** desktop for now, for example on Pop!_OS or
-Fedora COSMIC. GNOME and KDE Plasma are next.
+The Linux version is new. It works on **GNOME**, **KDE Plasma 6** and **COSMIC**, and on desktops
+that still use X11, such as Xfce, Cinnamon or MATE. Other Wayland desktops, such as Sway or Hyprland, are not
+supported yet.
 
 You need a 64-bit computer (x86-64) and a system not older than Ubuntu 24.04, Debian 13 or
 Fedora 39.
@@ -26,9 +27,10 @@ are off until you turn them on, and you can change them later in the **Settings*
 
 ## Shortcuts
 
-Wayland does not let programs listen to the keyboard, so the shortcuts are added to those of
-COSMIC. Turn on **Add shortcuts to COSMIC** in the tutorial or in the settings. You will also see
-them in the settings of COSMIC, under **Keyboard**.
+Wayland does not let programs listen to the keyboard, so the shortcuts are added to those of your
+desktop. Turn on **Add shortcuts to GNOME**, **KDE Plasma** or **COSMIC** in the tutorial or in the
+settings. You will also see them in the settings of the desktop, under **Keyboard**. On X11 there is
+nothing to turn on, and the shortcuts work while Glossover is running.
 
 Every shortcut runs a command, which you can also use in scripts or for a button of a mouse:
 
@@ -43,6 +45,22 @@ Every shortcut runs a command, which you can also use in scripts or for a button
 | `quit` | Closes Glossover |
 
 For example: `~/Applications/Glossover.App.AppImage area`
+
+## GNOME
+
+- **Permission.** At the first translation GNOME asks if an app may share your screen. This is
+  Glossover. Mark all your monitors, leave **Remember this selection** on and choose **Share**. GNOME
+  does not ask again. The picture stays on your computer, and it is taken only when you translate.
+- **Live translation** works in games and in programs that use X11, which is most games, also those
+  from Steam. GNOME does not say where the windows of other programs are, so translate a place in
+  them with **Alt+Q**.
+- **No icon.** GNOME shows icons of running apps only with an extension, such as AppIndicator, which
+  Ubuntu already has. Without it, open Glossover once more from the app menu to see its panel.
+
+## Desktops with X11
+
+Glossover looks best with compositing turned on in the settings of the window manager. It also works
+without it, but its frames and buttons are not transparent then.
 
 ## What is different from Windows
 

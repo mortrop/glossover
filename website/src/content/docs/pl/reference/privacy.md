@@ -12,6 +12,8 @@ description: Co tłumacz ekranu Glossover przechowuje i kiedy łączy się z int
 - Ustawienia, słowniki i lista zapamiętanych programów są tylko na Twoim komputerze, w folderze
   `%LocalAppData%\Glossover`, w wersji z pliku ZIP w folderze `Data` obok programu, a na Linuksie w
   `~/.local/share/Glossover`.
+- W GNOME jest tam też kod, po którym GNOME pamięta, że Glossover może widzieć ekran. Żeby cofnąć
+  zgodę, skasuj plik `screen-permission`.
 - Jeśli program zamknie się z powodu błędu, zostawi w tym samym folderze notatkę `error.txt`: wersję,
   czas i miejsce w programie. Nie ma w niej tekstów z ekranu i nigdzie nie jest wysyłana.
 - Poza tym program łączy się z internetem w dwóch celach: żeby pobrać modele z serwerów Mozilli
