@@ -22,6 +22,15 @@ public sealed class AppProfilesTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_more_places_of_one_program()
+    {
+        var tasks = new RelativeRect(0.8, 0.1, 0.2, 0.4);
+        new AppProfiles(FilePath).Set(Game with { OtherParts = [tasks] });
+
+        Assert.Equal([tasks], Assert.Single(new AppProfiles(FilePath).All).OtherParts);
+    }
+
+    [Fact]
     public void Games_with_the_same_file_name_are_separate()
     {
         var profiles = new AppProfiles(FilePath);

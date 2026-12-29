@@ -53,7 +53,7 @@ public partial class App : Application
     private readonly GlossaryStore _glossaries = new();
     private readonly TranslationHistory _history = new(TimeProvider.System);
     private SnapshotWindow? _snapshot;
-    private LiveWindow? _live;
+    private LiveGroup? _live;
 
     // What was marked last, to translate it again
     private Target? _lastPlace;
@@ -235,7 +235,7 @@ public partial class App : Application
         TakeSnapshot(isForLive: false, isInView ? _lastPlace : null);
     }
 
-    private void TakeSnapshot(bool isForLive, Target? place = null)
+    private void TakeSnapshot(bool isForLive, Target? place = null, bool isAdding = false)
     {
         if (_snapshot is not null) return;
 
@@ -277,7 +277,7 @@ public partial class App : Application
         _snapshot.LiveRequested += target =>
         {
             _stoppedApp = null;
-            StartLive(target, (from, to));
+            StartLive(isAdding && _live is not null ? LiveGroup.Add(_live.Places, target) : [target], (from, to));
         };
         _snapshot.Closed += (_, _) =>
         {
@@ -315,7 +315,7 @@ public partial class App : Application
         if (watch.Elapsed > PressTime) live.ShowsOriginal = !live.ShowsOriginal;
     }
 
-    private async void StartLive(Target target, (string From, string To) languages)
+    private async void StartLive(IReadOnlyList<Target> places, (string From, string To) languages)
     {
         var stopped = _stoppedApp;
         _live?.Close();
@@ -326,15 +326,15 @@ public partial class App : Application
         if (_live is not null) return;
 
         _liveLanguages = languages;
-        _liveApp = target.Window ?? DesktopWindow.At(target.Area);
-        _live = new LiveWindow(target, (live, frame, token) => _translation.RunAsync(
+        _liveApp = places[0].Window ?? DesktopWindow.At(places[0].Area);
+        var group = _live = new LiveGroup(places, place => new LiveWindow(place, (live, frame, token) => _translation.RunAsync(
             _liveLanguages.From, _liveLanguages.To,
             (reader, translator) =>
             {
                 live.Process(frame, reader, translator, token);
                 return true;
             },
-            token))
+            token)))
         {
             Look = _settings.Look,
         };
@@ -348,10 +348,15 @@ public partial class App : Application
         };
         _live.RememberChanged += isRemembered =>
         {
-            if (isRemembered) Remember(target);
+            if (isRemembered) Remember(group.Places);
             else if (_liveApp?.Program is { } app) _profiles.Remove(app);
         };
-        _live.Closed += async (_, _) =>
+        _live.AddRequested += () => TakeSnapshot(isForLive: true, isAdding: true);
+        _live.PlaceRemoved += () =>
+        {
+            if (_profiles.Find(_liveApp?.Program) is not null) Remember(group.Places);
+        };
+        _live.Closed += async () =>
         {
             _live = null;
             _stoppedApp = _liveApp;
@@ -362,7 +367,7 @@ public partial class App : Application
         };
 
         // The user has chosen a new place in a program that is already remembered
-        if (_profiles.Find(_liveApp?.Program) is not null) Remember(target);
+        if (_profiles.Find(_liveApp?.Program) is not null) Remember(places);
         else ShowApp();
         _live.Show();
     }
@@ -373,11 +378,19 @@ public partial class App : Application
         foreach (var block in blocks.Reverse()) _history.Add(block.Source.Text, block.Translation);
     }
 
-    private void Remember(Target target)
+    private void Remember(IReadOnlyList<Target> places)
     {
         if (_liveApp is not { Program: { } app, ProgramName: { } name } window) return;
-        var part = target.Window is null ? RelativeRect.Of(target.Area, window.Bounds) : target.Part;
-        _profiles.Set(new AppProfile(app, name, _liveLanguages.From, _liveLanguages.To, part));
+
+        // Another program may be translated at the same time
+        var parts = places
+            .Where((place, i) => i == 0 || window.Equals(place.Window ?? DesktopWindow.At(place.Area)))
+            .Select(place => place.Window is null ? RelativeRect.Of(place.Area, window.Bounds) : place.Part)
+            .ToList();
+        _profiles.Set(new AppProfile(app, name, _liveLanguages.From, _liveLanguages.To, parts[0])
+        {
+            OtherParts = parts.Count > 1 ? parts[1..] : null,
+        });
     }
 
     private void ShowApp()
@@ -394,7 +407,7 @@ public partial class App : Application
 
         // Do not replace a translation that the user has started somewhere else
         if (_live is not null && (_profiles.Find(_liveApp?.Program) is not { } current || current == profile)) return;
-        StartLive(Target.PartOf(window, profile.Part), (profile.From, profile.To));
+        StartLive(profile.PlacesIn(window), (profile.From, profile.To));
     }
 
     private void TogglePanel()

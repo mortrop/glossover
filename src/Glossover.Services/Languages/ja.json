@@ -105,6 +105,7 @@
   "EnterAddress": "https で始まるアドレスを入力してください（http はこのコンピューターのみ）",
   "EnterModel": "モデルの名前を入力してください",
   "EnterKey": "キーを貼り付けてください",
+  "AddPlaceHelp": "別の場所も同時に翻訳",
   "Remember": "記憶する",
   "Remembered": "記憶しました",
   "Apps": "記憶したアプリ",

@@ -105,6 +105,7 @@
   "EnterAddress": "https ile başlayan bir adres gir (http yalnızca bu bilgisayarda)",
   "EnterModel": "Modelin adını gir",
   "EnterKey": "Anahtarı yapıştır",
+  "AddPlaceHelp": "Aynı anda bir yeri daha çevir",
   "Remember": "Hatırla",
   "Remembered": "Hatırlandı",
   "Apps": "Hatırlanan uygulamalar",

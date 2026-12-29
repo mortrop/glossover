@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Glossover.App.Controls;
 using Glossover.Core.Imaging;
+using Glossover.Core.Overlay;
 using Glossover.Services;
 using Glossover.Windows;
 
@@ -16,8 +17,6 @@ namespace Glossover.App.Live;
 public partial class LiveBar : Window
 {
     private const double ShadowMargin = 24;
-    private const double Gap = 8;
-    private const double SmallPlace = 420;
     private const int BlurFactor = 8;
 
     // Where the user has moved the bar, relative to the translated place
@@ -33,6 +32,9 @@ public partial class LiveBar : Window
 
     /// <summary>The user has clicked the button that switches between the translation and the original.</summary>
     public event Action? OriginalRequested;
+
+    /// <summary>The user wants to translate one more place at the same time.</summary>
+    public event Action? AddRequested;
 
     private nint Handle => new WindowInteropHelper(this).Handle;
 
@@ -73,12 +75,30 @@ public partial class LiveBar : Window
         if (IsVisible) PlaceAt(_place);
     }
 
+    /// <summary>Lets the user choose one more place, or not.</summary>
+    public void ShowAdd(bool canAdd)
+    {
+        AddButton.Visibility = canAdd ? Visibility.Visible : Visibility.Collapsed;
+        if (IsVisible) PlaceAt(_place);
+    }
+
+    /// <summary>For one more place, next to the bar that controls all of them.</summary>
+    public void ShowOnlyStop()
+    {
+        Dot.Visibility = Visibility.Collapsed;
+        Status.Visibility = Visibility.Collapsed;
+        Separator.Visibility = Visibility.Collapsed;
+        OriginalButton.Visibility = Visibility.Collapsed;
+    }
+
     public void ShowProblem(string text)
     {
+        Dot.Visibility = Status.Visibility = Visibility.Visible;
         Dot.Fill = Brushes.Orange;
         Status.Text = text;
         OriginalButton.Visibility = Visibility.Collapsed;
         RememberButton.Visibility = Visibility.Collapsed;
+        AddButton.Visibility = Visibility.Collapsed;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -88,17 +108,11 @@ public partial class LiveBar : Window
         WindowPlacement.HideFromCapture(Handle);
     }
 
-    // At the top of a large place, above a small one, or below it when there is no room
     private (int X, int Y) DefaultOffset(PixelRect place, PixelRect size)
     {
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        int shadow = (int)(ShadowMargin * scale), gap = (int)(Gap * scale);
-        var x = (place.Width - size.Width) / 2;
-        if (place.Height > SmallPlace * scale) return (x, gap - shadow);
-
-        var above = shadow - gap - size.Height;
-        var monitor = ScreenCapture.MonitorOf(place);
-        return place.Y + above + shadow >= monitor.Y ? (x, above) : (x, place.Height + gap - shadow);
+        return BarPlace.Next(
+            place, size.Width, size.Height, (int)(ShadowMargin * scale), ScreenCapture.MonitorOf(place), scale);
     }
 
     private void MoveTo(PixelRect area)
@@ -118,6 +132,8 @@ public partial class LiveBar : Window
     }
 
     private void OnOriginalClick(object sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+
+    private void OnAddClick(object sender, RoutedEventArgs e) => AddRequested?.Invoke();
 
     private void OnRememberClick(object sender, RoutedEventArgs e) =>
         RememberChanged?.Invoke(RememberButton.IsChecked == true);

@@ -105,6 +105,7 @@
   "EnterAddress": "https로 시작하는 주소를 입력하세요 (http는 이 컴퓨터에서만)",
   "EnterModel": "모델 이름을 입력하세요",
   "EnterKey": "키를 붙여넣으세요",
+  "AddPlaceHelp": "다른 곳도 동시에 번역",
   "Remember": "기억하기",
   "Remembered": "기억함",
   "Apps": "기억한 앱",

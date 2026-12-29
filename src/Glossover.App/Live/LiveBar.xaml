@@ -13,12 +13,15 @@
             <StackPanel Orientation="Horizontal">
                 <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#34C759" Margin="12,0,8,0" />
                 <TextBlock x:Name="Status" Text="{x:Static services:Strings.Live}" Style="{StaticResource Label}" />
-                <Border Style="{StaticResource BarSeparator}" />
+                <Border x:Name="Separator" Style="{StaticResource BarSeparator}" />
                 <Button x:Name="OriginalButton" Style="{StaticResource BarButton}" Tag="&#xE890;"
                         Content="{x:Static services:Strings.Original}" Click="OnOriginalClick" />
                 <ToggleButton x:Name="RememberButton" Style="{StaticResource BarButton}" Tag="&#xE718;"
                               Content="{x:Static services:Strings.Remember}" Visibility="Collapsed"
                               Click="OnRememberClick" />
+                <Button x:Name="AddButton" Style="{StaticResource BarButton}" Tag="&#xE710;"
+                        Content="{x:Static services:Strings.Add}" ToolTip="{x:Static services:Strings.AddPlaceHelp}"
+                        Visibility="Collapsed" Click="OnAddClick" />
                 <Button x:Name="StopButton" Style="{StaticResource BarExitButton}"
                         Content="{x:Static services:Strings.Stop}" Click="OnStopClick" />
             </StackPanel>

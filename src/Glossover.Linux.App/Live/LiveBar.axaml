@@ -11,12 +11,16 @@
       <StackPanel Orientation="Horizontal">
         <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#34C759" Margin="12,0,8,0" />
         <TextBlock x:Name="Status" Text="{x:Static services:Strings.Live}" />
-        <Border Classes="separator" />
+        <Border x:Name="Separator" Classes="separator" />
         <Button x:Name="OriginalButton" Classes="bar" Click="OnOriginalClick">
           <controls:IconLabel x:Name="OriginalLabel" Icon="{StaticResource EyeIcon}" Text="{x:Static services:Strings.Original}" />
         </Button>
         <Button x:Name="RememberButton" Classes="bar" IsVisible="False" Click="OnRememberClick">
           <controls:IconLabel x:Name="RememberLabel" />
+        </Button>
+        <Button x:Name="AddButton" Classes="bar" IsVisible="False" Click="OnAddClick"
+                ToolTip.Tip="{x:Static services:Strings.AddPlaceHelp}">
+          <controls:IconLabel Icon="{StaticResource AddIcon}" Text="{x:Static services:Strings.Add}" />
         </Button>
         <Button Classes="bar exit" Click="OnStopClick">
           <controls:IconLabel x:Name="StopLabel" Icon="{StaticResource DismissIcon}" Text="{x:Static services:Strings.Stop}" />

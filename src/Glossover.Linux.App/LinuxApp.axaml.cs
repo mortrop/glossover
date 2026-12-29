@@ -50,7 +50,7 @@ public sealed partial class LinuxApp : Application
     // One on every monitor. Empty when nothing is being chosen.
     private IReadOnlyList<SnapshotWindow> _snapshots = [];
     private bool _isTakingSnapshot;
-    private LiveWindow? _live;
+    private LiveGroup? _live;
 
     // What was marked last, to translate it again
     private Target? _lastPlace;
@@ -255,7 +255,7 @@ public sealed partial class LinuxApp : Application
         TakeSnapshot(isForLive: false, isInView ? _lastPlace : null);
     }
 
-    private async void TakeSnapshot(bool isForLive, Target? place = null)
+    private async void TakeSnapshot(bool isForLive, Target? place = null, bool isAdding = false)
     {
         if (_desktop is null)
         {
@@ -267,7 +267,7 @@ public sealed partial class LinuxApp : Application
         _isTakingSnapshot = true;
         try
         {
-            await ShowSnapshotsAsync(_desktop, isForLive, place);
+            await ShowSnapshotsAsync(_desktop, isForLive, place, isAdding);
         }
         finally
         {
@@ -275,7 +275,7 @@ public sealed partial class LinuxApp : Application
         }
     }
 
-    private async Task ShowSnapshotsAsync(IDesktop desktop, bool isForLive, Target? place)
+    private async Task ShowSnapshotsAsync(IDesktop desktop, bool isForLive, Target? place, bool isAdding)
     {
         var (from, to) = LanguagesInFront();
 
@@ -323,7 +323,7 @@ public sealed partial class LinuxApp : Application
             snapshot.LiveRequested += target =>
             {
                 _stoppedApp = null;
-                StartLive(target, windows, (from, to));
+                StartLive(target, windows, (from, to), isAdding);
             };
             snapshot.Closed += (_, _) =>
             {
@@ -383,7 +383,7 @@ public sealed partial class LinuxApp : Application
     }
 
     // Only a window can be read without the translations over it, so a place belongs to the one under it
-    private void StartLive(Target place, IReadOnlyList<IAppWindow> windows, (string From, string To) languages)
+    private void StartLive(Target place, IReadOnlyList<IAppWindow> windows, (string From, string To) languages, bool isAdding)
     {
         if (place.Window is null)
         {
@@ -397,25 +397,25 @@ public sealed partial class LinuxApp : Application
             place = Target.PartOf(window, RelativeRect.Of(place.Area.Intersect(window.Bounds), window.Bounds));
         }
 
-        StartLive(place, languages);
+        StartLive(isAdding && _live is not null ? LiveGroup.Add(_live.Places, place) : [place], languages);
     }
 
-    private void StartLive(Target target, (string From, string To) languages)
+    private void StartLive(IReadOnlyList<Target> places, (string From, string To) languages)
     {
         var stopped = _stoppedApp;
         _live?.Close();
         _stoppedApp = stopped;
 
         _liveLanguages = languages;
-        _liveApp = target.Window?.Program == WindowClass ? null : target.Window;
-        var live = _live = new LiveWindow(target, _desktop!, (live, frame, token) => _translation.RunAsync(
+        _liveApp = places[0].Window?.Program == WindowClass ? null : places[0].Window;
+        var live = _live = new LiveGroup(places, place => new LiveWindow(place, _desktop!, (live, frame, token) => _translation.RunAsync(
             _liveLanguages.From, _liveLanguages.To,
             (reader, translator) =>
             {
                 live.Process(frame, reader, translator, token);
                 return true;
             },
-            token))
+            token)))
         {
             Look = _settings.Look,
         };
@@ -429,17 +429,22 @@ public sealed partial class LinuxApp : Application
         };
         live.RememberChanged += isRemembered =>
         {
-            if (isRemembered) Remember(target);
+            if (isRemembered) Remember(live.Places);
             else if (_liveApp?.Program is { } app) _profiles.Remove(app);
         };
-        live.Closed += (_, _) =>
+        live.AddRequested += () => TakeSnapshot(isForLive: true, isAdding: true);
+        live.PlaceRemoved += () =>
+        {
+            if (_profiles.Find(_liveApp?.Program) is not null) Remember(live.Places);
+        };
+        live.Closed += () =>
         {
             _live = null;
             _stoppedApp = _liveApp;
         };
 
         // The user has chosen a new place in a program that is already remembered
-        if (_profiles.Find(_liveApp?.Program) is not null) Remember(target);
+        if (_profiles.Find(_liveApp?.Program) is not null) Remember(places);
         else ShowApp();
         live.Show();
     }
@@ -454,10 +459,19 @@ public sealed partial class LinuxApp : Application
         foreach (var block in blocks.Reverse()) _history.Add(block.Source.Text, block.Translation);
     }
 
-    private void Remember(Target target)
+    private void Remember(IReadOnlyList<Target> places)
     {
-        if (_liveApp is not { Program: { } app, ProgramName: { } name }) return;
-        _profiles.Set(new AppProfile(app, name, _liveLanguages.From, _liveLanguages.To, target.Part));
+        if (_liveApp is not { Program: { } app, ProgramName: { } name } window) return;
+
+        // Another program may be translated at the same time
+        var parts = places
+            .Where((place, i) => i == 0 || window.Equals(place.Window))
+            .Select(place => place.Part)
+            .ToList();
+        _profiles.Set(new AppProfile(app, name, _liveLanguages.From, _liveLanguages.To, parts[0])
+        {
+            OtherParts = parts.Count > 1 ? parts[1..] : null,
+        });
     }
 
     private void ShowApp()
@@ -474,7 +488,7 @@ public sealed partial class LinuxApp : Application
 
         // Do not replace a translation that the user has started somewhere else
         if (_live is not null && (_profiles.Find(_liveApp?.Program) is not { } current || current == profile)) return;
-        StartLive(Target.PartOf(window, profile.Part), (profile.From, profile.To));
+        StartLive(profile.PlacesIn(window), (profile.From, profile.To));
     }
 
     private void TogglePanel()
