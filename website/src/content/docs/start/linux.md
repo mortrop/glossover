@@ -50,7 +50,8 @@ For example: `~/Applications/Glossover.App.AppImage area`
 
 - **Permission.** At the first translation GNOME asks if an app may share your screen. This is
   Glossover. Mark all your monitors, leave **Remember this selection** on and choose **Share**. GNOME
-  does not ask again. The picture stays on your computer, and it is taken only when you translate.
+  does not ask again until you connect another monitor. The picture stays on your computer, and it is
+  taken only when you translate.
 - **Live translation** works in games and in programs that use X11, which is most games, also those
   from Steam. GNOME does not say where the windows of other programs are, so translate a place in
   them with **Alt+Q**.

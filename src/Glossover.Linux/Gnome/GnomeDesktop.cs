@@ -57,7 +57,8 @@ internal sealed class GnomeDesktop : IDesktop
 
         // All monitors come together
         Task<IReadOnlyList<SharedMonitor>> pictures;
-        lock (_lock) pictures = _pictures is { IsCompleted: false } ? _pictures : _pictures = _cast.TakeAsync();
+        var monitorCount = Monitors.Count;
+        lock (_lock) pictures = _pictures is { IsCompleted: false } ? _pictures : _pictures = _cast.TakeAsync(monitorCount);
         var picture = Find(monitor.Bounds, pictures.GetAwaiter().GetResult());
         return picture?.Resize(monitor.Bounds.Width, monitor.Bounds.Height);
     }

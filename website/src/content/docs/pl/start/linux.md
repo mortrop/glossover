@@ -51,7 +51,8 @@ Na przykład: `~/Applications/Glossover.App.AppImage area`
 
 - **Zgoda.** Przy pierwszym tłumaczeniu GNOME pyta, czy program może udostępniać ekran. Chodzi o
   Glossovera. Zaznacz wszystkie monitory, zostaw włączone zapamiętanie wyboru i potwierdź. GNOME nie
-  zapyta drugi raz. Obraz zostaje na Twoim komputerze i jest pobierany tylko wtedy, gdy tłumaczysz.
+  zapyta drugi raz, chyba że podłączysz kolejny monitor. Obraz zostaje na Twoim komputerze i jest
+  pobierany tylko wtedy, gdy tłumaczysz.
 - **Tłumaczenie na żywo** działa w grach i programach, które używają X11, czyli w większości gier,
   także tych ze Steama. GNOME nie podaje, gdzie są okna pozostałych programów, więc w nich tłumacz
   fragment skrótem **Alt+Q**.

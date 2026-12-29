@@ -38,7 +38,8 @@ internal sealed class ScreenCast(DBusConnection bus)
     public bool IsAllowed => File.Exists(_codePath);
 
     /// <summary>Takes a picture of every monitor that the user shares. There are none when the user does not agree.</summary>
-    public async Task<IReadOnlyList<SharedMonitor>> TakeAsync()
+    /// <param name="monitorCount">How many monitors there are. The user is asked again when there are more than before.</param>
+    public async Task<IReadOnlyList<SharedMonitor>> TakeAsync(int monitorCount)
     {
         string? session = null;
         try
@@ -59,7 +60,8 @@ internal sealed class ScreenCast(DBusConnection bus)
                 ["cursor_mode"] = withoutCursor,
                 ["persist_mode"] = untilRevoked,
             };
-            if (IsAllowed) options["restore_token"] = await File.ReadAllTextAsync(_codePath).ConfigureAwait(false);
+            var (allowedCount, savedCode) = ReadCode();
+            if (allowedCount >= monitorCount) options["restore_token"] = savedCode;
             if (await AskAsync("SelectSources", "oa{sv}", SessionBus.AnswerTime, WriteSession, options).ConfigureAwait(false) is null) return [];
 
             var start = Stopwatch.GetTimestamp();
@@ -69,10 +71,14 @@ internal sealed class ScreenCast(DBusConnection bus)
                 writer.WriteString("");
             }, []).ConfigureAwait(false);
             if (answer is null) return [];
-            if (Stopwatch.GetElapsedTime(start) > SilentTime) await Task.Delay(FadeTime).ConfigureAwait(false);
+            if (Stopwatch.GetElapsedTime(start) > SilentTime)
+            {
+                allowedCount = monitorCount;
+                await Task.Delay(FadeTime).ConfigureAwait(false);
+            }
 
             // Every code works only once
-            if (answer.TryGetValue("restore_token", out var code)) SaveCode(code.GetString());
+            if (answer.TryGetValue("restore_token", out var code)) SaveCode(allowedCount, code.GetString());
             return await TakeAsync(session, answer["streams"]).ConfigureAwait(false);
         }
         catch (Exception e) when (SessionBus.IsProblem(e) || e is UnauthorizedAccessException)
@@ -144,10 +150,16 @@ internal sealed class ScreenCast(DBusConnection bus)
         return result == agreed ? details : null;
     }
 
-    private void SaveCode(string code)
+    // The first line has the number of monitors that there were when the user agreed
+    private (int MonitorCount, string Code) ReadCode() =>
+        IsAllowed && File.ReadAllLines(_codePath) is [var count, var code] && int.TryParse(count, out var monitorCount)
+            ? (monitorCount, code)
+            : (0, "");
+
+    private void SaveCode(int monitorCount, string code)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_codePath)!);
-        File.WriteAllText(_codePath, code);
+        File.WriteAllText(_codePath, $"{monitorCount}\n{code}\n");
     }
 
     // There is nothing to do when it does not work, so nobody waits for the answer
