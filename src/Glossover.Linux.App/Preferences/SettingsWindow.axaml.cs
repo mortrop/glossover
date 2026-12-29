@@ -32,6 +32,7 @@ public sealed partial class SettingsWindow : GlassWindow
         Closed += (_, _) => _profiles.Changed -= ShowApps;
         ShowApps();
 
+        ShortcutsRow.IsVisible = shortcuts?.IsOptional != false;
         ShortcutsSwitch.IsEnabled = shortcuts is not null;
         ShortcutsSwitch.IsChecked = usesShortcuts;
         ShortcutsSwitch.IsCheckedChanged += (_, _) => ShortcutsSwitched?.Invoke(ShortcutsSwitch.IsChecked == true);

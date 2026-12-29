@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Glossover.Core.Imaging;
 
 namespace Glossover.Linux.X11;
 
@@ -8,7 +9,7 @@ namespace Glossover.Linux.X11;
 /// </summary>
 public static unsafe partial class XWindow
 {
-    private const int InputShape = 2;
+    private const int VisibleShape = 0, InputShape = 2;
 
     // The connection of the interface library cannot be used from here
     private static readonly Lazy<nint> Connection = new(() => OpenDisplay(0));
@@ -24,6 +25,9 @@ public static unsafe partial class XWindow
             return window;
         }
     }
+
+    /// <summary>Whether windows can be transparent. Without a compositor, for example in a bare i3, they are black there.</summary>
+    public static bool CanBeTransparent => GetOwner(Display, InternAtom(Display, "_NET_WM_CM_S0", 0)) != 0;
 
     private static nint Display => Connection.Value;
 
@@ -45,7 +49,15 @@ public static unsafe partial class XWindow
     /// <summary>Lets the mouse through.</summary>
     public static void MakeClickThrough(nint window)
     {
-        SetInputShape(Display, window, InputShape, 0, 0, 0, 0, 0, 0);
+        SetShape(Display, window, InputShape, 0, 0, 0, 0, 0, 0);
+        _ = Sync(Display, 0);
+    }
+
+    /// <summary>Cuts everything but these places out of the window. They are measured from its corner.</summary>
+    public static void CutOut(nint window, IEnumerable<PixelRect> places)
+    {
+        ShortRect[] parts = [.. places.Select(place => new ShortRect((short)place.X, (short)place.Y, (ushort)place.Width, (ushort)place.Height))];
+        fixed (ShortRect* first = parts) SetShape(Display, window, VisibleShape, 0, 0, (nint)first, parts.Length, 0, 0);
         _ = Sync(Display, 0);
     }
 
@@ -160,8 +172,16 @@ public static unsafe partial class XWindow
     private static partial int Raise(nint display, nint window);
 
     [LibraryImport("libXext.so.6", EntryPoint = "XShapeCombineRectangles")]
-    private static partial void SetInputShape(
+    private static partial void SetShape(
         nint display, nint window, int kind, int x, int y, nint rectangles, int count, int operation, int order);
+
+    [LibraryImport("libX11.so.6", EntryPoint = "XInternAtom", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial nint InternAtom(nint display, string name, int onlyIfExists);
+
+    [LibraryImport("libX11.so.6", EntryPoint = "XGetSelectionOwner")]
+    private static partial nint GetOwner(nint display, nint selection);
+
+    private readonly record struct ShortRect(short X, short Y, ushort Width, ushort Height);
 
     // As large as any message of X11
     [StructLayout(LayoutKind.Sequential, Size = 192)]

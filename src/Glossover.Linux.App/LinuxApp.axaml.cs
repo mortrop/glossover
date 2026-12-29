@@ -36,7 +36,7 @@ public sealed partial class LinuxApp : Application
     private readonly string _firstCommand;
     private readonly GlossaryStore _glossaries = new();
     private readonly TranslationHistory _history = new(TimeProvider.System);
-    private readonly IDesktopShortcuts? _shortcuts = Desktop.FindShortcuts();
+    private IDesktopShortcuts? _shortcuts;
     private Settings _settings = new();
     private IDesktop? _desktop;
     private OnlineEngine _online = null!;
@@ -95,6 +95,7 @@ public sealed partial class LinuxApp : Application
         Strings.Use(_settings.InterfaceLanguage);
         Strings.Desktop = CurrentDesktop.Name;
         _status = Strings.Loading;
+        _shortcuts = Desktop.FindShortcuts(command => Dispatcher.UIThread.Post(() => Run(command)));
         _usesShortcuts = _shortcuts?.AreAdded == true;
 
         // The app may have been moved since the last start
@@ -557,7 +558,10 @@ public sealed partial class LinuxApp : Application
     {
         if (_tutorial is null)
         {
-            _tutorial = new TutorialWindow(_settings, ShortcutState, _status);
+            _tutorial = new TutorialWindow(_settings, ShortcutState, _status)
+            {
+                AreShortcutsOptional = _shortcuts?.IsOptional == true,
+            };
             _tutorial.LanguagesChanged += ChangeLanguages;
             _tutorial.ShortcutsSwitched += SwitchShortcuts;
             _tutorial.TranslateRequested += () => TakeSnapshot(isForLive: false);

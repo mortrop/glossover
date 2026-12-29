@@ -17,8 +17,10 @@ public static class Desktop
         ?? WaylandDesktop.TryCreate(ownApp);
 
     /// <summary>Returns null when the app cannot add shortcuts to this desktop.</summary>
-    public static IDesktopShortcuts? FindShortcuts() =>
-        CurrentDesktop.IsCosmic ? new CosmicShortcuts()
+    /// <param name="run">Called on another thread with a command, if the shortcuts come to the app itself.</param>
+    public static IDesktopShortcuts? FindShortcuts(Action<string> run) =>
+        !CurrentDesktop.IsWayland ? XShortcuts.TryCreate(run)
+        : CurrentDesktop.IsCosmic ? new CosmicShortcuts()
         : CurrentDesktop.IsPlasma ? new PlasmaShortcuts()
         : CurrentDesktop.IsGnome ? new GnomeShortcuts()
         : null;

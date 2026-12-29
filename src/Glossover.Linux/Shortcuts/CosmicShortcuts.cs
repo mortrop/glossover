@@ -18,6 +18,8 @@ public sealed partial class CosmicShortcuts(string? path = null, string? systemP
     private readonly string _path = path ?? Path.Combine(UserFolders.Config, Folder, "custom");
     private readonly string _systemPath = systemPath ?? Path.Combine("/usr/share", Folder, "defaults");
 
+    public bool IsOptional => true;
+
     public bool AreAdded => TrySplit(ReadFile(_path), out var entries) && entries.Exists(IsOwn);
 
     public bool IsTaken(HotkeyModifiers modifiers, HotkeyKey key) =>

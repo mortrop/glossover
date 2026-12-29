@@ -18,6 +18,8 @@ internal sealed partial class GnomeShortcuts : IDesktopShortcuts
         "org.gnome.mutter.keybindings", "org.gnome.mutter.wayland.keybindings",
     ];
 
+    public bool IsOptional => true;
+
     public bool AreAdded
     {
         get

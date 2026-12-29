@@ -15,6 +15,8 @@ internal sealed class PlasmaShortcuts : IDesktopShortcuts
 
     private static string FilePath => Path.Combine(UserFolders.Data, "kglobalaccel", DesktopEntry.FileName);
 
+    public bool IsOptional => true;
+
     public bool AreAdded => File.Exists(FilePath);
 
     public bool IsTaken(HotkeyModifiers modifiers, HotkeyKey key)

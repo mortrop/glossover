@@ -7,7 +7,7 @@ namespace Glossover.Linux.Tests;
 public class GnomeTests
 {
     [Fact]
-    public void WritesCombination()
+    public void Writes_a_combination()
     {
         Assert.Equal("<Alt>q", GnomeShortcuts.Write(HotkeyModifiers.Alt, HotkeyKey.Q));
         Assert.Equal("<Control><Shift><Super>F9", GnomeShortcuts.Write(
@@ -20,15 +20,15 @@ public class GnomeTests
     [InlineData("'<Shift><Alt>q'", false)]
     [InlineData("['q']", false)]
     [InlineData("@as []", false)]
-    public void FindsCombination(string setting, bool isThere) =>
+    public void Finds_a_combination_in_a_setting(string setting, bool isThere) =>
         Assert.Equal(isThere, GnomeShortcuts.Contains(setting, HotkeyModifiers.Alt, HotkeyKey.Q));
 
     [Fact]
-    public void KnowsBothNamesOfPageKeys() =>
+    public void Knows_both_names_of_page_keys() =>
         Assert.True(GnomeShortcuts.Contains("['<Super>Page_Up']", HotkeyModifiers.Windows, HotkeyKey.PageUp));
 
     [Fact]
-    public void ReadsFormatOfVideo()
+    public void Reads_the_format_of_a_video()
     {
         // As PipeWire sends it: a type, a subtype, a pixel format, a size and a frame rate
         uint[] description =
@@ -46,13 +46,13 @@ public class GnomeTests
     }
 
     [Fact]
-    public void ReadsFirstValuesOfOwnOffer() =>
+    public void Reads_the_preferred_values_of_its_own_offer() =>
         Assert.Equal(new VideoFormat(1920, 1080, IsRedFirst: false), VideoFormat.Read(VideoFormat.DescribeWanted()));
 
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    public void FindsPictureOfMonitor(int scale)
+    public void Finds_the_picture_of_a_monitor(int scale)
     {
         ImageFrame first = new(new byte[4], 1, 1, 4), second = new(new byte[4], 1, 1, 4);
         SharedMonitor[] pictures =
