@@ -101,7 +101,6 @@ public sealed partial class LinuxApp : Application
         // The app may have been moved since the last start
         if (_usesShortcuts) AddShortcuts();
 
-        _desktop = Desktop.Open(WindowClass);
         _online = new OnlineEngine(TimeProvider.System);
         var modelsFolder = _settings.ModelsFolder ?? Settings.DefaultModelsFolder;
         _translation = new TranslationService(modelsFolder, IdleTime, _glossaries, _online, LanguageDetector.Detect)
@@ -124,8 +123,7 @@ public sealed partial class LinuxApp : Application
         };
         _profiles = new AppProfiles();
         _profiles.Changed += ShowApp;
-        if (_desktop is not null)
-            _desktop.ForegroundChanged += () => Dispatcher.UIThread.Post(StartInRememberedApp);
+        Connect();
 
         _updates = new UpdateService { IsEnabled = _settings.ChecksForUpdates };
         _updates.Ready += () => Dispatcher.UIThread.Post(OfferUpdate);
@@ -141,6 +139,13 @@ public sealed partial class LinuxApp : Application
         _commands.Start();
         if (_firstCommand == AppCommand.Panel && _desktop is not null && !_settings.HasSeenTutorial) OpenTutorial();
         else Run(_firstCommand);
+    }
+
+    private void Connect()
+    {
+        _desktop = Desktop.Open(WindowClass);
+        if (_desktop is not null)
+            _desktop.ForegroundChanged += () => Dispatcher.UIThread.Post(StartInRememberedApp);
     }
 
     private void CleanUp()
@@ -179,7 +184,7 @@ public sealed partial class LinuxApp : Application
             Item(Strings.Quit, AppCommand.Quit),
         ];
         if (_icon.IsVisible && TrayIcon.GetIcons(this) is not null) return;
-        _icon.Clicked += (_, _) => TogglePanel();
+        _icon.Clicked += (_, _) => Run(AppCommand.Panel);
         TrayIcon.SetIcons(this, [_icon]);
     }
 
@@ -187,6 +192,14 @@ public sealed partial class LinuxApp : Application
     {
         // As when the user chooses the command in the panel. Otherwise it would keep the keyboard.
         if (command != AppCommand.Panel) _panel?.Close();
+
+        // Right after login the desktop may have been too busy to answer
+        if (_desktop is null && command is not (AppCommand.Quit or ""))
+        {
+            Connect();
+            ShowStatus(_translation.Status);
+        }
+
         switch (command)
         {
             case AppCommand.Area: TakeSnapshot(isForLive: false); break;
