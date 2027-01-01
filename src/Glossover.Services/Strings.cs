@@ -146,6 +146,7 @@ public static class Strings
     public static string EnterAddress => Get();
     public static string EnterModel => Get();
     public static string EnterKey => Get();
+    public static string AddPlaceHelp => Get();
     public static string Remember => Get();
     public static string Remembered => Get();
     public static string Apps => Get();

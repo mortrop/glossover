@@ -1,4 +1,5 @@
 using Glossover.Core.Imaging;
+using Glossover.Core.Screen;
 
 namespace Glossover.Services;
 
@@ -10,7 +11,14 @@ namespace Glossover.Services;
 /// <param name="Part">The part of its window to translate.</param>
 public sealed record AppProfile(string App, string Name, string From, string To, RelativeRect Part)
 {
+    /// <summary>More parts of the window to translate at the same time. Missing when there are none.</summary>
+    public IReadOnlyList<RelativeRect>? OtherParts { get; init; }
+
     public string Languages => $"{From} → {To}".ToUpperInvariant();
+
+    /// <summary>All the chosen parts of an open window of this program.</summary>
+    public IReadOnlyList<Target> PlacesIn(IAppWindow window) =>
+        [.. new[] { Part }.Concat(OtherParts ?? []).Select(part => Target.PartOf(window, part))];
 }
 
 /// <summary>Programs in which the live translation starts by itself, kept in a JSON file.</summary>

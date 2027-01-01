@@ -105,6 +105,7 @@
   "EnterAddress": "Enter an address that starts with https (http only on this computer)",
   "EnterModel": "Enter the name of the model",
   "EnterKey": "Paste the key",
+  "AddPlaceHelp": "Translate one more place at the same time",
   "Remember": "Remember",
   "Remembered": "Remembered",
   "Apps": "Remembered apps",

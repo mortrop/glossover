@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Glossover.Core.Overlay;
 using Glossover.Linux.App.Controls;
 using Glossover.Services;
 
@@ -14,8 +15,6 @@ namespace Glossover.Linux.App.Live;
 public sealed partial class LiveBar : FloatingWindow
 {
     private const double ShadowMargin = 24;
-    private const double Gap = 8;
-    private const double SmallPlace = 420;
 
     // Where the user has moved the bar, relative to the translated place
     private (int X, int Y)? _offset;
@@ -35,6 +34,9 @@ public sealed partial class LiveBar : FloatingWindow
 
     /// <summary>The user has clicked the button that switches between the translation and the original.</summary>
     public event Action? OriginalRequested;
+
+    /// <summary>The user wants to translate one more place at the same time.</summary>
+    public event Action? AddRequested;
 
     /// <summary>Moves the bar to its position next to the translated place.</summary>
     public void PlaceAt(PixelRect place)
@@ -68,29 +70,49 @@ public sealed partial class LiveBar : FloatingWindow
         RememberButton.IsVisible = true;
     }
 
+    /// <summary>Lets the user choose one more place, or not.</summary>
+    public void ShowAdd(bool canAdd)
+    {
+        AddButton.IsVisible = canAdd;
+    }
+
+    /// <summary>For one more place, next to the bar that controls all of them.</summary>
+    public void ShowOnlyStop()
+    {
+        Dot.IsVisible = false;
+        Status.IsVisible = false;
+        Separator.IsVisible = false;
+        OriginalButton.IsVisible = false;
+    }
+
     public void ShowProblem(string text)
     {
+        Dot.IsVisible = Status.IsVisible = true;
         Dot.Fill = Brushes.Orange;
         Status.Text = text;
         OriginalButton.IsVisible = false;
         RememberButton.IsVisible = false;
+        AddButton.IsVisible = false;
     }
 
     protected override void OnMoved(int x, int y) => _offset = (x - _place.X, y - _place.Y);
 
-    // At the top of a large place, above a small one, or below it when there is no room
-    private (int X, int Y) DefaultOffset(PixelRect place, PixelRect size)
-    {
-        int shadow = (int)(ShadowMargin * Scale), gap = (int)(Gap * Scale);
-        var x = (place.Width - size.Width) / 2;
-        if (place.Height > SmallPlace * Scale) return (x, gap - shadow);
+    private (int X, int Y) DefaultOffset(PixelRect place, PixelRect size) => BarPlace.Next(
+        place,
+        size.Width,
+        size.Height,
+        (int)(ShadowMargin * Scale),
+        MonitorOf(place),
+        Scale);
 
-        var above = shadow - gap - size.Height;
-        var top = Screens.ScreenFromPoint(new PixelPoint(place.X, place.Y))?.Bounds.Y ?? 0;
-        return place.Y + above + shadow >= top ? (x, above) : (x, place.Height + gap - shadow);
-    }
+    private PixelRect MonitorOf(PixelRect place) =>
+        Screens.ScreenFromPoint(new PixelPoint(place.X + place.Width / 2, place.Y + place.Height / 2)) is { Bounds: var monitor }
+            ? new PixelRect(monitor.X, monitor.Y, monitor.Width, monitor.Height)
+            : place;
 
     private void OnOriginalClick(object? sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+
+    private void OnAddClick(object? sender, RoutedEventArgs e) => AddRequested?.Invoke();
 
     private void OnRememberClick(object? sender, RoutedEventArgs e) => RememberChanged?.Invoke(!_isRemembered);
 

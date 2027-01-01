@@ -105,6 +105,7 @@
   "EnterAddress": "請輸入以 https 開頭的位址（http 僅限這台電腦）",
   "EnterModel": "請輸入模型名稱",
   "EnterKey": "請貼上金鑰",
+  "AddPlaceHelp": "同時翻譯另一處",
   "Remember": "記住",
   "Remembered": "已記住",
   "Apps": "已記住的應用程式",

@@ -18,7 +18,7 @@ public delegate Task ProcessFrame(LiveTranslator live, ImageFrame frame, Cancell
 /// Lies over a window or a part of the screen and keeps its translation up to date.
 /// The mouse goes through it, and screen captures do not contain it.
 /// </summary>
-public partial class LiveWindow : Window
+public partial class LiveWindow : Window, ILiveView
 {
     // Room for translations longer than a small place, in WPF units
     private const double Margins = 56;
@@ -56,17 +56,25 @@ public partial class LiveWindow : Window
         _process = process;
         _place = target.Area;
         _bar.StopRequested += Close;
-        _bar.OriginalRequested += () => ShowsOriginal = !ShowsOriginal;
+        _bar.OriginalRequested += () => OriginalRequested?.Invoke();
+        _bar.AddRequested += () => AddRequested?.Invoke();
         _bar.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
     }
 
-    /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
+    public event Action? OriginalRequested;
+
+    public event Action? AddRequested;
+
     public event Action<bool>? RememberChanged;
 
-    /// <summary>Raised with the translations that have just appeared.</summary>
     public event Action<IEnumerable<TranslatedBlock>>? Translated;
 
-    /// <summary>How the translations look.</summary>
+    public Target Target => _target;
+
+    public bool IsWhole => _target.Window is null
+        ? ScreenCapture.MonitorOf(_target.Area) == _target.Area
+        : _target.Part == RelativeRect.Whole;
+
     public TextLook Look
     {
         get => _overlay.Look;
@@ -77,10 +85,8 @@ public partial class LiveWindow : Window
         }
     }
 
-    /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused { get; set; }
 
-    /// <summary>The user wants to see the screen without the translation. Nothing is read then.</summary>
     public bool ShowsOriginal
     {
         get => _showsOriginal;
@@ -98,14 +104,15 @@ public partial class LiveWindow : Window
 
     private double Scale => VisualTreeHelper.GetDpi(this).DpiScaleX;
 
-    /// <summary>Translates everything again, for example into another language.</summary>
     public void Restart() => _mustRestart = true;
 
-    /// <summary>Shows the keys that stop the translation or hide it.</summary>
     public void ShowShortcuts(string? stop, string? original) => _bar.ShowShortcuts(stop, original);
 
-    /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered) => _bar.ShowApp(name, isRemembered);
+
+    public void ShowAdd(bool canAdd) => _bar.ShowAdd(canAdd);
+
+    public void ShowOnlyStop() => _bar.ShowOnlyStop();
 
     protected override async void OnSourceInitialized(EventArgs e)
     {
@@ -140,8 +147,7 @@ public partial class LiveWindow : Window
         base.OnContentRendered(e);
 
         // Nothing else shows where a chosen place is. A window or a full screen has its own edges.
-        var isWhole = _target.Window is null ? ScreenCapture.MonitorOf(_place) == _place : _target.Part == RelativeRect.Whole;
-        Outline.BeginAnimation(OpacityProperty, new DoubleAnimation(1, isWhole ? 0 : CalmOutline, TimeSpan.FromMilliseconds(300))
+        Outline.BeginAnimation(OpacityProperty, new DoubleAnimation(1, IsWhole ? 0 : CalmOutline, TimeSpan.FromMilliseconds(300))
         {
             BeginTime = OutlineTime,
         });

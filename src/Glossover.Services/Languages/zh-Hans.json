@@ -105,6 +105,7 @@
   "EnterAddress": "请输入以 https 开头的地址（http 仅限这台电脑）",
   "EnterModel": "请输入模型名称",
   "EnterKey": "请粘贴密钥",
+  "AddPlaceHelp": "同时翻译另一处",
   "Remember": "记住",
   "Remembered": "已记住",
   "Apps": "已记住的应用",

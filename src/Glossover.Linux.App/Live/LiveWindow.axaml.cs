@@ -17,7 +17,7 @@ public delegate Task ProcessFrame(LiveTranslator live, ImageFrame frame, Cancell
 /// Lies over a window or a part of it and keeps its translation up to date. The mouse goes
 /// through it. Pictures are taken of the window below, so they do not contain it.
 /// </summary>
-public sealed partial class LiveWindow : OverlayWindow
+public sealed partial class LiveWindow : OverlayWindow, ILiveView
 {
     // Room for translations longer than a small place, in units of the interface
     private const double Margins = 56;
@@ -62,17 +62,23 @@ public sealed partial class LiveWindow : OverlayWindow
         _process = process;
         MoveTo(target.CurrentArea);
         _bar.StopRequested += Close;
-        _bar.OriginalRequested += () => ShowsOriginal = !ShowsOriginal;
+        _bar.OriginalRequested += () => OriginalRequested?.Invoke();
+        _bar.AddRequested += () => AddRequested?.Invoke();
         _bar.RememberChanged += isRemembered => RememberChanged?.Invoke(isRemembered);
     }
 
-    /// <summary>The user wants the translation to start by itself in this program, or not any more.</summary>
+    public event Action? OriginalRequested;
+
+    public event Action? AddRequested;
+
     public event Action<bool>? RememberChanged;
 
-    /// <summary>Raised with the translations that have just appeared.</summary>
     public event Action<IEnumerable<TranslatedBlock>>? Translated;
 
-    /// <summary>How the translations look.</summary>
+    public Target Target => _target;
+
+    public bool IsWhole => _target.Part == RelativeRect.Whole;
+
     public TextLook Look
     {
         get => _overlay.Look;
@@ -83,7 +89,6 @@ public sealed partial class LiveWindow : OverlayWindow
         }
     }
 
-    /// <summary>Hides the translation and stops reading for a while.</summary>
     public bool IsPaused
     {
         get;
@@ -94,7 +99,6 @@ public sealed partial class LiveWindow : OverlayWindow
         }
     }
 
-    /// <summary>The user wants to see the screen without the translation. Nothing is read then.</summary>
     public bool ShowsOriginal
     {
         get => _showsOriginal;
@@ -108,14 +112,15 @@ public sealed partial class LiveWindow : OverlayWindow
         }
     }
 
-    /// <summary>Translates everything again, for example into another language.</summary>
     public void Restart() => _mustRestart = true;
 
-    /// <summary>Shows the keys that stop the translation or hide it.</summary>
     public void ShowShortcuts(string? stop, string? original) => _bar.ShowShortcuts(stop, original);
 
-    /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered) => _bar.ShowApp(name, isRemembered);
+
+    public void ShowAdd(bool canAdd) => _bar.ShowAdd(canAdd);
+
+    public void ShowOnlyStop() => _bar.ShowOnlyStop();
 
     private void CutOutBlocks() => XWindow.CutOut(Handle, Blocks.IsVisible
         ? Blocks.Children.Select(block => block.Bounds.Translate(Blocks.Bounds.Position) * Scale)
@@ -132,7 +137,7 @@ public sealed partial class LiveWindow : OverlayWindow
 
         // Nothing else shows where a chosen place is. A window has its own edges.
         DispatcherTimer.RunOnce(
-            () => Outline.Opacity = _target.Part == RelativeRect.Whole ? 0 : CalmOutline, OutlineTime);
+            () => Outline.Opacity = IsWhole ? 0 : CalmOutline, OutlineTime);
 
         try
         {
