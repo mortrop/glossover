@@ -74,7 +74,7 @@ fractions of the window, so it survives a change of resolution.
 | `Glossover.Services` | Settings, languages of the app, glossaries, remembered apps and updates, the same on both systems |
 | `Glossover.Windows` | Screen capture, hotkeys, window placement |
 | `Glossover.App` | WPF tray app, selection, overlay and settings |
-| `Glossover.Linux` | Wayland capture, X11 windows, shortcuts of the desktop, commands from outside |
+| `Glossover.Linux` | Capture on each kind of desktop, X11 windows, shortcuts of the desktop, commands from outside |
 | `Glossover.Linux.App` | The same app for Linux, made with Avalonia |
 | `Glossover.Linux.Launcher` | The small program that starts first and passes commands on |
 
@@ -84,17 +84,30 @@ screenshots without a display.
 ## Linux
 
 Wayland keeps programs apart, so the app does some things in another way than on Windows. Every
-kind of desktop has its own ways, which are behind `IDesktop`. COSMIC is the first one.
+kind of desktop has its own ways, which are behind `IDesktop`.
 
-- **Pictures** come from the protocol `ext-image-copy-capture`, for a monitor or for one window. A
-  picture of a window does not contain what lies over it, so live translation follows a window
+| Desktop | Pictures of monitors | Pictures of windows | Shortcuts |
+|---|---|---|---|
+| COSMIC | `ext-image-copy-capture` | the same protocol | its settings file |
+| KDE Plasma | `ScreenShot2` of KWin | `ScreenShot2` of KWin | `kglobalaccel` |
+| GNOME | ScreenCast portal and PipeWire | XComposite, only X11 windows | custom shortcuts in GSettings |
+| X11 | the root window | XComposite | `XGrabKey` in the app |
+
+- **Pictures of windows** do not contain what lies over them, so live translation follows a window
   and never reads its own output.
+- **Permissions.** GNOME asks the user once and gives a code that opens the next session without a
+  question. A session lasts for one picture, so the sign of screen sharing does not stay on. KWin before
+  6.8 trusts only programs with an entry in the app menu that names the interfaces, so the app writes a
+  hidden one at the start and removes it at the end.
+- **Windows on GNOME.** Mutter does not tell where native Wayland windows are. Live translation
+  therefore works only for X11 windows there, and hides while a native one is in use.
 - **Overlays are X11 windows**, shown through XWayland. Wayland does not let a program choose the place
   of its window or lay it over a full screen. X11 windows that no window manager controls can do both.
+  Without a compositor on X11, the live overlay is cut out to the places of its translations.
 - **Keys.** An overlay takes the focus of X11 and gives it back when it closes. Over a native Wayland
-  window the app first has to get the keys from the compositor, with an invisible surface of the
-  layer shell. It passes them on to the overlay.
-- **Shortcuts** are entries in the settings of COSMIC that run the app with a command such as
+  window of COSMIC or KDE Plasma the app first has to get the keys from the compositor, with an invisible
+  surface of the layer shell. It passes them on to the overlay. GNOME does this by itself.
+- **Shortcuts** are entries in the settings of the desktop that run the app with a command such as
   `area`. They are added only when the user agrees. The launcher sends the command to
   the running app through a socket. It is compiled ahead of time, so this takes about 0.03 s.
 - **Language detection** uses CLD3, because the service of Windows is not there.

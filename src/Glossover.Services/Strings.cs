@@ -28,6 +28,9 @@ public static class Strings
     /// <summary>Code of the language in use.</summary>
     public static string Language { get; private set; } = Choose(CultureInfo.CurrentUICulture);
 
+    /// <summary>Name of the desktop, on Linux.</summary>
+    public static string Desktop { get; set; } = "Linux";
+
     private static Dictionary<string, string> _texts = Load(Language);
 
     /// <summary>Changes the language of windows opened from now on. Null means the one of Windows.</summary>
@@ -151,8 +154,8 @@ public static class Strings
     public static string Autostart => Get();
 
     // Only for Linux
-    public static string AddShortcuts => Get();
-    public static string AddShortcutsHelp => Get();
+    public static string AddShortcuts => Format(Desktop);
+    public static string AddShortcutsHelp => Format(Desktop);
     public static string SameAsSystem => Get();
     public static string StartAtLogin => Get();
     public static string ShowInMenu => Get();

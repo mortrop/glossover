@@ -11,11 +11,6 @@ namespace Glossover.Linux.App.Controls;
 /// </summary>
 public abstract class OverlayWindow : Window
 {
-    // For every overlay with the keyboard: the window of another program that had it before
-    private static readonly Dictionary<nint, nint> KeyboardOwners = [];
-
-    private IDisposable? _borrowed;
-
     // A closed window does not know its number any more
     private nint _keyboardUser;
 
@@ -55,8 +50,7 @@ public abstract class OverlayWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
-        _borrowed?.Dispose();
-        if (KeyboardOwners.Remove(_keyboardUser, out var owner)) XWindow.Focus(owner);
+        OverlayKeyboard.TakeBack(_keyboardUser);
     }
 
     /// <summary>Gives the keyboard to this window until it is closed.</summary>
@@ -64,9 +58,7 @@ public abstract class OverlayWindow : Window
     {
         if (Handle == 0) return;
         _keyboardUser = Handle;
-        var previous = XWindow.Focus(_keyboardUser);
-        var owner = KeyboardOwners.GetValueOrDefault(previous, previous);
-        if (KeyboardOwners.TryAdd(_keyboardUser, owner) && !XWindow.IsWindow(owner)) _borrowed = desktop.BorrowKeyboard();
+        OverlayKeyboard.Give(desktop, _keyboardUser);
     }
 
     protected void MoveTo(int x, int y) => Position = new PixelPoint(x, y);

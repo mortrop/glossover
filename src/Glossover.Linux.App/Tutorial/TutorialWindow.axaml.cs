@@ -103,6 +103,12 @@ public sealed partial class TutorialWindow : GlassWindow
 
     public event Action<string, string>? LanguagesChanged;
 
+    /// <summary>Whether the user can turn the shortcuts on and off.</summary>
+    public bool AreShortcutsOptional
+    {
+        init => ShortcutsRow.IsVisible = value;
+    }
+
     /// <summary>The user wants the shortcuts in the settings of the desktop, or not any more.</summary>
     public event Action<bool>? ShortcutsSwitched;
 
@@ -132,7 +138,6 @@ public sealed partial class TutorialWindow : GlassWindow
         _usesShortcuts = usesShortcuts;
         FromList.SelectedItem = LanguageOption.FromCode(settings.From);
         ToList.SelectedItem = LanguageOption.FromCode(settings.To);
-        ShortcutsRow.IsVisible = usesShortcuts is not null;
         ShortcutsSwitch.IsChecked = usesShortcuts == true;
         _isReady = true;
 

@@ -1,13 +1,14 @@
 ---
 title: Linux
-description: Glossover na Linuksa tłumaczy gry, filmy i programy na ekranie. Jeden plik AppImage dla pulpitu COSMIC, bez konta.
+description: Glossover na Linuksa tłumaczy gry, filmy i programy na ekranie. Jeden plik AppImage dla GNOME, KDE Plasma i COSMIC, bez konta.
 head:
   - tag: title
-    content: Tłumacz ekranu na Linuksa (COSMIC, Wayland) | Glossover
+    content: Tłumacz ekranu na Linuksa (GNOME, KDE, COSMIC) | Glossover
 ---
 
-Wersja na Linuksa jest nowa i na razie działa na pulpicie **COSMIC**, na przykład w Pop!_OS albo
-Fedorze COSMIC. Następne będą GNOME i KDE Plasma.
+Wersja na Linuksa jest nowa. Działa w **GNOME**, **KDE Plasma 6** i **COSMIC** oraz na pulpitach,
+które nadal używają X11, na przykład Xfce, Cinnamon albo MATE. Inne pulpity z Waylandem, takie jak
+Sway i Hyprland, nie są jeszcze obsługiwane.
 
 Potrzebujesz 64-bitowego komputera (x86-64) i systemu nie starszego niż Ubuntu 24.04, Debian 13
 albo Fedora 39.
@@ -27,9 +28,10 @@ zalogowaniu. Wszystkie trzy są wyłączone, dopóki ich nie włączysz, i zmien
 
 ## Skróty klawiszowe
 
-Wayland nie pozwala programom nasłuchiwać klawiatury, dlatego skróty trafiają do skrótów COSMIC.
-Włącz **Dodaj skróty do COSMIC** w samouczku albo w ustawieniach. Zobaczysz je też w ustawieniach
-COSMIC, w sekcji **Klawiatura**.
+Wayland nie pozwala programom nasłuchiwać klawiatury, dlatego skróty trafiają do skrótów pulpitu.
+Włącz **Dodaj skróty do GNOME**, **KDE Plasma** albo **COSMIC** w samouczku lub w ustawieniach.
+Zobaczysz je też w ustawieniach pulpitu, w sekcji **Klawiatura**. Na pulpitach z X11 nie trzeba nic
+włączać, a skróty działają, dopóki Glossover jest uruchomiony.
 
 Każdy skrót uruchamia polecenie, którego możesz też użyć w skrypcie albo pod przyciskiem myszy:
 
@@ -44,6 +46,24 @@ Każdy skrót uruchamia polecenie, którego możesz też użyć w skrypcie albo 
 | `quit` | Zamyka Glossover |
 
 Na przykład: `~/Applications/Glossover.App.AppImage area`
+
+## GNOME
+
+- **Zgoda.** Przy pierwszym tłumaczeniu GNOME pyta, czy program może udostępniać ekran. Chodzi o
+  Glossovera. Zaznacz wszystkie monitory, zostaw włączone zapamiętanie wyboru i potwierdź. GNOME nie
+  zapyta drugi raz, chyba że podłączysz kolejny monitor. Obraz zostaje na Twoim komputerze i jest
+  pobierany tylko wtedy, gdy tłumaczysz.
+- **Tłumaczenie na żywo** działa w grach i programach, które używają X11, czyli w większości gier,
+  także tych ze Steama. GNOME nie podaje, gdzie są okna pozostałych programów, więc w nich tłumacz
+  fragment skrótem **Alt+Q**.
+- **Brak ikony.** GNOME pokazuje ikony działających programów tylko z rozszerzeniem, na przykład
+  AppIndicator, które Ubuntu ma od razu. Bez niego otwórz Glossovera jeszcze raz z menu aplikacji, a
+  pokaże się panel.
+
+## Pulpity z X11
+
+Glossover wygląda najlepiej z kompozycją włączoną w ustawieniach menedżera okien. Bez niej też
+działa, ale jego ramki i przyciski nie są przezroczyste.
 
 ## Co działa inaczej niż w Windows
 

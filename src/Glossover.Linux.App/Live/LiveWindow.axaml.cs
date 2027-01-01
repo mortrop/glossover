@@ -117,10 +117,16 @@ public sealed partial class LiveWindow : OverlayWindow
     /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered) => _bar.ShowApp(name, isRemembered);
 
+    private void CutOutBlocks() => XWindow.CutOut(Handle, Blocks.IsVisible
+        ? Blocks.Children.Select(block => block.Bounds.Translate(Blocks.Bounds.Position) * Scale)
+            .Select(place => new PixelRect((int)place.X, (int)place.Y, (int)Math.Ceiling(place.Width), (int)Math.Ceiling(place.Height)))
+        : []);
+
     protected override async void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
         if (Handle != 0) XWindow.MakeClickThrough(Handle);
+        if (Handle != 0 && !XWindow.CanBeTransparent) Blocks.LayoutUpdated += (_, _) => CutOutBlocks();
         _bar.Show();
         _bar.PlaceAt(_place);
 

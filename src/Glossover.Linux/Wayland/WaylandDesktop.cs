@@ -20,11 +20,10 @@ internal sealed class WaylandDesktop : IDesktop
     private readonly uint _layers;
     private readonly uint _seat;
     private readonly string _ownApp;
+    private readonly WaylandOutputs _outputs;
     private readonly Lock _lock = new();
-    private readonly Dictionary<uint, Output> _outputs = [];
     private readonly Dictionary<uint, WaylandWindow> _windows = [];
     private readonly HashSet<uint> _hiddenWorkspaces = [];
-    private IReadOnlyList<Monitor> _screens = [];
     private WaylandWindow? _front;
 
     private WaylandDesktop(WaylandConnection connection, string ownApp)
@@ -40,18 +39,7 @@ internal sealed class WaylandDesktop : IDesktop
         _layers = connection.Bind("zwlr_layer_shell_v1", 1);
         _seat = connection.Bind("wl_seat", 5);
 
-        var places = connection.Bind("zxdg_output_manager_v1", 3);
-        var outputs = new Queue<Output>();
-        foreach (var handle in connection.BindAll("wl_output", 4, () =>
-        {
-            outputs.Enqueue(new Output());
-            return outputs.Last().OnEvent;
-        }))
-        {
-            var output = _outputs[handle] = outputs.Dequeue();
-            if (places != 0) connection.Create(places, 1, output.OnPlaceEvent, [handle]);
-        }
-
+        _outputs = new WaylandOutputs(connection);
         connection.Bind("ext_workspace_manager_v1", 1, OnWorkspaceManagerEvent);
         _details = connection.Bind("zcosmic_toplevel_info_v1", 3);
         connection.Bind("ext_foreign_toplevel_list_v1", 1, OnWindowListEvent);
@@ -63,18 +51,7 @@ internal sealed class WaylandDesktop : IDesktop
 
     public event Action? ForegroundChanged;
 
-    public IReadOnlyList<Monitor> Monitors
-    {
-        get
-        {
-            var screens = XMonitors.Read();
-            lock (_lock)
-            {
-                _screens = screens;
-                return [.. _outputs.Values.Select(ToMonitor)];
-            }
-        }
-    }
+    public IReadOnlyList<Monitor> Monitors => _outputs.Monitors;
 
     public IReadOnlyList<IAppWindow> Windows
     {
@@ -124,9 +101,7 @@ internal sealed class WaylandDesktop : IDesktop
 
     public ImageFrame? Take(Monitor monitor)
     {
-        uint output;
-        lock (_lock) output = _outputs.FirstOrDefault(pair => pair.Value.Name == monitor.Name).Key;
-        if (output == 0) return null;
+        if (_outputs.Find(monitor.Name) is not (> 0 and var output)) return null;
         using var session = Open(_outputSources, output);
         if (!session.Update()) return null;
 
@@ -139,24 +114,14 @@ internal sealed class WaylandDesktop : IDesktop
             ? new WindowCapture(known, Open(_windowSources, known.Handle))
             : null;
 
-    public IDisposable? BorrowKeyboard() => _compositor != 0 && _layers != 0 && _seat != 0
+    public IDisposable? BorrowKeyboard(bool isX11Used) => !isX11Used && _compositor != 0 && _layers != 0 && _seat != 0
         ? new BorrowedKeyboard(_connection, _compositor, _sharedMemory, _layers, _seat)
         : null;
 
     public void Dispose() => _connection.Dispose();
 
     /// <summary>Changes a place on one monitor from the units of the compositor.</summary>
-    public PixelRect ToScreen(uint output, PixelRect place)
-    {
-        lock (_lock)
-        {
-            if (!_outputs.TryGetValue(output, out var found) || found.Place.IsEmpty) return default;
-            var screen = ToMonitor(found).Bounds;
-            int X(int x) => screen.X + (int)Math.Round((double)x * screen.Width / found.Place.Width);
-            int Y(int y) => screen.Y + (int)Math.Round((double)y * screen.Height / found.Place.Height);
-            return PixelRect.FromEdges(X(place.X), Y(place.Y), X(place.Right), Y(place.Bottom));
-        }
-    }
+    public PixelRect ToScreen(uint output, PixelRect place) => _outputs.ToScreen(output, place);
 
     public bool IsOnActiveWorkspace(WaylandWindow window)
     {
@@ -164,9 +129,6 @@ internal sealed class WaylandDesktop : IDesktop
     }
 
     private bool IsForeign(WaylandWindow window) => window.AppId != _ownApp;
-
-    private Monitor ToMonitor(Output output) =>
-        _screens.FirstOrDefault(screen => screen.Name == output.Name) ?? new Monitor(output.Name, output.Place);
 
     private CaptureSession Open(uint sources, uint target) => new(
         _connection, _sharedMemory, _captureManager, _connection.Create(sources, 0, null, [target]));
@@ -256,43 +218,15 @@ internal sealed class WaylandDesktop : IDesktop
         ForegroundChanged?.Invoke();
     }
 
-    /// <summary>What the compositor tells about a monitor.</summary>
-    private sealed class Output
-    {
-        public string Name { get; private set; } = "";
-
-        /// <summary>In units of the compositor.</summary>
-        public PixelRect Place { get; private set; }
-
-        public void OnEvent(int code, WaylandArguments arguments)
-        {
-            const int name = 4;
-            if (code == name) Name = arguments.ReadText();
-        }
-
-        public void OnPlaceEvent(int code, WaylandArguments arguments)
-        {
-            const int position = 0, size = 1;
-            if (code == position) Place = Place with { X = arguments.ReadInt(), Y = arguments.ReadInt() };
-            if (code == size) Place = Place with { Width = arguments.ReadInt(), Height = arguments.ReadInt() };
-        }
-    }
-
     private sealed class WindowCapture(WaylandWindow window, CaptureSession session) : IWindowCapture
     {
         public ImageFrame? Take(PixelRect area, ImageFrame? reuse = null)
         {
             if (!session.Update()) return null;
 
-            // On a scaled monitor the picture can have more pixels than the window has for X11 programs
             var bounds = window.Bounds;
             area = area.Intersect(bounds);
-            if (area.IsEmpty) return null;
-            double x = (double)session.Size.Width / bounds.Width, y = (double)session.Size.Height / bounds.Height;
-            var part = PixelRect.FromEdges(
-                (int)((area.X - bounds.X) * x), (int)((area.Y - bounds.Y) * y),
-                (int)((area.Right - bounds.X) * x), (int)((area.Bottom - bounds.Y) * y))
-                .Intersect(new PixelRect(0, 0, session.Size.Width, session.Size.Height));
+            var part = PictureScaling.PartBelowTitle(session.Size.Width, session.Size.Height, area, bounds);
             return part.IsEmpty ? null : session.Copy(part, reuse).Resize(area.Width, area.Height);
         }
 

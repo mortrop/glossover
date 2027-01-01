@@ -36,7 +36,7 @@ public sealed partial class LinuxApp : Application
     private readonly string _firstCommand;
     private readonly GlossaryStore _glossaries = new();
     private readonly TranslationHistory _history = new(TimeProvider.System);
-    private readonly CosmicShortcuts _shortcuts = new();
+    private IDesktopShortcuts? _shortcuts;
     private Settings _settings = new();
     private IDesktop? _desktop;
     private OnlineEngine _online = null!;
@@ -77,7 +77,7 @@ public sealed partial class LinuxApp : Application
         (_commands, _firstCommand) = (commands, firstCommand);
 
     // Whether shortcuts work, or null when this desktop has none for programs
-    private bool? ShortcutState => CosmicShortcuts.IsUsed ? _usesShortcuts : null;
+    private bool? ShortcutState => _shortcuts is null ? null : _usesShortcuts;
 
     private (string From, string To) Languages =>
         _live is null ? (_settings.From, _settings.To) : _liveLanguages;
@@ -93,13 +93,14 @@ public sealed partial class LinuxApp : Application
 
         _settings = Settings.Load();
         Strings.Use(_settings.InterfaceLanguage);
+        Strings.Desktop = CurrentDesktop.Name;
         _status = Strings.Loading;
-        _usesShortcuts = CosmicShortcuts.IsUsed && _shortcuts.AreAdded;
+        _shortcuts = Desktop.FindShortcuts(command => Dispatcher.UIThread.Post(() => Run(command)));
+        _usesShortcuts = _shortcuts?.AreAdded == true;
 
         // The app may have been moved since the last start
         if (_usesShortcuts) AddShortcuts();
 
-        _desktop = Desktop.Open(WindowClass);
         _online = new OnlineEngine(TimeProvider.System);
         var modelsFolder = _settings.ModelsFolder ?? Settings.DefaultModelsFolder;
         _translation = new TranslationService(modelsFolder, IdleTime, _glossaries, _online, LanguageDetector.Detect)
@@ -122,8 +123,7 @@ public sealed partial class LinuxApp : Application
         };
         _profiles = new AppProfiles();
         _profiles.Changed += ShowApp;
-        if (_desktop is not null)
-            _desktop.ForegroundChanged += () => Dispatcher.UIThread.Post(StartInRememberedApp);
+        Connect();
 
         _updates = new UpdateService { IsEnabled = _settings.ChecksForUpdates };
         _updates.Ready += () => Dispatcher.UIThread.Post(OfferUpdate);
@@ -139,6 +139,13 @@ public sealed partial class LinuxApp : Application
         _commands.Start();
         if (_firstCommand == AppCommand.Panel && _desktop is not null && !_settings.HasSeenTutorial) OpenTutorial();
         else Run(_firstCommand);
+    }
+
+    private void Connect()
+    {
+        _desktop = Desktop.Open(WindowClass);
+        if (_desktop is not null)
+            _desktop.ForegroundChanged += () => Dispatcher.UIThread.Post(StartInRememberedApp);
     }
 
     private void CleanUp()
@@ -177,12 +184,22 @@ public sealed partial class LinuxApp : Application
             Item(Strings.Quit, AppCommand.Quit),
         ];
         if (_icon.IsVisible && TrayIcon.GetIcons(this) is not null) return;
-        _icon.Clicked += (_, _) => TogglePanel();
+        _icon.Clicked += (_, _) => Run(AppCommand.Panel);
         TrayIcon.SetIcons(this, [_icon]);
     }
 
     private void Run(string command)
     {
+        // As when the user chooses the command in the panel. Otherwise it would keep the keyboard.
+        if (command != AppCommand.Panel) _panel?.Close();
+
+        // Right after login the desktop may have been too busy to answer
+        if (_desktop is null && command is not (AppCommand.Quit or ""))
+        {
+            Connect();
+            ShowStatus(_translation.Status);
+        }
+
         switch (command)
         {
             case AppCommand.Area: TakeSnapshot(isForLive: false); break;
@@ -205,13 +222,13 @@ public sealed partial class LinuxApp : Application
             (_settings.OriginalShortcut, Strings.LiveOriginal, AppCommand.Original),
             (_settings.ReplyShortcut, Strings.Reply, AppCommand.Reply),
         };
-        return _shortcuts.Set([.. wanted.Where(one => one.Keys is not null).Select(one =>
-            new DesktopShortcut(one.Keys!.Modifiers, one.Keys.Key, one.Name, AppCommand.With(one.Command)))]);
+        return _shortcuts?.Set([.. wanted.Where(one => one.Keys is not null).Select(one =>
+            new DesktopShortcut(one.Keys!.Modifiers, one.Keys.Key, one.Name, one.Command))]) == true;
     }
 
     private void SwitchShortcuts(bool isOn)
     {
-        var isDone = isOn ? AddShortcuts() : _shortcuts.Set([]);
+        var isDone = isOn ? AddShortcuts() : _shortcuts?.Set([]) == true;
         if (isDone) _usesShortcuts = isOn;
         else ShowStatus(Strings.FileFailed);
         ShowLiveShortcuts();
@@ -308,7 +325,11 @@ public sealed partial class LinuxApp : Application
                 _stoppedApp = null;
                 StartLive(target, windows, (from, to));
             };
-            snapshot.Closed += (_, _) => CloseSnapshots();
+            snapshot.Closed += (_, _) =>
+            {
+                // Those on the other monitors close when the user has chosen this one
+                if (_snapshots.Contains(snapshot)) CloseSnapshots();
+            };
             snapshots.Add(snapshot);
         }
 
@@ -554,7 +575,10 @@ public sealed partial class LinuxApp : Application
     {
         if (_tutorial is null)
         {
-            _tutorial = new TutorialWindow(_settings, ShortcutState, _status);
+            _tutorial = new TutorialWindow(_settings, ShortcutState, _status)
+            {
+                AreShortcutsOptional = _shortcuts?.IsOptional == true,
+            };
             _tutorial.LanguagesChanged += ChangeLanguages;
             _tutorial.ShortcutsSwitched += SwitchShortcuts;
             _tutorial.TranslateRequested += () => TakeSnapshot(isForLive: false);
@@ -636,7 +660,7 @@ public sealed partial class LinuxApp : Application
             window.RecordingChanged += isRecording =>
             {
                 if (!_usesShortcuts) return;
-                if (isRecording) _shortcuts.Set([]);
+                if (isRecording) _shortcuts?.Set([]);
                 else AddShortcuts();
             };
             window.Changed += ApplySettings;

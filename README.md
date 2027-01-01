@@ -12,7 +12,7 @@ service.
 [![CI](https://github.com/mortrop/glossover/actions/workflows/ci.yml/badge.svg)](https://github.com/mortrop/glossover/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2563eb)
-![Linux with COSMIC](https://img.shields.io/badge/Linux-COSMIC-2563eb)
+![Linux with GNOME, KDE Plasma and COSMIC](https://img.shields.io/badge/Linux-GNOME%20%7C%20KDE%20%7C%20COSMIC-2563eb)
 
 | Original | Translated live |
 |---|---|
@@ -72,8 +72,8 @@ Both update themselves. They are not signed yet, so Windows may show a warning: 
 ### Linux
 
 The [AppImage](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App.AppImage)
-works on the COSMIC desktop for now. GNOME and KDE Plasma are next. Allow the file to run and open
-it. The tutorial can add the shortcuts and an entry in the app menu.
+works on GNOME, KDE Plasma 6, COSMIC and desktops with X11. Allow the file to run and open it. The
+tutorial can add the shortcuts and an entry in the app menu.
 [More about Linux](https://mortrop.github.io/glossover/start/linux/)
 
 To build it yourself, see [Contributing](CONTRIBUTING.md).
@@ -112,8 +112,7 @@ on online translation with your own key. There is no telemetry.
 - [x] History of translations and translating replies
 - [x] Optional online translation with your own key or a larger local model
 - [x] Release 1.0
-- [x] Linux with the COSMIC desktop
-- [ ] Linux with GNOME and KDE Plasma
+- [x] Linux with GNOME, KDE Plasma, COSMIC and X11
 - [ ] Signed installer
 
 ## Documentation
