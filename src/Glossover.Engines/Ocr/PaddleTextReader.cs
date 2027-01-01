@@ -15,6 +15,10 @@ public sealed class PaddleTextReader : ITextReader
     private const int MaxLineWidth = 3200;
     private const float MinConfidence = 0.5f;
 
+    // Proportions of a column with at least two letters, and of one that cannot be anything else
+    private const double MinColumn = 1.5;
+    private const double SureColumn = 3;
+
     private static readonly Letter Space = new(" ", 0, 0, 1);
     private static readonly int Threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
 
@@ -24,12 +28,17 @@ public sealed class PaddleTextReader : ITextReader
 
     static PaddleTextReader() => OnnxTelemetry.TurnOff();
 
-    public PaddleTextReader(string detectorPath, string recognizerPath)
+    /// <param name="detectorPath">The model that finds lines.</param>
+    /// <param name="recognizerPath">The model that reads them.</param>
+    /// <param name="alphabetPath">Letters known to the second model, one in a line, if they are not inside it.</param>
+    public PaddleTextReader(string detectorPath, string recognizerPath, string? alphabetPath = null)
     {
         _detector = Load(detectorPath, Threads);
         _recognizer = Load(recognizerPath, threads: 1);
 
-        var characters = _recognizer.ModelMetadata.CustomMetadataMap["character"];
+        var characters = alphabetPath is null
+            ? _recognizer.ModelMetadata.CustomMetadataMap["character"]
+            : File.ReadAllText(alphabetPath);
         _alphabet = ["", .. characters.TrimEnd('\n').Split('\n'), " "];
     }
 
@@ -38,6 +47,9 @@ public sealed class PaddleTextReader : ITextReader
     /// so the model mixes them up.
     /// </summary>
     public bool UsesPersianLetters { get; set; }
+
+    /// <summary>Japanese and Chinese can also be written in columns, from the top to the bottom.</summary>
+    public bool ReadsColumns { get; set; }
 
     public IReadOnlyList<TextLine> Read(
         ImageFrame frame,
@@ -55,7 +67,7 @@ public sealed class PaddleTextReader : ITextReader
         };
 
         // Longest first, so that no thread is left alone with a long line at the end
-        areas.Sort((a, b) => b.Width.CompareTo(a.Width));
+        areas.Sort((a, b) => Math.Max(b.Width, b.Height).CompareTo(Math.Max(a.Width, a.Height)));
         Parallel.For(0, areas.Count, options, i => lines[i] = ReadLine(frame, areas[i]));
 
         return [.. lines
@@ -90,6 +102,23 @@ public sealed class PaddleTextReader : ITextReader
     }
 
     private TextLine ReadLine(ImageFrame frame, PixelRect area)
+    {
+        var column = ReadsColumns && area.Height >= MinColumn * area.Width ? ReadColumn(frame, area) : null;
+        if (column is not null && area.Height >= SureColumn * area.Width) return column;
+
+        // A lone digit is tall as well, so the surer reading wins
+        var line = ReadRow(frame, area);
+        return column?.Confidence > line.Confidence ? column : line;
+    }
+
+    private TextLine ReadColumn(ImageFrame frame, PixelRect area)
+    {
+        var turned = frame.CropTurned(area);
+        var letters = ReadLetters(turned, turned.Bounds, out _);
+        return new TextLine(Join(letters).Trim(), area, Confidence(letters)) { IsVertical = letters.Count > 1 };
+    }
+
+    private TextLine ReadRow(ImageFrame frame, PixelRect area)
     {
         var letters = ReadLetters(frame, area, out var steps);
         var text = Join(letters);

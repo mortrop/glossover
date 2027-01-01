@@ -64,6 +64,18 @@ public class PaddleTextReaderTests
     }
 
     [Fact]
+    public async Task Reads_columns_and_rows_of_Japanese()
+    {
+        using var reader = await CreateReader("ja");
+        reader.ReadsColumns = true;
+
+        var lines = reader.Read(Load("bubble.png"), cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(["この剣は伝説の勇者のものだ。", "第1話"], LineGrouper.Group(lines).Select(block => block.Text));
+        Assert.Equal("第1話", Assert.Single(lines, line => !line.IsVertical).Text);
+    }
+
+    [Fact]
     public void Every_language_has_a_model_or_is_not_offered()
     {
         foreach (var language in TranslationCatalog.Default.SourceLanguages)
@@ -73,9 +85,14 @@ public class PaddleTextReaderTests
         }
     }
 
-    private static async Task<PaddleTextReader> CreateReader(string language = "en") => new(
-        await TestModels.Store.GetAsync(PaddleModels.Detector),
-        await TestModels.Store.GetAsync(PaddleModels.RecognizerFor(language, isAccurate: false)));
+    private static async Task<PaddleTextReader> CreateReader(string language = "en")
+    {
+        var recognizer = PaddleModels.RecognizerFor(language, isAccurate: false);
+        return new PaddleTextReader(
+            await TestModels.Store.GetAsync(PaddleModels.Detector),
+            await TestModels.Store.GetAsync(recognizer),
+            PaddleModels.AlphabetOf(recognizer) is { } alphabet ? await TestModels.Store.GetAsync(alphabet) : null);
+    }
 
     // Usual fonts of Windows and Linux
     private static readonly string[] Fonts = ["Segoe UI", "Noto Sans", "Noto Sans Arabic"];

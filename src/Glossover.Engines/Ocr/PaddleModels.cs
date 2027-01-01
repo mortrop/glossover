@@ -6,6 +6,8 @@ namespace Glossover.Engines.Ocr;
 public static class PaddleModels
 {
     private const string Host = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/";
+    private const string MangaHost =
+        "https://huggingface.co/Kellenok/PP-OCRv6_manga/resolve/d65838996a00ef6b1c73ca3a700d7a8c5fbbef8a/";
 
     public static readonly ModelFile Detector = Model(
         "PP-OCRv6/det/PP-OCRv6_det_tiny.onnx",
@@ -18,11 +20,27 @@ public static class PaddleModels
         4_489_813,
         "e16e242de5937ad92609223f19bc2aff3727ee40b095f996907c24749bad251b");
 
-    /// <summary>About three times slower. Also reads Japanese and traditional Chinese.</summary>
+    /// <summary>About three times slower. Also reads traditional Chinese, and Japanese in rows.</summary>
     public static readonly ModelFile AccurateRecognizer = Model(
         "PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
         21_234_383,
         "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884");
+
+    /// <summary>
+    /// The accurate model trained further on manga by Kellenok (Apache 2.0). Reads rows equally well,
+    /// but makes far fewer mistakes in columns.
+    /// </summary>
+    private static readonly ModelFile Japanese = new(
+        "ocr/PP-OCRv6_rec_manga.onnx",
+        new Uri(MangaHost + "rec/manga_rec.onnx"),
+        21_334_702,
+        "5288bd221a9a047c6b7d1ff56bb98de8c875fb613df98ebe8754946448bda540");
+
+    private static readonly ModelFile JapaneseAlphabet = new(
+        "ocr/PP-OCRv6_rec_manga.txt",
+        new Uri(MangaHost + "ppocrv6_dict.txt"),
+        76_327,
+        "4f0f8971ecb95e3a4d278985d6eaac154413e81fda0b4c941db17389580e9e9b");
 
     private static readonly ModelFile Cyrillic = Model(
         "PP-OCRv5/rec/cyrillic_PP-OCRv5_rec_mobile.onnx",
@@ -42,7 +60,7 @@ public static class PaddleModels
     // Languages that the fast model cannot read, or reads with many mistakes
     private static readonly Dictionary<string, ModelFile> Special = new()
     {
-        ["ja"] = AccurateRecognizer,
+        ["ja"] = Japanese,
         ["zh_hant"] = AccurateRecognizer,
         ["ro"] = AccurateRecognizer,
         ["ar"] = Arabic,
@@ -91,12 +109,19 @@ public static class PaddleModels
         return Special.GetValueOrDefault(language, isAccurate ? AccurateRecognizer : FastRecognizer);
     }
 
+    /// <summary>The letters that a model knows, unless they are inside it.</summary>
+    public static ModelFile? AlphabetOf(ModelFile recognizer) => recognizer == Japanese ? JapaneseAlphabet : null;
+
+    /// <summary>Whether this language can be written in columns.</summary>
+    public static bool HasColumns(string language) => language is "ja" or "zh" or "zh_hant";
+
     /// <summary>
     /// Whether this language can be found by detection. The model has to be chosen before
     /// anything is read, so it must be one of the two that read many languages.
     /// </summary>
     public static bool CanDetect(string language, bool isAccurate) =>
-        CanRead(language) && RecognizerFor(language, isAccurate) == (isAccurate ? AccurateRecognizer : FastRecognizer);
+        (isAccurate && language == "ja")
+        || (CanRead(language) && RecognizerFor(language, isAccurate) == (isAccurate ? AccurateRecognizer : FastRecognizer));
 
     private static ModelFile Model(string path, long size, string sha256) =>
         new($"ocr/{Path.GetFileName(path)}", new Uri(Host + path), size, sha256);

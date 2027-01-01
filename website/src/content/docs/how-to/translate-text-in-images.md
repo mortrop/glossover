@@ -22,7 +22,7 @@ Press **Enter** instead of dragging to translate the whole screen.
 - scanned PDFs, photos of documents and screenshots,
 - error messages and installers,
 - programs without a version in your language,
-- comics with horizontal text,
+- comics and manga,
 - diagrams, maps and presentations.
 
 The picture is never sent anywhere. Text recognition and translation run on
@@ -33,5 +33,7 @@ This matters for contracts and medical records.
 
 - Zoom in on small text before you press the shortcut.
 - Mark whole sentences rather than single lines. The translation will be better.
-- Handwriting and vertical text cannot be read yet.
+- For manga choose Japanese in the **From** list and mark a whole page. Translations often come out longer
+  than the original, so enlarge the page first.
+- Handwriting and decorative sound effects are often misread.
 - For an important document use the translation to understand it, not as an official version.

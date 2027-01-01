@@ -94,6 +94,7 @@ public sealed class TranslationService : IDisposable
             }
 
             _reader.UsesPersianLetters = from == "fa";
+            _reader.ReadsColumns = from == Detect || PaddleModels.HasColumns(from);
 
             if (!isPairReady) await LoadTranslatorAsync(pair.From, pair.To);
             SetStatus(ReadyStatus);
@@ -236,10 +237,13 @@ public sealed class TranslationService : IDisposable
     private async Task<PaddleTextReader> LoadReaderAsync(ModelFile recognizer)
     {
         var detector = PaddleModels.Detector;
-        await _store.GetAllAsync([detector, recognizer], new DownloadStatus(this));
+        var alphabet = PaddleModels.AlphabetOf(recognizer);
+        await _store.GetAllAsync(
+            alphabet is null ? [detector, recognizer] : [detector, recognizer, alphabet], new DownloadStatus(this));
         return await Task.Run(() =>
         {
-            var reader = new PaddleTextReader(_store.PathOf(detector), _store.PathOf(recognizer));
+            var reader = new PaddleTextReader(
+                _store.PathOf(detector), _store.PathOf(recognizer), alphabet is null ? null : _store.PathOf(alphabet));
             // The first run is much slower, so do it before the user is waiting
             reader.Read(new ImageFrame(new byte[640 * 320 * 4], 640, 320, 640 * 4));
             return reader;

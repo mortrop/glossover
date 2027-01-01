@@ -30,7 +30,7 @@ internal static class TranslationOverlay
         {
             var (block, column) = (blocks[i], FindColumn(i, blocks));
             var heights = column.Select(j => rooms[j].Height).Order().ToList();
-            var lineRoom = block.Source.Lines.Count > 1 || heights.Count == 0
+            var lineRoom = !block.Source.IsLabel || heights.Count == 0
                 ? rooms[i].Height
                 : Math.Max(heights[0], heights[heights.Count / 2] * MaxShrinkToColumn);
 
@@ -54,7 +54,7 @@ internal static class TranslationOverlay
         var source = blocks[index].Source;
         var line = source.LineHeight;
         return [.. Enumerable.Range(0, blocks.Count).Where(i =>
-            blocks[i].Source.Lines.Count == 1
+            blocks[i].Source.IsLabel
             && Math.Abs(blocks[i].Source.Bounds.X - source.Bounds.X) <= line / 2
             && Math.Abs(blocks[i].Source.LineHeight - line) <= line / 3)];
     }

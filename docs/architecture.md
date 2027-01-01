@@ -131,6 +131,9 @@ and some Indian scripts have models of their own, chosen by the source language.
 The model for Arabic and Persian gives letters in the order in which they are seen, from the left,
 and leaves out many numbers and Latin words inside a sentence. So the order is restored afterwards, and
 suspicious gaps in a line are read once more on their own.
+Japanese has a model trained further on manga. It reads rows as well as the ordinary one (0.2% wrong
+characters in our test), and columns much better (0.3% instead of 4.4%). Columns are turned to the left
+before reading, then joined from the right into speech bubbles.
 Languages that no model reads well, such as Urdu or Hebrew, are not offered.
 
 **Translation: Firefox Translations models on the Bergamot engine.** They run

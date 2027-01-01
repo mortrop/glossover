@@ -70,9 +70,13 @@ public sealed class PictureTranslator(ITextReader reader, ITranslator translator
     {
         if (translation.Length == 0 || translation == block.Text) return null;
 
-        var area = FreeSpace.Grow(
-            frame, block.Bounds, colors.Background, ReadingDirection.IsRightToLeft(block.Text),
-            limit: block.Bounds.Width, margin: (int)(block.LineHeight / 3));
+        PixelRect Grow(PixelRect area, bool toLeft, int limit) =>
+            FreeSpace.Grow(frame, area, colors.Background, toLeft, limit, (int)(block.LineHeight / 3), block.IsVertical);
+
+        // Columns are narrow, so a translation in lines needs the space on both sides
+        var area = block.IsVertical
+            ? Grow(Grow(block.Bounds, toLeft: true, block.Bounds.Height / 2), toLeft: false, block.Bounds.Height / 2)
+            : Grow(block.Bounds, ReadingDirection.IsRightToLeft(block.Text), block.Bounds.Width);
         return new TranslatedBlock(block, translation, area, size, colors, colors.IsPlain(frame, block.Bounds));
     }
 }
