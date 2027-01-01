@@ -48,6 +48,7 @@ public partial class App : Application
     private Hotkey? _liveKey;
     private Hotkey? _originalKey;
     private Hotkey? _replyKey;
+    private DispatcherTimer? _gamepadTimer;
     private ForegroundWatcher? _foreground;
     private AppProfiles _profiles = null!;
     private readonly GlossaryStore _glossaries = new();
@@ -135,6 +136,7 @@ public partial class App : Application
         _profiles.Changed += ShowApp;
         _foreground = new ForegroundWatcher();
         _foreground.Changed += StartInRememberedApp;
+        UpdateGamepadShortcut();
 
         Prepare();
         NetworkChange.NetworkAvailabilityChanged += (_, e) => Dispatcher.BeginInvoke(() =>
@@ -151,6 +153,7 @@ public partial class App : Application
     {
         _live?.Close();
         ReleaseShortcuts();
+        _gamepadTimer?.Stop();
         _foreground?.Dispose();
         _messages?.Dispose();
         _icon?.Dispose();
@@ -214,6 +217,25 @@ public partial class App : Application
         _originalKey?.Dispose();
         _replyKey?.Dispose();
         _snapshotKey = _againKey = _liveKey = _originalKey = _replyKey = null;
+    }
+
+    private void UpdateGamepadShortcut()
+    {
+        _gamepadTimer?.Stop();
+        _gamepadTimer = null;
+        var action = _settings.GamepadAction;
+        if (action is not (GamepadAction.Again or GamepadAction.Live)) return;
+
+        var gamepads = new XInputGamepads();
+        _gamepadTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(40) };
+        _gamepadTimer.Tick += (_, _) =>
+        {
+            if (!gamepads.ShortcutPressed() || _settingsWindow?.IsActive == true) return;
+            _panel?.Close();
+            if (action == GamepadAction.Again) TranslateAgain();
+            else ToggleLive();
+        };
+        _gamepadTimer.Start();
     }
 
     private (string From, string To) LanguagesInFront() =>
@@ -675,6 +697,7 @@ public partial class App : Application
             LiveWindow = previous.LiveWindow,
         };
         _settings.Save();
+        if (settings.GamepadAction != previous.GamepadAction) UpdateGamepadShortcut();
 
         if (settings.InterfaceLanguage != previous.InterfaceLanguage)
         {

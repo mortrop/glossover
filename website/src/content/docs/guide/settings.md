@@ -10,6 +10,10 @@ Open them from the tray panel.
 - **Shortcuts.** Click a shortcut and press the new keys. **Delete** removes it
   and **Esc** keeps the old one. A shortcut that belongs to Windows or to another
   program cannot be used.
+- **Controller.** Set **L3 + R3** to translate the last area again or to start and stop live
+  translation. Press both sticks together while playing, then release both before using the
+  shortcut again. Mark the first area with the mouse. Windows uses XInput controllers, and Linux
+  needs a controller recognized by the system's SDL2 library. Games can still see both presses.
 - **More accurate.** A larger model for text recognition. It copes better with
   decorative fonts, but takes about three times longer. It applies to languages in
   Latin script and to simplified Chinese.

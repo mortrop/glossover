@@ -10,6 +10,10 @@ Otwórz je z panelu przy zegarze.
 - **Skróty klawiszowe.** Kliknij skrót i naciśnij nowe klawisze. **Delete** usuwa skrót, a
   **Esc** zostawia stary. Nie da się użyć skrótu, który należy do Windows lub innego
   programu.
+- **Pad.** Przypisz do **L3 + R3** ponowne tłumaczenie ostatniego fragmentu albo włączanie
+  i wyłączanie trybu na żywo. W grze wciśnij obie gałki razem. Przed kolejnym użyciem skrótu
+  puść obie. Pierwszy fragment zaznacz myszą. Na Windowsie skrót działa z padami XInput,
+  a na Linuksie z padami rozpoznawanymi przez systemową bibliotekę SDL2. Gra nadal widzi oba wciśnięcia.
 - **Dokładniejszy odczyt.** Większy model do odczytywania tekstu. Lepiej radzi sobie z
   ozdobnymi czcionkami, ale działa około trzy razy dłużej. Dotyczy języków z alfabetem
   łacińskim i chińskiego uproszczonego.

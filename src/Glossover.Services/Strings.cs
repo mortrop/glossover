@@ -82,6 +82,12 @@ public static class Strings
     public static string NotSupported => Get();
     public static string Settings => Get();
     public static string Shortcuts => Get();
+    public static string Gamepad => Get();
+    public const string GamepadChord = "L3 + R3";
+    public static string GamepadHelp => Get();
+    public static string GamepadOff => Get();
+    public static string GamepadAgain => Get();
+    public static string GamepadUnavailable => Get();
     public static string PressKeys => Get();
     public static string NoShortcut => Get();
     public static string ShortcutHelp => Get();

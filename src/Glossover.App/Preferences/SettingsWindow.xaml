@@ -65,6 +65,18 @@
                         <TextBlock x:Name="ShortcutMessage" Text="{x:Static services:Strings.ShortcutHelp}"
                                    Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" MinHeight="32" Margin="12,8,12,0" />
 
+                        <TextBlock Text="{x:Static services:Strings.Gamepad}" Style="{StaticResource GroupTitle}" />
+                        <Border Style="{StaticResource Group}">
+                            <DockPanel Style="{StaticResource Row}">
+                                <ComboBox x:Name="GamepadList" DockPanel.Dock="Right" Width="192"
+                                          DisplayMemberPath="Key" SelectedValuePath="Value"
+                                          AutomationProperties.Name="{x:Static services:Strings.GamepadChord}" />
+                                <TextBlock Text="{x:Static services:Strings.GamepadChord}" Style="{StaticResource Label}" />
+                            </DockPanel>
+                        </Border>
+                        <TextBlock Text="{x:Static services:Strings.GamepadHelp}" Style="{StaticResource SecondaryLabel}"
+                                   TextWrapping="Wrap" Margin="12,8,12,0" />
+
                         <TextBlock Text="{x:Static services:Strings.Reading}" Style="{StaticResource GroupTitle}"
                                    Margin="12,8,12,8" />
                         <Border Style="{StaticResource Group}">

@@ -53,6 +53,18 @@
           <TextBlock x:Name="ShortcutMessage" Text="{x:Static services:Strings.ShortcutHelp}" Classes="secondary"
                      TextWrapping="Wrap" MinHeight="32" Margin="12,8,12,0" />
 
+          <TextBlock Text="{x:Static services:Strings.Gamepad}" Classes="group" />
+          <Border Classes="group">
+            <DockPanel Classes="row">
+              <ComboBox x:Name="GamepadList" DockPanel.Dock="Right" Width="192"
+                        AutomationProperties.Name="{x:Static services:Strings.GamepadChord}" />
+              <TextBlock Text="{x:Static services:Strings.GamepadChord}" />
+            </DockPanel>
+          </Border>
+          <TextBlock Text="{x:Static services:Strings.GamepadHelp}" Classes="secondary" TextWrapping="Wrap" Margin="12,8,12,0" />
+          <TextBlock x:Name="GamepadUnavailable" Text="{x:Static services:Strings.GamepadUnavailable}" Classes="secondary warning"
+                     TextWrapping="Wrap" Margin="12,4,12,0" IsVisible="False" />
+
           <TextBlock Text="{x:Static services:Strings.Reading}" Classes="group" Margin="12,8,12,8" />
           <Border Classes="group">
             <StackPanel>

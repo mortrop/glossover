@@ -46,6 +46,8 @@ public sealed partial class LinuxApp : Application
     private UpdateService _updates = null!;
     private TrayIcon _icon = null!;
     private bool _usesShortcuts;
+    private SdlGamepads? _gamepads;
+    private DispatcherTimer? _gamepadTimer;
 
     // One on every monitor. Empty when nothing is being chosen.
     private IReadOnlyList<SnapshotWindow> _snapshots = [];
@@ -125,6 +127,7 @@ public sealed partial class LinuxApp : Application
         _profiles = new AppProfiles();
         _profiles.Changed += ShowApp;
         Connect();
+        UpdateGamepadShortcut();
 
         _updates = new UpdateService { IsEnabled = _settings.ChecksForUpdates };
         _updates.Ready += () => Dispatcher.UIThread.Post(OfferUpdate);
@@ -152,6 +155,7 @@ public sealed partial class LinuxApp : Application
     private void CleanUp()
     {
         _live?.Close();
+        StopGamepadShortcut();
         _icon.Dispose();
         _updates.Dispose();
         _desktop?.Dispose();
@@ -234,6 +238,37 @@ public sealed partial class LinuxApp : Application
         else ShowStatus(Strings.FileFailed);
         ShowLiveShortcuts();
         _tutorial?.ShowSettings(_settings, ShortcutState);
+    }
+
+    private void UpdateGamepadShortcut()
+    {
+        StopGamepadShortcut();
+        var command = _settings.GamepadAction switch
+        {
+            GamepadAction.Again => AppCommand.Again,
+            GamepadAction.Live => AppCommand.Live,
+            _ => null,
+        };
+        if (command is null) return;
+
+        _gamepads = SdlGamepads.TryOpen();
+        _settingsWindow?.ShowGamepadAvailability(_gamepads is not null);
+        if (_gamepads is not { } gamepads) return;
+
+        _gamepadTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(40) };
+        _gamepadTimer.Tick += (_, _) =>
+        {
+            if (gamepads.ShortcutPressed() && _settingsWindow?.IsActive != true) Run(command);
+        };
+        _gamepadTimer.Start();
+    }
+
+    private void StopGamepadShortcut()
+    {
+        _gamepadTimer?.Stop();
+        _gamepadTimer = null;
+        _gamepads?.Dispose();
+        _gamepads = null;
     }
 
     private (string From, string To) LanguagesInFront() =>
@@ -723,6 +758,9 @@ public sealed partial class LinuxApp : Application
         () =>
         {
             var window = new SettingsWindow(_settings, _shortcuts, _usesShortcuts, _profiles);
+            window.ShowGamepadAvailability(_settings.GamepadAction is GamepadAction.Again or GamepadAction.Live
+                ? _gamepads is not null
+                : SdlGamepads.IsInstalled());
             window.ShortcutsSwitched += SwitchShortcuts;
             window.RecordingChanged += isRecording =>
             {
@@ -755,6 +793,7 @@ public sealed partial class LinuxApp : Application
             LiveWindow = previous.LiveWindow,
         };
         _settings.Save();
+        if (settings.GamepadAction != previous.GamepadAction) UpdateGamepadShortcut();
 
         if (settings.InterfaceLanguage != previous.InterfaceLanguage)
         {
