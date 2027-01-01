@@ -27,6 +27,7 @@ export default defineConfig({
       sidebar: [
         group('Start here', 'Na początek', [
           page('start/install', 'Installing', 'Instalacja'),
+          page('start/linux', 'Linux', 'Linux'),
           page('start/first-steps', 'First steps', 'Pierwsze kroki'),
         ]),
         group('What to translate', 'Co można tłumaczyć', [

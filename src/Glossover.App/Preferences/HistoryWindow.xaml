@@ -2,7 +2,7 @@
                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:controls="clr-namespace:Glossover.App.Controls"
-                      xmlns:services="clr-namespace:Glossover.App.Services"
+                      xmlns:services="clr-namespace:Glossover.Services;assembly=Glossover.Services"
                       Title="{x:Static services:Strings.History}">
     <!-- The margin leaves room for the shadow -->
     <Grid Margin="24" Width="480">

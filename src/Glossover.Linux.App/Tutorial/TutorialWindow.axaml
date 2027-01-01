@@ -1,0 +1,209 @@
+<controls:GlassWindow x:Class="Glossover.Linux.App.Tutorial.TutorialWindow"
+                      xmlns="https://github.com/avaloniaui"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="using:Glossover.Linux.App.Controls"
+                      xmlns:services="using:Glossover.Services"
+                      xmlns:tutorial="using:Glossover.Linux.App.Tutorial"
+                      Title="{x:Static services:Strings.Tutorial}">
+  <controls:GlassWindow.Styles>
+    <!-- A window of the game in the picture. One colour, so that a translation fits exactly. -->
+    <Style Selector="Border.card">
+      <Setter Property="Width" Value="496" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Padding" Value="24,20" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="#14161F" />
+    </Style>
+    <Style Selector="TextBlock.gameTitle">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#FFD696" />
+    </Style>
+    <Style Selector="TextBlock.gameText">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="LineHeight" Value="26" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="MinWidth" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="#EBFFFFFF" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+      <Setter Property="Foreground" Value="#1C1C20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ItemsControl">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector=":is(Control).fades">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.24" />
+        </Transitions>
+      </Setter>
+    </Style>
+  </controls:GlassWindow.Styles>
+
+  <LayoutTransformControl x:Name="Root">
+    <controls:GlassPanel Width="640">
+      <StackPanel>
+        <!-- The same place in every step. Only what happens there is different. -->
+        <Panel Height="272" Margin="2,2,2,0">
+          <tutorial:Landscape />
+
+          <Panel x:Name="Scene">
+            <Panel x:Name="Letter" Width="496" VerticalAlignment="Center">
+              <Border Classes="card">
+                <Panel>
+                  <StackPanel x:Name="Original" Classes="fades">
+                    <TextBlock x:Name="LetterTitle" Classes="gameTitle" />
+                    <TextBlock x:Name="LetterText" Classes="gameText" />
+                  </StackPanel>
+                  <StackPanel x:Name="Translated" Classes="fades" Opacity="0">
+                    <TextBlock x:Name="TranslatedTitle" Classes="gameTitle" />
+                    <TextBlock x:Name="TranslatedText" Classes="gameText" />
+                  </StackPanel>
+                </Panel>
+              </Border>
+              <Rectangle x:Name="Selection" Classes="fades" Margin="-12" RadiusX="8" RadiusY="8" Stroke="#D9FFFFFF"
+                         StrokeThickness="1" Opacity="0" />
+            </Panel>
+
+            <!-- What an installer would do -->
+            <Border x:Name="SystemCard" Classes="card" Padding="24,8">
+              <StackPanel>
+                <DockPanel x:Name="ShortcutsRow" Classes="row">
+                  <ToggleSwitch x:Name="ShortcutsSwitch" DockPanel.Dock="Right"
+                                AutomationProperties.Name="{x:Static services:Strings.AddShortcuts}" />
+                  <StackPanel Margin="0,12">
+                    <TextBlock Text="{x:Static services:Strings.AddShortcuts}" />
+                    <TextBlock Text="{x:Static services:Strings.AddShortcutsHelp}" Classes="secondary" TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
+                  </StackPanel>
+                </DockPanel>
+                <Border Classes="line" IsVisible="{Binding #ShortcutsRow.IsVisible}" />
+                <DockPanel Classes="row">
+                  <ToggleSwitch x:Name="MenuSwitch" DockPanel.Dock="Right"
+                                AutomationProperties.Name="{x:Static services:Strings.ShowInMenu}" />
+                  <TextBlock Text="{x:Static services:Strings.ShowInMenu}" />
+                </DockPanel>
+                <Border Classes="line" />
+                <DockPanel Classes="row">
+                  <ToggleSwitch x:Name="AutostartSwitch" DockPanel.Dock="Right"
+                                AutomationProperties.Name="{x:Static services:Strings.StartAtLogin}" />
+                  <TextBlock Text="{x:Static services:Strings.StartAtLogin}" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="Subtitle" Foreground="White" FontSize="22" TextAlignment="Center" TextWrapping="Wrap"
+                       VerticalAlignment="Bottom" Margin="48,0,48,24" />
+
+            <Border x:Name="ChatCard" Classes="card">
+              <StackPanel>
+                <TextBlock Text="Mara" Classes="gameTitle" />
+                <TextBlock x:Name="Question" Classes="gameText" />
+                <TextBox x:Name="AnswerBox" Margin="0,20,0,0" PlaceholderText="{x:Static services:Strings.PasteAnswer}"
+                         AutomationProperties.Name="{x:Static services:Strings.PasteAnswer}" TextChanged="OnAnswerChanged" />
+              </StackPanel>
+            </Border>
+
+            <!-- Shown when there is no text in the chosen language -->
+            <Border x:Name="OwnTextCard" Classes="card">
+              <TextBlock x:Name="OwnText" Classes="gameText" Margin="0" TextAlignment="Center" />
+            </Border>
+
+            <!-- The panel of the desktop with the icon of the app -->
+            <Border x:Name="DesktopPanel" Height="48" VerticalAlignment="Bottom" Background="#F01B1C24">
+              <Panel Margin="16,0">
+                <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                  <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource Hover}"
+                          BorderBrush="{StaticResource AccentText}" BorderThickness="2">
+                    <Image Source="avares://glossover/Glossover.png" Width="20" Height="20" />
+                  </Border>
+                  <PathIcon Data="{StaticResource SpeakerIcon}" Margin="16,0,0,0" />
+                </StackPanel>
+              </Panel>
+            </Border>
+          </Panel>
+
+          <Button Classes="icon" Background="#66000000" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  AutomationProperties.Name="{x:Static services:Strings.Close}" Click="OnCloseClick">
+            <PathIcon Data="{StaticResource DismissIcon}" Width="12" Height="12" />
+          </Button>
+        </Panel>
+
+        <!-- Always the same height, so that the window does not jump between steps -->
+        <Panel Height="184" Margin="32,16,32,0">
+          <StackPanel x:Name="Lesson" VerticalAlignment="Center">
+            <TextBlock x:Name="Heading" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock x:Name="Explanation" FontSize="14" LineHeight="20" Foreground="{StaticResource SecondaryText}"
+                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" />
+
+            <Panel x:Name="Controls" Height="36" Margin="0,16,0,0">
+              <StackPanel x:Name="Languages" Orientation="Horizontal" HorizontalAlignment="Center">
+                <ComboBox x:Name="FromList" Width="208" DisplayMemberBinding="{Binding Name, x:DataType=services:LanguageOption}"
+                          AutomationProperties.Name="{x:Static services:Strings.From}" />
+                <PathIcon Data="{StaticResource ArrowRightIcon}" Margin="12,0" />
+                <ComboBox x:Name="ToList" Width="208" DisplayMemberBinding="{Binding Name, x:DataType=services:LanguageOption}"
+                          AutomationProperties.Name="{x:Static services:Strings.To}" />
+              </StackPanel>
+
+              <StackPanel x:Name="Practice" Orientation="Horizontal" HorizontalAlignment="Center">
+                <ItemsControl x:Name="Keys">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="key">
+                        <TextBlock Text="{Binding}" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="Or" Text="{x:Static services:Strings.Or}" Classes="secondary" Margin="12,0" />
+                <Button x:Name="TryButton" Height="36" Padding="16,0" Click="OnTryClick" />
+              </StackPanel>
+
+              <!-- The three shortcuts once more -->
+              <ItemsControl x:Name="Shortcuts" HorizontalAlignment="Center">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="tutorial:ShortcutHint">
+                    <StackPanel Orientation="Horizontal" Margin="12,0">
+                      <Border Classes="key">
+                        <TextBlock Text="{Binding Keys}" />
+                      </Border>
+                      <TextBlock Text="{Binding Name}" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Panel>
+
+            <TextBlock x:Name="Hint" Classes="secondary" Height="16" Margin="0,16,0,0" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Panel>
+
+        <Panel Margin="16">
+          <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+            <Button x:Name="BackButton" Height="36" Content="{x:Static services:Strings.Back}" Click="OnBackClick" />
+            <Button x:Name="GuideButton" Height="36" Margin="8,0,0,0" Foreground="{StaticResource AccentText}"
+                    Content="{x:Static services:Strings.FullGuide}" Click="OnGuideClick" />
+          </StackPanel>
+          <Button x:Name="NextButton" Width="120" Height="36" HorizontalAlignment="Right" Click="OnNextClick" />
+        </Panel>
+      </StackPanel>
+    </controls:GlassPanel>
+  </LayoutTransformControl>
+</controls:GlassWindow>

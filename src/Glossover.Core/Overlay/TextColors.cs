@@ -52,9 +52,14 @@ public readonly record struct TextColors(Rgb Background, Rgb Text)
     private static TextColors FromBackground(Rgb background, List<Rgb> pixels)
     {
         // Edges of letters are blended with the background, so only the extremes count
-        var text = Average(pixels
-            .OrderByDescending(p => p.DistanceTo(background))
-            .Take(Math.Max(1, pixels.Count / 50)));
+        var extremes = Math.Max(1, pixels.Count / 50);
+        var text = Average(pixels.OrderByDescending(p => p.DistanceTo(background)).Take(extremes));
+
+        // Smoothing for flat screens colours the edges, but each channel is still between the two colours
+        text = new Rgb(
+            Extreme(pixels.Select(p => p.R), background.R, text.R, extremes),
+            Extreme(pixels.Select(p => p.G), background.G, text.G, extremes),
+            Extreme(pixels.Select(p => p.B), background.B, text.B, extremes));
 
         if (text.DistanceTo(background) < MinContrast)
             text = background.Luminance > 0.5 ? new Rgb(0, 0, 0) : new Rgb(255, 255, 255);
@@ -92,6 +97,14 @@ public readonly record struct TextColors(Rgb Background, Rgb Text)
         }
 
         return plain >= count * PlainShare;
+    }
+
+    // Average of the values that are the farthest from the background on the side of the text
+    private static byte Extreme(IEnumerable<byte> values, byte background, byte text, int count)
+    {
+        if (Math.Abs(text - background) < PlainTolerance) return text;
+        var ordered = text > background ? values.OrderDescending() : values.Order();
+        return (byte)ordered.Take(count).Average(value => value);
     }
 
     // Similar shades count together, then the exact one is taken to avoid visible seams

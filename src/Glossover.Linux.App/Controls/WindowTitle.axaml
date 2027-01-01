@@ -1,0 +1,13 @@
+<UserControl x:Class="Glossover.Linux.App.Controls.WindowTitle"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="using:Glossover.Services">
+  <DockPanel>
+    <Button DockPanel.Dock="Right" Classes="icon" Click="OnCloseClick"
+            AutomationProperties.Name="{x:Static services:Strings.Close}">
+      <PathIcon Data="{StaticResource DismissIcon}" Width="12" Height="12" />
+    </Button>
+    <TextBlock x:Name="DetailsText" DockPanel.Dock="Right" Classes="secondary" Margin="0,0,12,0" />
+    <TextBlock x:Name="TitleText" Classes="title" />
+  </DockPanel>
+</UserControl>

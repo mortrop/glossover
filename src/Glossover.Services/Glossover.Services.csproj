@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UpdateSource Condition="'$(UpdateSource)' == ''">https://github.com/mortrop/glossover</UpdateSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename)%(Extension)" WithCulture="false" />
+    <AssemblyMetadata Include="UpdateSource" Value="$(UpdateSource)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
+    <ProjectReference Include="..\Glossover.Engines\Glossover.Engines.csproj" />
+  </ItemGroup>
+</Project>

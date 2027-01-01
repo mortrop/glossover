@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using BergamotTranslatorSharp;
 using Glossover.Core.Translation;
@@ -11,6 +12,14 @@ public sealed partial class FirefoxTranslator : ITranslator
     private readonly Lock _lock = new();
     private readonly BlockingService _service;
     private readonly bool _usesSpaces;
+
+    static FirefoxTranslator()
+    {
+        // The engine closes the whole app when a path has other letters than English ones
+        // and the encoding of the process is not set. On Windows it does not need this.
+        const int characters = 0;
+        if (OperatingSystem.IsLinux()) SetLocale(characters, "C.UTF-8");
+    }
 
     private FirefoxTranslator(string[] configs, bool usesSpaces)
     {
@@ -82,4 +91,7 @@ public sealed partial class FirefoxTranslator : ITranslator
             """);
         return path;
     }
+
+    [LibraryImport("libc", EntryPoint = "setlocale", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial nint SetLocale(int category, string locale);
 }

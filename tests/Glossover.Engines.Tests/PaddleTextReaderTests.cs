@@ -1,11 +1,10 @@
-using System.Globalization;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using System.Text.RegularExpressions;
 using Glossover.Core.Imaging;
 using Glossover.Core.Text;
 using Glossover.Engines.Ocr;
 using Glossover.Engines.Translation;
+using SkiaSharp;
+using SkiaSharp.HarfBuzz;
 
 namespace Glossover.Engines.Tests;
 
@@ -48,18 +47,18 @@ public class PaddleTextReaderTests
     }
 
     [Theory]
-    [InlineData("ru", "Segoe UI", "Сохранить настройки?")]
-    [InlineData("uk", "Segoe UI", "Їжак і ґанок")]
-    [InlineData("el", "Segoe UI", "Αποθήκευση ρυθμίσεων")]
-    [InlineData("ar", "Segoe UI", "ابحث عن المفتاح في الغابة القديمة")]
-    [InlineData("ar", "Segoe UI", "سرعة 120 كم في الساعة")]
-    [InlineData("fa", "Segoe UI", "با فروشنده صحبت کنید و دارو بخرید")]
-    public async Task Reads_other_scripts(string language, string font, string text)
+    [InlineData("ru", "Сохранить настройки?")]
+    [InlineData("uk", "Їжак і ґанок")]
+    [InlineData("el", "Αποθήκευση ρυθμίσεων")]
+    [InlineData("ar", "ابحث عن المفتاح في الغابة القديمة")]
+    [InlineData("ar", "سرعة 120 كم في الساعة")]
+    [InlineData("fa", "با فروشنده صحبت کنید و دارو بخرید")]
+    public async Task Reads_other_scripts(string language, string text)
     {
         using var reader = await CreateReader(language);
         reader.UsesPersianLetters = language == "fa";
 
-        var line = Assert.Single(reader.Read(Draw(text, font), cancellationToken: TestContext.Current.CancellationToken));
+        var line = Assert.Single(reader.Read(Draw(text), cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(text, line.Text);
     }
@@ -78,36 +77,40 @@ public class PaddleTextReaderTests
         await TestModels.Store.GetAsync(PaddleModels.Detector),
         await TestModels.Store.GetAsync(PaddleModels.RecognizerFor(language, isAccurate: false)));
 
-    private static ImageFrame Draw(string text, string font)
-    {
-        var isRightToLeft = ReadingDirection.IsRightToLeft(text);
-        var direction = isRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        var drawn = new FormattedText(
-            text, CultureInfo.InvariantCulture, direction, new Typeface(font), 28, Brushes.Black, 1);
-        int width = (int)drawn.Width + 40, height = (int)drawn.Height + 30;
-        var visual = new DrawingVisual();
-        using (var context = visual.RenderOpen())
-        {
-            context.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
-            context.DrawText(drawn, new Point(isRightToLeft ? width - 20 : 20, 15));
-        }
+    // Usual fonts of Windows and Linux
+    private static readonly string[] Fonts = ["Segoe UI", "Noto Sans", "Noto Sans Arabic"];
 
-        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
+    private static ImageFrame Draw(string text)
+    {
+        using var typeface = Fonts.Select(SKFontManager.Default.MatchFamily).FirstOrDefault(font => font?.ContainsGlyphs(text) == true)
+            ?? SKFontManager.Default.MatchCharacter(text[0]);
+        using var font = new SKFont(typeface, 28);
+        using var shaper = new SKShaper(typeface);
+        using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+
+        // Numbers are written from the left also in Arabic, which the shaper does not know
+        if (ReadingDirection.IsRightToLeft(text))
+            text = Regex.Replace(text, @"\d+", number => string.Concat(number.Value.Reverse()));
+        var (width, height) = ((int)shaper.Shape(text, font).Width + 40, 70);
+
+        using var bitmap = NewBitmap(width, height);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        canvas.DrawShapedText(shaper, text, 20, 45, SKTextAlign.Left, font, paint);
         return ToFrame(bitmap);
     }
 
     private static ImageFrame Load(string name)
     {
-        var file = new Uri(Path.Combine(AppContext.BaseDirectory, "Images", name));
-        return ToFrame(new FormatConvertedBitmap(new BitmapImage(file), PixelFormats.Bgra32, null, 0));
+        using var file = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, "Images", name));
+        using var bitmap = NewBitmap(file.Width, file.Height);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.DrawBitmap(file, 0, 0);
+        return ToFrame(bitmap);
     }
 
-    private static ImageFrame ToFrame(BitmapSource image)
-    {
-        var stride = image.PixelWidth * ImageFrame.BytesPerPixel;
-        var pixels = new byte[stride * image.PixelHeight];
-        image.CopyPixels(pixels, stride, 0);
-        return new ImageFrame(pixels, image.PixelWidth, image.PixelHeight, stride);
-    }
+    private static SKBitmap NewBitmap(int width, int height) =>
+        new(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+
+    private static ImageFrame ToFrame(SKBitmap image) => new(image.Bytes, image.Width, image.Height, image.RowBytes);
 }

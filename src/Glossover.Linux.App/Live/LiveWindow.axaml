@@ -1,0 +1,19 @@
+<controls:OverlayWindow x:Class="Glossover.Linux.App.Live.LiveWindow"
+                        xmlns="https://github.com/avaloniaui"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="using:Glossover.Linux.App.Controls"
+                        Focusable="False" IsHitTestVisible="False">
+  <Canvas>
+    <Canvas x:Name="Blocks" />
+    <!-- Two lines, so that it can be seen on bright and dark pictures -->
+    <Panel x:Name="Outline">
+      <Panel.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
+        </Transitions>
+      </Panel.Transitions>
+      <Rectangle Stroke="#80000000" StrokeThickness="1" RadiusX="8" RadiusY="8" />
+      <Rectangle Stroke="#D9FFFFFF" StrokeThickness="1" RadiusX="7" RadiusY="7" Margin="1" />
+    </Panel>
+  </Canvas>
+</controls:OverlayWindow>

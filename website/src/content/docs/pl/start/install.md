@@ -6,6 +6,8 @@ head:
     content: Pobierz i zainstaluj Glossover na Windows | Glossover
 ---
 
+Korzystasz z Linuksa? Zajrzyj na [stronę o Linuksie](/glossover/pl/start/linux/). Ta opisuje Windows.
+
 Potrzebujesz 64-bitowego Windows 10 (wersja 2004) lub nowszego. Internet jest potrzebny
 tylko przy pierwszym użyciu każdego języka.
 

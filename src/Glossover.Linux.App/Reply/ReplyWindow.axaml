@@ -1,0 +1,30 @@
+<controls:FloatingWindow x:Class="Glossover.Linux.App.Reply.ReplyWindow"
+                         xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:controls="using:Glossover.Linux.App.Controls"
+                         xmlns:services="using:Glossover.Services"
+                         SizeToContent="WidthAndHeight">
+  <!-- The margin leaves room for the shadow -->
+  <Panel Margin="24" Width="480">
+    <Border Classes="shadow" />
+    <controls:GlassPanel Padding="8">
+      <StackPanel>
+        <TextBox x:Name="Input" PlaceholderText="{x:Static services:Strings.ReplyHint}" TextWrapping="Wrap" MaxLength="2000"
+                 FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
+                 AutomationProperties.Name="{x:Static services:Strings.Reply}" />
+        <!-- Room for two lines, so that the window seldom changes its size -->
+        <TextBlock x:Name="Result" FontSize="15" TextWrapping="Wrap" MinHeight="40" Margin="12,12,12,8" VerticalAlignment="Top"
+                   FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="bar exit" Click="OnCloseClick">
+            <controls:IconLabel Icon="{StaticResource DismissIcon}" Text="{x:Static services:Strings.Close}" Hint="Esc" />
+          </Button>
+          <Button x:Name="CopyButton" DockPanel.Dock="Right" Classes="bar" IsEnabled="False" Click="OnCopyClick">
+            <controls:IconLabel Icon="{StaticResource CopyIcon}" Text="{x:Static services:Strings.CopyAndClose}" />
+          </Button>
+          <TextBlock x:Name="Status" Classes="secondary" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </StackPanel>
+    </controls:GlassPanel>
+  </Panel>
+</controls:FloatingWindow>

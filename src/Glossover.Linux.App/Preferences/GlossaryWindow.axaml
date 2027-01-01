@@ -1,0 +1,52 @@
+<controls:GlassWindow x:Class="Glossover.Linux.App.Preferences.GlossaryWindow"
+                      xmlns="https://github.com/avaloniaui"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="using:Glossover.Linux.App.Controls"
+                      xmlns:services="using:Glossover.Services"
+                      xmlns:translation="using:Glossover.Core.Translation"
+                      Title="{x:Static services:Strings.Glossary}">
+  <controls:GlassPanel Padding="16" Width="480">
+    <StackPanel>
+      <controls:WindowTitle x:Name="Heading" Text="{x:Static services:Strings.Glossary}" />
+      <TextBlock Text="{x:Static services:Strings.GlossaryHelp}" Classes="secondary" TextWrapping="Wrap" Margin="12,8,12,16" />
+
+      <Grid ColumnDefinitions="*,8,*,8,Auto">
+        <TextBox x:Name="SourceBox" PlaceholderText="{x:Static services:Strings.Original}" />
+        <TextBox x:Name="TargetBox" Grid.Column="2" PlaceholderText="{x:Static services:Strings.Translation}" />
+        <Button x:Name="AddButton" Grid.Column="4" Classes="primary" IsDefault="True"
+                Content="{x:Static services:Strings.Add}" Click="OnAddClick" />
+      </Grid>
+
+      <Border Classes="group" Padding="12,0,4,0" Margin="0,16,0,0" Height="292">
+        <Panel>
+          <TextBlock x:Name="EmptyText" Text="{x:Static services:Strings.NoTerms}" Classes="secondary" HorizontalAlignment="Center" />
+          <ListBox x:Name="TermList">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="translation:Term">
+                <DockPanel Classes="row">
+                  <Button DockPanel.Dock="Right" Classes="icon" Margin="8,0,0,0" Click="OnRemoveClick"
+                          ToolTip.Tip="{x:Static services:Strings.Remove}"
+                          AutomationProperties.Name="{x:Static services:Strings.Remove}">
+                    <PathIcon Data="{StaticResource DeleteIcon}" />
+                  </Button>
+                  <UniformGrid Columns="2">
+                    <TextBlock Text="{Binding Source}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Target}" TextTrimming="CharacterEllipsis" />
+                  </UniformGrid>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </Border>
+
+      <DockPanel Margin="0,16,0,0">
+        <Button x:Name="ExportButton" DockPanel.Dock="Right" Classes="value" Margin="8,0,0,0"
+                Content="{x:Static services:Strings.Export}" Click="OnExportClick" />
+        <Button DockPanel.Dock="Right" Classes="value" Margin="8,0,0,0"
+                Content="{x:Static services:Strings.Import}" Click="OnImportClick" />
+        <TextBlock x:Name="Message" Classes="secondary" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </StackPanel>
+  </controls:GlassPanel>
+</controls:GlassWindow>

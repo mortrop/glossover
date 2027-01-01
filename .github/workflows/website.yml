@@ -3,9 +3,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [website/**, assets/**, src/Glossover.App/Languages/**, .github/workflows/website.yml]
+    paths: [website/**, assets/**, src/Glossover.Services/Languages/**, .github/workflows/website.yml]
   pull_request:
-    paths: [website/**, assets/**, src/Glossover.App/Languages/**, .github/workflows/website.yml]
+    paths: [website/**, assets/**, src/Glossover.Services/Languages/**, .github/workflows/website.yml]
   workflow_dispatch:
 
 permissions:

@@ -2,7 +2,7 @@
 
 # Glossover
 
-Glossover is a free, open-source screen translator for Windows. It translates text on your
+Glossover is a free, open-source screen translator for Windows and Linux. It translates text on your
 screen and puts the translation where the original was. It works offline and with anything you
 can see: games, films, desktop apps, scanned documents, websites. Nothing has to be installed in
 the program you are translating, and the text stays on your computer unless you choose an online
@@ -12,6 +12,7 @@ service.
 [![CI](https://github.com/mortrop/glossover/actions/workflows/ci.yml/badge.svg)](https://github.com/mortrop/glossover/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2563eb)
+![Linux with COSMIC](https://img.shields.io/badge/Linux-COSMIC-2563eb)
 
 | Original | Translated live |
 |---|---|
@@ -19,6 +20,7 @@ service.
 
 **[Download for Windows](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Setup.exe)** ·
 [ZIP without installing](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App-win-Portable.zip) ·
+[AppImage for Linux](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App.AppImage) ·
 [Try it in the browser](https://mortrop.github.io/glossover/#try-it-here) ·
 [User guide](https://mortrop.github.io/glossover/start/first-steps/) ·
 [What is new](CHANGELOG.md)
@@ -54,6 +56,8 @@ also [in Polish](https://mortrop.github.io/glossover/pl/).
 
 ## Installing
 
+### Windows
+
 You need 64-bit Windows 10 (version 2004) or newer and an internet connection for
 the first use of each language.
 
@@ -65,6 +69,13 @@ the first use of each language.
 Both update themselves. They are not signed yet, so Windows may show a warning: choose
 **More info** and then **Run anyway**.
 
+### Linux
+
+The [AppImage](https://github.com/mortrop/glossover/releases/latest/download/Glossover.App.AppImage)
+works on the COSMIC desktop for now. GNOME and KDE Plasma are next. Allow the file to run and open
+it. The tutorial can add the shortcuts and an entry in the app menu.
+[More about Linux](https://mortrop.github.io/glossover/start/linux/)
+
 To build it yourself, see [Contributing](CONTRIBUTING.md).
 
 ## Quick start
@@ -75,7 +86,7 @@ To build it yourself, see [Contributing](CONTRIBUTING.md).
 3. For subtitles or a game, press **Alt+W** and mark the place, click a window or
    choose the full screen. Press **Alt+W** again to stop.
 
-Games have to run in windowed or borderless mode.
+On Windows, games have to run in windowed or borderless mode.
 
 The tutorial that opens at the first start lets you try all of this on a practice text.
 
@@ -101,6 +112,8 @@ on online translation with your own key. There is no telemetry.
 - [x] History of translations and translating replies
 - [x] Optional online translation with your own key or a larger local model
 - [x] Release 1.0
+- [x] Linux with the COSMIC desktop
+- [ ] Linux with GNOME and KDE Plasma
 - [ ] Signed installer
 
 ## Documentation

@@ -6,6 +6,8 @@ head:
     content: Download and install Glossover for Windows | Glossover
 ---
 
+On Linux, see [the page about Linux](/glossover/start/linux/). This one is about Windows.
+
 You need 64-bit Windows 10 (version 2004) or newer, and an internet connection for the
 first use of each language.
 

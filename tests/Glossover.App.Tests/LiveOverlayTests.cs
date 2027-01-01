@@ -2,10 +2,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Glossover.App.Live;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Text;
+using Glossover.Services;
 using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace Glossover.App.Tests;

@@ -4,10 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
 using Glossover.Core.Live;
 using Glossover.Core.Overlay;
+using Glossover.Services;
 using Glossover.Windows;
 
 namespace Glossover.App.Live;

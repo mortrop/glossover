@@ -5,8 +5,8 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Glossover.App.Controls;
-using Glossover.App.Services;
 using Glossover.Core.Imaging;
+using Glossover.Services;
 using Glossover.Windows;
 
 namespace Glossover.App.Reply;

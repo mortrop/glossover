@@ -1,4 +1,4 @@
-using Glossover.App.Services;
+using Glossover.Services;
 using Glossover.Windows;
 using Velopack;
 

@@ -7,13 +7,14 @@ using System.Windows.Threading;
 using Glossover.App.Live;
 using Glossover.App.Preferences;
 using Glossover.App.Reply;
-using Glossover.App.Services;
 using Glossover.App.Snapshot;
 using Glossover.App.Tray;
 using Glossover.App.Tutorial;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
+using Glossover.Core.Screen;
 using Glossover.Core.Translation;
+using Glossover.Services;
 using Glossover.Windows;
 using NotifyIcon = System.Windows.Forms.NotifyIcon;
 
@@ -58,11 +59,11 @@ public partial class App : Application
     private Target? _lastPlace;
 
     // The program under the live translation. Its languages may differ from the settings.
-    private DesktopWindow? _liveApp;
+    private IAppWindow? _liveApp;
     private (string From, string To) _liveLanguages;
 
     // Live translation was turned off in this window, so it must not start there by itself
-    private DesktopWindow? _stoppedApp;
+    private IAppWindow? _stoppedApp;
     private bool _isStarting;
     private TrayPanel? _panel;
     private SettingsWindow? _settingsWindow;
@@ -97,7 +98,7 @@ public partial class App : Application
             typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(Strings.Language)));
         _online = new OnlineEngine(TimeProvider.System);
         var modelsFolder = _settings.ModelsFolder ?? Settings.DefaultModelsFolder;
-        _translation = new TranslationService(modelsFolder, IdleTime, _glossaries, _online)
+        _translation = new TranslationService(modelsFolder, IdleTime, _glossaries, _online, LanguageDetector.Detect)
         {
             IsAccurate = _settings.IsAccurate,
         };
@@ -192,7 +193,7 @@ public partial class App : Application
     }
 
     private Hotkey? Register(Shortcut? shortcut) =>
-        shortcut is null ? null : Hotkey.TryRegister(_messages.Handle, shortcut.Modifiers, shortcut.VirtualKey);
+        shortcut is null ? null : Hotkey.TryRegister(_messages.Handle, shortcut.Modifiers, shortcut.Key);
 
     private void RegisterShortcuts()
     {
@@ -411,7 +412,7 @@ public partial class App : Application
         _panel.GlossaryRequested += () => OpenGlossary(_translation.Resolve(Languages.From), Languages.To);
         _panel.UpdateRequested += () =>
         {
-            _updates.InstallAfterExit();
+            _updates.InstallAfterExit(Autostart.QuietArgument);
             Shutdown();
         };
         _panel.LanguagesChanged += (from, to) =>

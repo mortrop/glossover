@@ -30,7 +30,7 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
       url: isPolish ? `${site}/pl/` : `${site}/`,
       image: `${site}/social-${isPolish ? 'pl' : 'en'}.png`,
       applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Windows 10, Windows 11',
+      operatingSystem: 'Windows 10, Windows 11, Linux',
       downloadUrl: `${repository}/releases/latest`,
       license: `${repository}/blob/main/LICENSE`,
       sameAs: repository,
