@@ -1,0 +1,56 @@
+<controls:FloatingWindow x:Class="Glossover.Linux.App.Live.TextWindow"
+                         xmlns="https://github.com/avaloniaui"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:controls="using:Glossover.Linux.App.Controls"
+                         xmlns:live="using:Glossover.Core.Live"
+                         xmlns:services="using:Glossover.Services"
+                         Focusable="False" MinWidth="328" MinHeight="208">
+  <controls:FloatingWindow.Styles>
+    <!-- Texts that are not on the screen any more -->
+    <Style Selector="StackPanel.past">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </controls:FloatingWindow.Styles>
+
+  <!-- The margin leaves room for the shadow -->
+  <Panel Margin="24">
+    <Border Classes="shadow" />
+    <controls:GlassPanel Padding="16">
+      <DockPanel>
+        <controls:WindowTitle DockPanel.Dock="Top" Text="{x:Static services:Strings.Translation}" Cursor="SizeAll" />
+        <Panel Margin="12,12,0,0">
+          <TextBlock x:Name="EmptyText" Text="{x:Static services:Strings.NoHistory}" Classes="secondary"
+                     HorizontalAlignment="Center" TextWrapping="Wrap" />
+          <ScrollViewer x:Name="Scroll">
+            <ItemsControl x:Name="Lines" Margin="0,0,16,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="live:TranscriptLine">
+                  <StackPanel Margin="0,0,0,16" Classes.past="{Binding !IsCurrent}">
+                    <TextBlock Text="{Binding Translation}" TextWrapping="Wrap"
+                               FontSize="{Binding $parent[ItemsControl].FontSize}"
+                               FlowDirection="{Binding Translation, Converter={x:Static controls:TextDirection.Converter}}" />
+                    <TextBlock Text="{Binding Source}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0"
+                               FlowDirection="{Binding Source, Converter={x:Static controls:TextDirection.Converter}}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </controls:GlassPanel>
+
+    <!-- The corner that changes the size -->
+    <Thumb x:Name="Corner" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+           Cursor="BottomRightCorner" DragDelta="OnResize" DragCompleted="OnResized">
+      <Thumb.Template>
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <Path Data="M 8,18 L 18,8 M 13,18 L 18,13" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.5"
+                  StrokeLineCap="Round" />
+          </Panel>
+        </ControlTemplate>
+      </Thumb.Template>
+    </Thumb>
+  </Panel>
+</controls:FloatingWindow>

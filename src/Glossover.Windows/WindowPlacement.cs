@@ -26,12 +26,13 @@ public static class WindowPlacement
 
     /// <summary>
     /// Keeps the window out of screen captures, so that the app does not read its own
-    /// translations. Returns false when Windows cannot do it.
+    /// translations, or lets them see it again. Returns false when Windows cannot do it.
     /// </summary>
-    public static bool HideFromCapture(nint window)
+    public static bool HideFromCapture(nint window, bool isHidden = true)
     {
+        const uint none = 0;
         const uint excludeFromCapture = 0x11;
-        return SetWindowDisplayAffinity(window, excludeFromCapture);
+        return SetWindowDisplayAffinity(window, isHidden ? excludeFromCapture : none);
     }
 
     private static void AddStyle(nint window, nint style) =>

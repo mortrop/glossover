@@ -1,3 +1,4 @@
+using Glossover.Core.Overlay;
 
 namespace Glossover.Services.Tests;
 
@@ -20,6 +21,8 @@ public sealed class SettingsTests : IDisposable
             AreaShortcut = Shortcut.TryParse("Ctrl+Shift+T"),
             LiveShortcut = null,
             IsAccurate = true,
+            IsLiveInWindow = true,
+            LiveWindow = new WindowPlace(-1200, 80, 400.5, 300),
             HasSeenTutorial = true,
         };
 

@@ -15,6 +15,10 @@
         <Button x:Name="OriginalButton" Classes="bar" Click="OnOriginalClick">
           <controls:IconLabel x:Name="OriginalLabel" Icon="{StaticResource EyeIcon}" Text="{x:Static services:Strings.Original}" />
         </Button>
+        <Button x:Name="WindowButton" Classes="bar" Click="OnWindowClick"
+                ToolTip.Tip="{x:Static services:Strings.InWindowHelp}">
+          <controls:IconLabel x:Name="WindowLabel" Icon="{StaticResource WindowIcon}" Text="{x:Static services:Strings.InWindow}" />
+        </Button>
         <Button x:Name="RememberButton" Classes="bar" IsVisible="False" Click="OnRememberClick">
           <controls:IconLabel x:Name="RememberLabel" />
         </Button>

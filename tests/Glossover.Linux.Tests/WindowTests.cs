@@ -33,6 +33,7 @@ public sealed class WindowTests : IDisposable
     [InlineData("history")]
     [InlineData("online")]
     [InlineData("live")]
+    [InlineData("text")]
     [InlineData("tutorial")]
     public Task Opens(string name) => Run(() =>
     {
@@ -45,6 +46,7 @@ public sealed class WindowTests : IDisposable
             "history" => new HistoryWindow(new TranslationHistory(TimeProvider.System)),
             "online" => new OnlineWindow(new OnlineEngine(TimeProvider.System, _folder)),
             "tutorial" => new TutorialWindow(new Settings(), usesShortcuts: false, "Ready"),
+            "text" => new TextWindow(last: null, new PixelRect(0, 0, 400, 100)),
             _ => new LiveBar(),
         };
         window.Show();

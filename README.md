@@ -36,6 +36,8 @@ also [in Polish](https://mortrop.github.io/glossover/pl/).
   window. The translation takes the colours and the size of the original.
 - **Translate live.** Subtitles, dialogues and menus are translated as they
   change, in a window, on the full screen or in several chosen places at the same time.
+- **Read on another monitor.** Live translations can go to a separate window, with the
+  original below each of them.
 - **Remembers your games.** The translation can start by itself in chosen apps, with
   their own languages and places on the screen.
 - **Write back.** Write a reply in your own language and paste the translation into a

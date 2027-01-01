@@ -35,6 +35,9 @@ public sealed partial class LiveBar : FloatingWindow
     /// <summary>The user has clicked the button that switches between the translation and the original.</summary>
     public event Action? OriginalRequested;
 
+    /// <summary>The user wants to read the translations in a separate window, or over the text again.</summary>
+    public event Action? WindowRequested;
+
     /// <summary>The user wants to translate one more place at the same time.</summary>
     public event Action? AddRequested;
 
@@ -60,6 +63,14 @@ public sealed partial class LiveBar : FloatingWindow
         Dot.Opacity = isOriginal ? 0.4 : 1;
     }
 
+    /// <summary>Tells whether the translations are in a separate window now.</summary>
+    public void ShowInWindow(bool isInWindow)
+    {
+        WindowLabel.Text = isInWindow ? Strings.OverText : Strings.InWindow;
+        ToolTip.SetTip(WindowButton, isInWindow ? Strings.OverTextHelp : Strings.InWindowHelp);
+        OriginalButton.IsVisible = !isInWindow && WindowButton.IsVisible;
+    }
+
     /// <summary>Lets the user remember the translated program.</summary>
     public void ShowApp(string name, bool isRemembered)
     {
@@ -83,6 +94,7 @@ public sealed partial class LiveBar : FloatingWindow
         Status.IsVisible = false;
         Separator.IsVisible = false;
         OriginalButton.IsVisible = false;
+        WindowButton.IsVisible = false;
     }
 
     public void ShowProblem(string text)
@@ -91,6 +103,7 @@ public sealed partial class LiveBar : FloatingWindow
         Dot.Fill = Brushes.Orange;
         Status.Text = text;
         OriginalButton.IsVisible = false;
+        WindowButton.IsVisible = false;
         RememberButton.IsVisible = false;
         AddButton.IsVisible = false;
     }
@@ -111,6 +124,8 @@ public sealed partial class LiveBar : FloatingWindow
             : place;
 
     private void OnOriginalClick(object? sender, RoutedEventArgs e) => OriginalRequested?.Invoke();
+
+    private void OnWindowClick(object? sender, RoutedEventArgs e) => WindowRequested?.Invoke();
 
     private void OnAddClick(object? sender, RoutedEventArgs e) => AddRequested?.Invoke();
 

@@ -51,6 +51,7 @@ public sealed partial class LinuxApp : Application
     private IReadOnlyList<SnapshotWindow> _snapshots = [];
     private bool _isTakingSnapshot;
     private LiveGroup? _live;
+    private TextWindow? _textWindow;
 
     // What was marked last, to translate it again
     private Target? _lastPlace;
@@ -418,8 +419,15 @@ public sealed partial class LinuxApp : Application
             token)))
         {
             Look = _settings.Look,
+            IsInWindow = _settings.IsLiveInWindow,
         };
         ShowLiveShortcuts();
+        live.ShownChanged += () =>
+        {
+            _textWindow?.Update(live.Shown);
+            _textWindow?.BringToFront();
+        };
+        live.WindowRequested += () => ShowLiveInWindow(!_settings.IsLiveInWindow);
         live.Translated += blocks =>
         {
             var added = blocks.ToList();
@@ -441,12 +449,57 @@ public sealed partial class LinuxApp : Application
         {
             _live = null;
             _stoppedApp = _liveApp;
+
+            // The same window stays when another place is added
+            Dispatcher.UIThread.Post(ShowTextWindow);
         };
 
         // The user has chosen a new place in a program that is already remembered
         if (_profiles.Find(_liveApp?.Program) is not null) Remember(places);
         else ShowApp();
         live.Show();
+        ShowTextWindow();
+    }
+
+    private void ShowLiveInWindow(bool isInWindow)
+    {
+        _settings = _settings with { IsLiveInWindow = isInWindow };
+        _settings.Save();
+        if (_live is not null) _live.IsInWindow = isInWindow;
+        ShowTextWindow();
+    }
+
+    // Opens or closes the window with the translations
+    private void ShowTextWindow()
+    {
+        var isNeeded = _live is not null && _settings.IsLiveInWindow;
+        if (isNeeded == _textWindow is not null) return;
+        if (!isNeeded)
+        {
+            var open = _textWindow;
+            _textWindow = null;
+            open?.Close();
+            return;
+        }
+
+        var window = _textWindow = new TextWindow(_settings.LiveWindow, _live!.Places[0].CurrentArea)
+        {
+            Look = _settings.Look,
+        };
+        window.PlaceChanged += changed =>
+        {
+            _settings = _settings with { LiveWindow = changed };
+            _settings.Save();
+        };
+        window.Closing += (_, e) =>
+        {
+            // The user has closed it, and not the app, so the translations go back over the text
+            if (_textWindow != window || e.CloseReason != WindowCloseReason.WindowClosing) return;
+            _textWindow = null;
+            ShowLiveInWindow(false);
+        };
+        window.Show();
+        window.Update(_live.Shown);
     }
 
     private void ShowLiveShortcuts() => _live?.ShowShortcuts(
@@ -698,6 +751,8 @@ public sealed partial class LinuxApp : Application
             From = previous.From,
             To = previous.To,
             HasSeenTutorial = previous.HasSeenTutorial,
+            IsLiveInWindow = previous.IsLiveInWindow,
+            LiveWindow = previous.LiveWindow,
         };
         _settings.Save();
 
@@ -715,6 +770,7 @@ public sealed partial class LinuxApp : Application
         ShowLiveShortcuts();
         _tutorial?.ShowSettings(_settings, ShortcutState);
         if (_live is not null) _live.Look = settings.Look;
+        _textWindow?.Look = settings.Look;
         if (settings.IsAccurate != previous.IsAccurate)
         {
             _translation.IsAccurate = settings.IsAccurate;

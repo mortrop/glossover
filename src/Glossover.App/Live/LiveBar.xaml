@@ -16,6 +16,9 @@
                 <Border x:Name="Separator" Style="{StaticResource BarSeparator}" />
                 <Button x:Name="OriginalButton" Style="{StaticResource BarButton}" Tag="&#xE890;"
                         Content="{x:Static services:Strings.Original}" Click="OnOriginalClick" />
+                <Button x:Name="WindowButton" Style="{StaticResource BarButton}" Tag="&#xE8A7;"
+                        Content="{x:Static services:Strings.InWindow}" ToolTip="{x:Static services:Strings.InWindowHelp}"
+                        Click="OnWindowClick" />
                 <ToggleButton x:Name="RememberButton" Style="{StaticResource BarButton}" Tag="&#xE718;"
                               Content="{x:Static services:Strings.Remember}" Visibility="Collapsed"
                               Click="OnRememberClick" />
