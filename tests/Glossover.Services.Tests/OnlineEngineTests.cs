@@ -24,9 +24,11 @@ public sealed class OnlineEngineTests : IDisposable
 
         engine.Save(Ready with { IsEnabled = false });
         Assert.Null(engine.Create("en", "pl"));
+        Assert.Null(engine.CreateExplainer("en", "pl"));
 
         engine.Save(Ready);
         Assert.NotNull(engine.Create("en", "pl"));
+        Assert.NotNull(engine.CreateExplainer("en", "pl"));
     }
 
     [Fact]

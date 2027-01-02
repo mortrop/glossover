@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -99,6 +100,14 @@ public sealed class WindowTests : IDisposable
 
         Assert.Equal("gate", view.EditorSource.SelectedText);
         Assert.Equal("bramie", view.EditorBox.SelectedText);
+
+        view.Meaning.MoreButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        await SaveAsync(window, "word-more");
+
+        // Another word needs another explanation
+        Assert.StartsWith("Tutaj „gate”", view.Meaning.MoreText.Text);
+        await view.ExplainAsync(Original, Original.IndexOf("guard", StringComparison.Ordinal), 5);
+        Assert.False(view.Meaning.More.IsVisible);
         window.Close();
     });
 
@@ -215,6 +224,11 @@ public sealed class WindowTests : IDisposable
         public Task<WordMeaning?> ExplainAsync(string text, int start, int length, CancellationToken cancellationToken) =>
             Task.FromResult<WordMeaning?>(new WordMeaning(
                 "bramie", Translation.IndexOf("bramie", StringComparison.Ordinal), "brama"));
+
+        public bool CanTellMore => true;
+
+        public Task<string> TellMoreAsync(string text, string part, CancellationToken cancellationToken) =>
+            Task.FromResult($"Tutaj „{part}” to brama miasta. Strażnik przepuszcza przez nią tylko tych, którzy mają list.");
 
         public Task<bool> CanSpeakAsync() => Task.FromResult(true);
 

@@ -302,9 +302,15 @@ public partial class SnapshotView : UserControl
         EditorBox.Text = block.Translation;
         Editor.Visibility = Visibility.Visible;
         Editor.UpdateLayout();
-        PlaceNear(PlaceOf(block), Editor);
+        PlaceEditor();
         EditorBox.Focus();
         EditorBox.SelectAll();
+    }
+
+    // An explanation makes it higher
+    private void PlaceEditor()
+    {
+        if (_edited is { } block) PlaceNear(PlaceOf(block), Editor);
     }
 
     private void CloseEditor()

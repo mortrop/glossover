@@ -1,14 +1,25 @@
 <UserControl x:Class="Glossover.Linux.App.Controls.MeaningLine"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:services="using:Glossover.Services"
-             MinHeight="32">
-  <DockPanel>
-    <Button x:Name="SpeakButton" DockPanel.Dock="Right" Classes="icon" Focusable="False" VerticalAlignment="Center"
-            IsVisible="False" Click="OnSpeakClick" ToolTip.Tip="{x:Static services:Strings.ReadAloud}"
-            AutomationProperties.Name="{x:Static services:Strings.ReadAloud}">
-      <PathIcon Data="{StaticResource SpeakerIcon}" />
-    </Button>
-    <TextBlock x:Name="Line" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
-  </DockPanel>
+             xmlns:controls="using:Glossover.Linux.App.Controls"
+             xmlns:services="using:Glossover.Services">
+  <StackPanel>
+    <DockPanel MinHeight="32">
+      <Button x:Name="SpeakButton" DockPanel.Dock="Right" Classes="icon" Focusable="False" VerticalAlignment="Center"
+              IsVisible="False" Click="OnSpeakClick" ToolTip.Tip="{x:Static services:Strings.ReadAloud}"
+              AutomationProperties.Name="{x:Static services:Strings.ReadAloud}">
+        <PathIcon Data="{StaticResource SpeakerIcon}" />
+      </Button>
+      <Button x:Name="MoreButton" DockPanel.Dock="Right" Classes="icon" Focusable="False" VerticalAlignment="Center"
+              IsVisible="False" Click="OnMoreClick" ToolTip.Tip="{x:Static services:Strings.TellMore}"
+              AutomationProperties.Name="{x:Static services:Strings.TellMore}">
+        <PathIcon Data="{StaticResource QuestionIcon}" />
+      </Button>
+      <TextBlock x:Name="Line" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+    <ScrollViewer x:Name="More" MaxHeight="96" Margin="0,0,0,8" IsVisible="False">
+      <TextBlock x:Name="MoreText" TextWrapping="Wrap" Margin="0,0,16,0"
+                 FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
+    </ScrollViewer>
+  </StackPanel>
 </UserControl>

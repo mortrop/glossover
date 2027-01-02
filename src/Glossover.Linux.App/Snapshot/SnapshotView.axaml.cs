@@ -75,6 +75,7 @@ public sealed partial class SnapshotView : UserControl
             Blur.Shrink(picture, BlurFactor, radius: 3).ToBitmap();
         SizeChanged += (_, _) => UpdateSelection(_selection);
         Toolbar.SizeChanged += (_, _) => PlaceToolbar();
+        Editor.SizeChanged += (_, _) => PlaceEditor();
         LayoutUpdated += (_, _) =>
         {
             AlignBackdrop(HintGlass);
@@ -314,9 +315,15 @@ public sealed partial class SnapshotView : UserControl
         EditorBox.Text = block.Translation;
         Editor.IsVisible = true;
         UpdateLayout();
-        PlaceNear(PlaceOf(block), Editor);
+        PlaceEditor();
         EditorBox.Focus();
         EditorBox.SelectAll();
+    }
+
+    // An explanation makes it higher
+    private void PlaceEditor()
+    {
+        if (_edited is { } block) PlaceNear(PlaceOf(block), Editor);
     }
 
     private void CloseEditor()

@@ -7,12 +7,14 @@ using Glossover.Services;
 
 namespace Glossover.App.Controls;
 
-/// <summary>A line with a word, its meanings and a button that reads it aloud.</summary>
+/// <summary>A line with a word and its meanings, and buttons that read it aloud and explain it.</summary>
 public sealed partial class MeaningLine : UserControl
 {
     private const string Arrow = "  →  ";
 
     private CancellationTokenSource _work = new();
+    private CancellationTokenSource _question = new();
+    private string _text = "";
     private string _original = "";
 
     public MeaningLine() => InitializeComponent();
@@ -36,7 +38,7 @@ public sealed partial class MeaningLine : UserControl
     {
         Stop();
         Show(Strings.ClickWord);
-        await OfferSpeechAsync(text);
+        await OfferHelpAsync(text, text);
     }
 
     /// <summary>Shows what a part of a text means.</summary>
@@ -49,7 +51,7 @@ public sealed partial class MeaningLine : UserControl
         var token = _work.Token;
         var word = text.Substring(start, length);
         Show(word + Arrow);
-        await OfferSpeechAsync(word);
+        await OfferHelpAsync(text, word);
         try
         {
             var meaning = await Help.ExplainAsync(text, start, length, token);
@@ -69,17 +71,21 @@ public sealed partial class MeaningLine : UserControl
         return null;
     }
 
-    /// <summary>Stops reading aloud and looking for a meaning.</summary>
+    /// <summary>Stops reading aloud and looking for answers.</summary>
     public void Stop()
     {
         _work.Cancel();
+        _question.Cancel();
         Help?.Stop();
     }
 
-    // The button reads what the user has chosen last
-    private async Task OfferSpeechAsync(string original)
+    // The buttons are for what the user has chosen last
+    private async Task OfferHelpAsync(string text, string original)
     {
-        _original = original;
+        _question.Cancel();
+        (_text, _original) = (text, original);
+        More.Visibility = Visibility.Collapsed;
+        MoreButton.Visibility = Help is { CanTellMore: true } ? Visibility.Visible : Visibility.Collapsed;
         SpeakButton.Visibility =
             Help is not null && await Help.CanSpeakAsync() ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -91,6 +97,29 @@ public sealed partial class MeaningLine : UserControl
         if (meaning is null) return;
         Line.Inlines.Add(new Run(meaning.InText ?? meaning.Alone) { Foreground = (Brush)FindResource("Text") });
         if (meaning is { InText: not null, Alone: not null }) Line.Inlines.Add(new Run("  ·  " + meaning.Alone));
+    }
+
+    private async void OnMoreClick(object sender, RoutedEventArgs e)
+    {
+        if (Help is null) return;
+        _question.Cancel();
+        _question = new CancellationTokenSource();
+        var token = _question.Token;
+        MoreText.Text = "…";
+        More.Visibility = Visibility.Visible;
+        try
+        {
+            var answer = await Help.TellMoreAsync(_text, _original, token);
+            if (!token.IsCancellationRequested) MoreText.Text = answer;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception exception)
+        {
+            var problem = (exception as TranslationUnavailableException)?.Problem ?? OnlineProblem.BadAnswer;
+            if (!token.IsCancellationRequested) MoreText.Text = Strings.OnlineFails(problem);
+        }
     }
 
     private void OnSpeakClick(object sender, RoutedEventArgs e) => Help?.Speak(_original);

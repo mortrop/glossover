@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using Glossover.Core.Imaging;
@@ -107,10 +108,13 @@ public sealed class WindowTests : IDisposable
         Assert.Contains(meaning.GetVisualDescendants().OfType<TextBlock>(), text => text.Inlines?.Count == 3);
 
         window.UpdateLayout();
-        var button = meaning.GetVisualDescendants().OfType<Button>().Single();
+        var button = meaning.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "SpeakButton");
         window.MouseDown(button.TranslatePoint(new Point(16, 16), window)!.Value, MouseButton.Left);
         window.MouseUp(button.TranslatePoint(new Point(16, 16), window)!.Value, MouseButton.Left);
         Assert.Equal("gate", help.Spoken);
+
+        meaning.MoreButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.UpdateLayout();
         Save(window, "text-word");
 
         window.Close();
@@ -142,6 +146,16 @@ public sealed class WindowTests : IDisposable
 
         Assert.Equal("gate", view.EditorSource.SelectedText);
         Assert.Equal("bramie", view.EditorBox.SelectedText);
+
+        view.Meaning.MoreButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.UpdateLayout();
+        await Task.Delay(200);
+        Save(window, "word-more");
+
+        // Another word needs another explanation
+        Assert.StartsWith("Tutaj „gate”", view.Meaning.MoreText.Text);
+        await view.ExplainAsync(original, original.IndexOf("guard", StringComparison.Ordinal), 5);
+        Assert.False(view.Meaning.More.IsVisible);
         window.Close();
     });
 
@@ -193,6 +207,11 @@ public sealed class WindowTests : IDisposable
             Asked.Add(text.Substring(start, length));
             return Task.FromResult<WordMeaning?>(new WordMeaning("bramie", 5, "brama"));
         }
+
+        public bool CanTellMore => true;
+
+        public Task<string> TellMoreAsync(string text, string part, CancellationToken cancellationToken) =>
+            Task.FromResult($"Tutaj „{part}” to brama miasta. Strażnik przepuszcza przez nią tylko tych, którzy mają list.");
 
         public Task<bool> CanSpeakAsync() => Task.FromResult(true);
 

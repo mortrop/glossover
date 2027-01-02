@@ -54,6 +54,9 @@ public sealed class OnlineEngine : IUsageMeter
         }
     }
 
+    /// <summary>Whether the user has turned it on and entered everything.</summary>
+    public bool IsReady => Settings.IsEnabled && Gap == OnlineGap.None;
+
     /// <summary>Tokens used since the beginning of this month.</summary>
     public long UsedThisMonth
     {
@@ -78,14 +81,14 @@ public sealed class OnlineEngine : IUsageMeter
     /// <param name="from">Language of the texts.</param>
     /// <param name="to">Language of the translation.</param>
     /// <param name="isDialogue">Whether the texts follow each other, like subtitles.</param>
-    public ITranslator? Create(string from, string to, bool isDialogue = false)
-    {
-        if (!Settings.IsEnabled || Gap != OnlineGap.None) return null;
-        var account = Settings.Account;
-        return new OnlineTranslator(
-            _http, new OnlineModel(account.Uri!, account.Model.Trim(), account.ReadKey()), this, from, to,
-            isDialogue ? _clock : null);
-    }
+    public ITranslator? Create(string from, string to, bool isDialogue = false) =>
+        ChooseModel() is { } model ? new OnlineTranslator(_http, model, this, from, to, isDialogue ? _clock : null) : null;
+
+    /// <summary>Returns null when the user has not turned it on or has not entered everything.</summary>
+    /// <param name="from">Language of the texts.</param>
+    /// <param name="to">Language of the explanations.</param>
+    public OnlineExplainer? CreateExplainer(string from, string to) =>
+        ChooseModel() is { } model ? new OnlineExplainer(_http, model, this, from, to) : null;
 
     public void Add(long tokens)
     {
@@ -101,6 +104,13 @@ public sealed class OnlineEngine : IUsageMeter
                 // The number is still right until the app is closed
             }
         }
+    }
+
+    private OnlineModel? ChooseModel()
+    {
+        if (!IsReady) return null;
+        var account = Settings.Account;
+        return new OnlineModel(account.Uri!, account.Model.Trim(), account.ReadKey());
     }
 
     private sealed record Usage(string Month, long Tokens);

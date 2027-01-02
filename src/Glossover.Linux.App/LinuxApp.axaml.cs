@@ -350,7 +350,7 @@ public sealed partial class LinuxApp : Application
                     if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                     return result;
                 },
-                new WordHelp(_translation, _speaker, () => (from, to)));
+                new WordHelp(_translation, _online, _speaker, () => (from, to)));
             snapshot.Chosen += target =>
             {
                 _lastPlace = target;
@@ -522,7 +522,7 @@ public sealed partial class LinuxApp : Application
         var window = _textWindow = new TextWindow(
             _settings.LiveWindow,
             _live!.Places[0].CurrentArea,
-            new WordHelp(_translation, _speaker, () => _liveLanguages))
+            new WordHelp(_translation, _online, _speaker, () => _liveLanguages))
         {
             Look = _settings.Look,
         };

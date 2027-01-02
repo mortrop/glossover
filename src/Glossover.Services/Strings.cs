@@ -119,6 +119,7 @@ public static class Strings
     public static string ClickWord => Get();
     public static string NoMeaning => Get();
     public static string ReadAloud => Get();
+    public static string TellMore => Get();
     public static string Add => Get();
     public static string Import => Get();
     public static string Export => Get();
