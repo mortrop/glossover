@@ -70,9 +70,11 @@
         <Border Classes="shadow" />
         <controls:GlassPanel x:Name="EditorGlass" Padding="8">
           <StackPanel>
-            <TextBlock x:Name="EditorSource" Classes="secondary" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                       MaxHeight="64" Margin="12,8"
-                       FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}" />
+            <TextBox x:Name="EditorSource" Classes="words" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="88" Cursor="Hand"
+                     ClearSelectionOnLostFocus="False"
+                     FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
+                     AutomationProperties.Name="{x:Static services:Strings.Original}" />
+            <TextBlock x:Name="Meaning" Classes="secondary" TextWrapping="Wrap" Margin="12,0,12,12" />
             <DockPanel>
               <Button DockPanel.Dock="Right" Classes="primary" VerticalAlignment="Bottom" Margin="8,0,0,0"
                       Content="{x:Static services:Strings.Save}" Click="OnSaveClick" />

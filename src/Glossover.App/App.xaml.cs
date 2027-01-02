@@ -280,6 +280,7 @@ public partial class App : Application
                 if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                 return result;
             },
+            (text, start, length, token) => _translation.ExplainAsync(text, start, length, from, to, token),
             place)
         {
             Look = _settings.Look,

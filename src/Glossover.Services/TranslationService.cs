@@ -30,6 +30,7 @@ public sealed class TranslationService : IDisposable
     private PaddleTextReader? _reader;
     private readonly GlossaryStore _glossaries;
     private FirefoxTranslator? _engine;
+    private PhraseBook _phrases = new([]);
     private readonly OnlineEngine _online;
     private ITranslator? _translator;
     private FallbackTranslator? _fallback;
@@ -135,6 +136,17 @@ public sealed class TranslationService : IDisposable
             (reader, translator) => new PictureTranslator(reader, translator).Translate(picture, cancellationToken),
             cancellationToken);
 
+    /// <summary>
+    /// Explains a part of a translated text. This is always done on this computer, also when texts are
+    /// translated online, because only the models here can show which words belong together.
+    /// </summary>
+    public async Task<WordMeaning?> ExplainAsync(
+        string text, int start, int length, string from, string to, CancellationToken cancellationToken) =>
+        await RunAsync(
+            from, to,
+            (_, _) => _engine is null ? null : WordMeaning.Find(_engine, _phrases, text, start, length),
+            cancellationToken);
+
     /// <summary>Runs work that needs the models on a background thread, one at a time.</summary>
     public async Task<T> RunAsync<T>(
         string from, string to, Func<ITextReader, ITranslator, T> work, CancellationToken cancellationToken)
@@ -224,7 +236,7 @@ public sealed class TranslationService : IDisposable
     private void Connect(FirefoxTranslator engine)
     {
         var glossary = _glossaries.Load(_loaded.From, _loaded.To);
-        var phrases = PhraseBook.Load(_loaded.From, _loaded.To).With(glossary);
+        var phrases = _phrases = PhraseBook.Load(_loaded.From, _loaded.To).With(glossary);
         CachedTranslator Complete(ITranslator translator) => new(new TermTranslator(translator, glossary), phrases);
 
         var offline = Complete(engine);

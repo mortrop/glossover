@@ -54,6 +54,31 @@ public class TranslationTests
     }
 
     [Fact]
+    public async Task Shows_what_a_word_has_become_in_the_translation()
+    {
+        const string text = "Rock & roll <loud>. The guard at the gate will not let you pass.";
+        using var translator = await FirefoxTranslator.CreateAsync(
+            "en", "pl", TestModels.Store, cancellationToken: Token);
+
+        var part = Assert.Single(translator.TranslatePart(text, text.IndexOf("gate", StringComparison.Ordinal), 4));
+
+        Assert.StartsWith("bram", part.Text);
+        Assert.StartsWith(part.Text, translator.Translate([text], Token)[0][part.Start..]);
+    }
+
+    [Fact]
+    public async Task Shows_it_also_through_English_and_without_spaces()
+    {
+        const string text = "昨夜、塔の明かりが消えました。年老いた船乗りを探してください。";
+        using var translator = await FirefoxTranslator.CreateAsync(
+            "ja", "pl", TestModels.Store, cancellationToken: Token);
+
+        var parts = translator.TranslatePart(text, text.IndexOf("船乗り", StringComparison.Ordinal), 3);
+
+        Assert.Contains(parts, part => part.Text.Contains("żegl") || part.Text.Contains("maryn"));
+    }
+
+    [Fact]
     public async Task Uses_own_terms_inside_sentences()
     {
         using var translator = new TermTranslator(

@@ -1,4 +1,6 @@
+using System.Net;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using BergamotTranslatorSharp;
 using Glossover.Core.Translation;
@@ -7,7 +9,7 @@ using Glossover.Engines.Models;
 namespace Glossover.Engines.Translation;
 
 /// <summary>Offline translation on the processor with the models made for Firefox.</summary>
-public sealed partial class FirefoxTranslator : ITranslator
+public sealed partial class FirefoxTranslator : IPartTranslator
 {
     private readonly Lock _lock = new();
     private readonly BlockingService _service;
@@ -54,7 +56,43 @@ public sealed partial class FirefoxTranslator : ITranslator
         lock (_lock) return [.. _service.Translate(texts)];
     }
 
+    public IReadOnlyList<(int Start, string Text)> TranslatePart(string text, int start, int length)
+    {
+        if (_usesSpaces)
+        {
+            var ends = EndOfSentence.Matches(text).Select(match => match.Index).ToList();
+            length += ends.Count(end => end > start && end < start + length);
+            start += ends.Count(end => end <= start);
+            text = EndOfSentence.Replace(text, " ");
+        }
+
+        // The engine puts a tag around the same words in the translation
+        var marked = $"{Encode(text[..start])}<b>{Encode(text.Substring(start, length))}</b>{Encode(text[(start + length)..])}";
+        string translation;
+        lock (_lock) translation = _service.Translate(marked, html: true);
+
+        var parts = new List<(int, string)>();
+        var plain = new StringBuilder();
+        foreach (var piece in translation.Split("<b>"))
+        {
+            var end = piece.IndexOf("</b>", StringComparison.Ordinal);
+            if (end >= 0)
+            {
+                var part = WebUtility.HtmlDecode(piece[..end]);
+                parts.Add((plain.Length, part));
+                plain.Append(part);
+            }
+
+            plain.Append(WebUtility.HtmlDecode(end < 0 ? piece : piece[(end + "</b>".Length)..]));
+        }
+
+        return parts;
+    }
+
     public void Dispose() => _service.Dispose();
+
+    // The engine reads only these. Others, such as &#243;, would be letters to translate.
+    private static string Encode(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
     // The engine copies what is between two sentences, and Japanese and Chinese have nothing there
     [GeneratedRegex("(?<=[。！？])(?=[^\\s。！？…」』）”’])")]

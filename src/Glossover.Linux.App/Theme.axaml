@@ -177,6 +177,16 @@
     <Setter Property="CaretBrush" Value="{StaticResource Text}" />
     <Setter Property="SelectionBrush" Value="{StaticResource AccentHover}" />
   </Style>
+  <!-- A text where words can be chosen, but not changed -->
+  <Style Selector="TextBox.words">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="12,8" />
+    <Style Selector="^ /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </Style>
   <Style Selector="ComboBox">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="VerticalAlignment" Value="Center" />

@@ -116,6 +116,8 @@ public static class Strings
     public static string NoTerms => Get();
     public static string Save => Get();
     public static string AddedToGlossary => Get();
+    public static string ClickWord => Get();
+    public static string NoMeaning => Get();
     public static string Add => Get();
     public static string Import => Get();
     public static string Export => Get();
