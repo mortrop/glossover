@@ -4,9 +4,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Glossover.App.Controls;
 using Glossover.Core.Imaging;
 using Glossover.Core.Live;
 using Glossover.Core.Overlay;
+using Glossover.Engines.Text;
 using Glossover.Services;
 using Glossover.Windows;
 
@@ -21,6 +23,7 @@ public partial class TextWindow : Window
     private const double LetterSize = 17;
 
     private readonly Transcript _transcript = new(TimeProvider.System);
+    private readonly ExplainPart _explain;
     private readonly WindowPlace? _last;
     private IReadOnlyList<PixelRect> _translated;
 
@@ -30,9 +33,11 @@ public partial class TextWindow : Window
 
     /// <param name="last">Where the user has left the window before.</param>
     /// <param name="translated">The translated place, which should not be covered.</param>
-    public TextWindow(WindowPlace? last, PixelRect translated)
+    /// <param name="explain">Explains a word of an original.</param>
+    public TextWindow(WindowPlace? last, PixelRect translated, ExplainPart explain)
     {
         InitializeComponent();
+        _explain = explain;
         _last = last;
         _translated = [translated];
         Lines.ItemsSource = _transcript.Lines;
@@ -107,6 +112,23 @@ public partial class TextWindow : Window
         if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
             _followsEnd = Scroll.VerticalOffset >= Scroll.ScrollableHeight - 1;
         else if (_followsEnd) Scroll.ScrollToEnd();
+    }
+
+    /// <returns>Null when there is no word at this point.</returns>
+    internal Task? ExplainAsync(TextBlock source, Point point)
+    {
+        if (WordFinder.Find(source.Text, MeaningText.LetterAt(source, point)) is not { } word) return null;
+        Meaning.Visibility = Visibility.Visible;
+        return Meaning.ExplainAsync(_explain, source.Text, word.Start, word.Length);
+    }
+
+    // Any other place, also between the words, moves the window
+    private async void OnSourcePressed(object sender, MouseButtonEventArgs e)
+    {
+        var source = (TextBlock)sender;
+        var explaining = ExplainAsync(source, e.GetPosition(source));
+        e.Handled = explaining is not null;
+        if (explaining is not null) await explaining;
     }
 
     private void OnResize(object sender, DragDeltaEventArgs e)

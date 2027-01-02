@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Glossover.App.Controls;
 using Glossover.Core.Imaging;
 using Glossover.Core.Translation;
 using Glossover.Services;

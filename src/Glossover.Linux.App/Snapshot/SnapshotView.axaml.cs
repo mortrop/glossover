@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -20,10 +19,6 @@ namespace Glossover.Linux.App.Snapshot;
 public delegate Task<IReadOnlyList<TranslatedBlock>> TranslatePicture(
     ImageFrame picture, CancellationToken cancellationToken);
 
-/// <summary>Finds what a part of a translated text means. Null when there is nothing to say.</summary>
-public delegate Task<WordMeaning?> ExplainPart(
-    string text, int start, int length, CancellationToken cancellationToken);
-
 /// <summary>A frozen picture of the screen where the user marks an area and sees it translated.</summary>
 public sealed partial class SnapshotView : UserControl
 {
@@ -41,7 +36,6 @@ public sealed partial class SnapshotView : UserControl
     private readonly bool _isForLive;
 
     private CancellationTokenSource _work = new();
-    private CancellationTokenSource _explaining = new();
     private IReadOnlyList<TranslatedBlock> _result = [];
     private Point? _dragStart;
     private Rect _selection;
@@ -317,7 +311,7 @@ public sealed partial class SnapshotView : UserControl
         OutlineBlock(block);
         EditorSource.Text = block.Source.Text;
         EditorSource.ClearSelection();
-        Meaning.Text = Strings.ClickWord;
+        Meaning.Reset(Strings.ClickWord);
         EditorBox.Text = block.Translation;
         Editor.IsVisible = true;
         UpdateLayout();
@@ -328,7 +322,7 @@ public sealed partial class SnapshotView : UserControl
 
     private void CloseEditor()
     {
-        _explaining.Cancel();
+        Meaning.Reset("");
         _edited = null;
         OutlineBlock(null);
         Editor.IsVisible = false;
@@ -348,51 +342,21 @@ public sealed partial class SnapshotView : UserControl
     private int LetterAt(PointerEventArgs e)
     {
         var presenter = EditorSource.GetVisualDescendants().OfType<TextPresenter>().First();
-        var hit = presenter.TextLayout.HitTestPoint(e.GetPosition(presenter));
-        return hit.IsInside ? hit.CharacterHit.FirstCharacterIndex : -1;
+        return MeaningText.LetterAt(presenter.TextLayout, e.GetPosition(presenter));
     }
 
     private async Task ExplainAsync(string text, int start, int length)
     {
-        _explaining.Cancel();
-        _explaining = new CancellationTokenSource();
-        var token = _explaining.Token;
         (EditorSource.SelectionStart, EditorSource.SelectionEnd) = (start, start + length);
-        try
-        {
-            var meaning = await _explain(text, start, length, token);
-            if (!token.IsCancellationRequested) ShowMeaning(text.Substring(start, length), meaning);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception)
-        {
-            if (!token.IsCancellationRequested) Meaning.Text = Strings.Failed;
-        }
-    }
-
-    private void ShowMeaning(string word, WordMeaning? meaning)
-    {
-        if (meaning is null)
-        {
-            Meaning.Text = Strings.NoMeaning;
-            return;
-        }
-
-        Meaning.Text = null;
-        Meaning.Inlines!.Clear();
-        Meaning.Inlines.Add(new Run(word + "  →  "));
-        Meaning.Inlines.Add(new Run(meaning.InText ?? meaning.Alone) { Foreground = EditorBox.Foreground });
-        if (meaning is { InText: not null, Alone: not null }) Meaning.Inlines.Add(new Run("  ·  " + meaning.Alone));
+        if (await Meaning.ExplainAsync(_explain, text, start, length) is not { } meaning) return;
 
         // The same words in the translation, ready to be replaced. The user may have changed it already.
         var translation = EditorBox.Text ?? "";
-        var isThere = meaning is { InText: not null, Place: >= 0 }
-            && string.CompareOrdinal(translation, meaning.Place, meaning.InText, 0, meaning.InText.Length) == 0;
+        var found = meaning.InText ?? "";
+        var isThere = meaning.Place >= 0 && string.CompareOrdinal(translation, meaning.Place, found, 0, found.Length) == 0;
         EditorBox.Focus();
         EditorBox.SelectionStart = isThere ? meaning.Place : translation.Length;
-        EditorBox.SelectionEnd = EditorBox.SelectionStart + (isThere ? meaning.InText!.Length : 0);
+        EditorBox.SelectionEnd = EditorBox.SelectionStart + (isThere ? found.Length : 0);
     }
 
     private void SaveCorrection()

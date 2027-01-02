@@ -18,6 +18,8 @@
     <controls:GlassPanel Padding="16">
       <DockPanel>
         <controls:WindowTitle DockPanel.Dock="Top" Text="{x:Static services:Strings.Translation}" Cursor="SizeAll" />
+        <controls:MeaningText x:Name="Meaning" DockPanel.Dock="Bottom" Classes="secondary" Accent="{StaticResource Text}"
+                              TextWrapping="Wrap" Margin="12,12,16,0" IsVisible="False" />
         <Panel Margin="12,12,0,0">
           <TextBlock x:Name="EmptyText" Text="{x:Static services:Strings.NoHistory}" Classes="secondary"
                      HorizontalAlignment="Center" TextWrapping="Wrap" />
@@ -30,6 +32,7 @@
                                FontSize="{Binding $parent[ItemsControl].FontSize}"
                                FlowDirection="{Binding Translation, Converter={x:Static controls:TextDirection.Converter}}" />
                     <TextBlock Text="{Binding Source}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Cursor="Hand" PointerPressed="OnSourcePressed"
                                FlowDirection="{Binding Source, Converter={x:Static controls:TextDirection.Converter}}" />
                   </StackPanel>
                 </DataTemplate>
