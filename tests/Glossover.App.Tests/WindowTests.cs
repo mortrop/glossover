@@ -92,6 +92,8 @@ public sealed class WindowTests : IDisposable
         await view.SelectAsync(new Target(new PixelRect(100, 40, 600, 120)));
         view.OpenEditor(CreateBlock());
 
+        // The user has clicked it
+        view.EditorSource.Focus();
         await view.ExplainAsync(Original, Original.IndexOf("gate", StringComparison.Ordinal), 4);
         await SaveAsync(window, "word");
 
