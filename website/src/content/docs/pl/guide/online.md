@@ -30,6 +30,15 @@ tekstami: Google może na przykład używać tych z darmowego planu do ulepszani
 
 Adres musi zaczynać się od `https`. Tylko programy na tym komputerze mogą używać `http`.
 
+## Wyjaśnij idiom albo żart
+
+Gdy tłumaczenie online jest włączone, obok
+[znaczenia słowa](/glossover/pl/guide/translate/#sprawdź-co-znaczy-słowo) widać znak zapytania. Kliknij
+go, a model wyjaśni w Twoim języku, co wybrane słowa znaczą w tym tekście. Przeciągnij przez cały idiom,
+żeby zapytać o niego w całości. Jeśli nie wybierzesz żadnego słowa, model wyjaśni cały tekst.
+
+Wysyłany jest tylko ten tekst i tylko po kliknięciu. Model może się mylić, zwłaszcza mały.
+
 ## Koszt
 
 Usługa pobiera opłaty z Twojego konta. Okno pokazuje, ile tokenów poszło w tym miesiącu,
