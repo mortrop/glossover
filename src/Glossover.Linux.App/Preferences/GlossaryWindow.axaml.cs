@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -107,9 +106,6 @@ public sealed partial class GlossaryWindow : GlassWindow
             SuggestedFileName = $"glossover-{From}-{To}.csv",
         });
         if (file?.TryGetLocalPath() is not { } path) return;
-
-        // Spreadsheets expect the separator of the system
-        var separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator is ";" ? ';' : ',';
-        TryWithFile(() => GlossaryStore.Write(path, _glossary, separator));
+        TryWithFile(() => GlossaryStore.Write(path, _glossary, HistoryFile.SystemSeparator));
     }
 }

@@ -78,6 +78,8 @@
   "Import": "Importuj",
   "Export": "Eksportuj",
   "FileFailed": "Nie udało się otworzyć lub zapisać pliku",
+  "ExportHelp": "Zapisz jako tabelę albo karty do Anki",
+  "Exported": "Zapisano: {0}",
   "History": "Historia",
   "HistoryHelp": "Znika po zamknięciu programu. Nic nie trafia na dysk.",
   "NoHistory": "Tu pojawią się Twoje tłumaczenia",

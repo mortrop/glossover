@@ -78,6 +78,8 @@
   "Import": "匯入",
   "Export": "匯出",
   "FileFailed": "無法開啟或儲存檔案",
+  "ExportHelp": "儲存為表格或 Anki 卡片",
+  "Exported": "已儲存：{0}",
   "History": "歷史記錄",
   "HistoryHelp": "結束應用程式後即消失。不會儲存到磁碟。",
   "NoHistory": "你的翻譯會顯示在這裡",

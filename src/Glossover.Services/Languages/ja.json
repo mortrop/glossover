@@ -78,6 +78,8 @@
   "Import": "インポート",
   "Export": "エクスポート",
   "FileFailed": "ファイルを開けないか、保存できませんでした",
+  "ExportHelp": "表または Anki のカードとして保存",
+  "Exported": "保存しました：{0}",
   "History": "履歴",
   "HistoryHelp": "アプリを終了すると消えます。ディスクには保存されません。",
   "NoHistory": "翻訳はここに表示されます",

@@ -45,7 +45,7 @@ public sealed class Glossary
     {
         var text = new StringBuilder();
         foreach (var (source, target) in Terms.Prepend(Header))
-            text.Append(Quote(source, separator)).Append(separator).Append(Quote(target, separator)).Append("\r\n");
+            text.AppendRow(separator, source, target);
         return text.ToString();
     }
 
@@ -57,9 +57,6 @@ public sealed class Glossary
     // Text from the screen has single spaces only
     private static string Clean(string text) =>
         string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
-    private static string Quote(string text, char separator) =>
-        text.Contains(separator) || text.Contains('"') ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
 
     private static IEnumerable<List<string>> ReadRows(string csv, char separator)
     {
