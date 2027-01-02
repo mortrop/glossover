@@ -21,9 +21,7 @@
                     <TextBlock Text="{x:Static services:Strings.Translation}" Style="{StaticResource Label}"
                                FontSize="17" FontWeight="SemiBold" Margin="12,0" />
                 </DockPanel>
-                <controls:MeaningText x:Name="Meaning" DockPanel.Dock="Bottom" Style="{StaticResource SecondaryLabel}"
-                                      Accent="{StaticResource Text}" TextWrapping="Wrap" Margin="12,12,16,0"
-                                      Visibility="Collapsed" />
+                <controls:MeaningLine x:Name="Meaning" DockPanel.Dock="Bottom" Margin="12,8,16,0" Visibility="Collapsed" />
                 <Grid Margin="12,12,0,0">
                     <TextBlock x:Name="EmptyText" Text="{x:Static services:Strings.NoHistory}" TextWrapping="Wrap"
                                Style="{StaticResource SecondaryLabel}" HorizontalAlignment="Center" />

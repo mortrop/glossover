@@ -18,7 +18,7 @@ public sealed class SnapshotWindow : Window
     private readonly IReadOnlyList<Target> _windows;
     private readonly bool _isForLive;
     private readonly TranslatePicture _translate;
-    private readonly ExplainPart _explain;
+    private readonly IWordHelp _help;
     private readonly Target? _place;
 
     /// <param name="monitor">The monitor to cover.</param>
@@ -27,7 +27,7 @@ public sealed class SnapshotWindow : Window
     /// <param name="windows">Windows to choose with one click.</param>
     /// <param name="isForLive">Only choose what to translate live.</param>
     /// <param name="translate">Translates the marked area.</param>
-    /// <param name="explain">Explains a word of a translated text.</param>
+    /// <param name="help">Helps with the words of a translated text.</param>
     /// <param name="place">Translated at once, without waiting for the user. In screen coordinates.</param>
     public SnapshotWindow(
         PixelRect monitor,
@@ -36,7 +36,7 @@ public sealed class SnapshotWindow : Window
         IReadOnlyList<DesktopWindow> windows,
         bool isForLive,
         TranslatePicture translate,
-        ExplainPart explain,
+        IWordHelp help,
         Target? place = null)
     {
         _monitor = monitor;
@@ -44,7 +44,7 @@ public sealed class SnapshotWindow : Window
         _languages = languages;
         _isForLive = isForLive;
         _translate = translate;
-        _explain = explain;
+        _help = help;
         _place = place;
         _windows = [.. windows
             .Select(window => ToPicture(new Target(window.Bounds, window)))
@@ -80,7 +80,7 @@ public sealed class SnapshotWindow : Window
         // Moving to another monitor can change the scale, so the view is made afterwards
         WindowPlacement.MoveTopmost(Handle, _monitor);
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var view = new SnapshotView(_picture, scale, _languages, _windows, _isForLive, _translate, _explain)
+        var view = new SnapshotView(_picture, scale, _languages, _windows, _isForLive, _translate, _help)
         {
             Focusable = true,
             FocusVisualStyle = null,

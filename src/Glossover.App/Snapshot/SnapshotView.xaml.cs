@@ -27,7 +27,6 @@ public partial class SnapshotView : UserControl
 
     private readonly ImageFrame _picture;
     private readonly TranslatePicture _translate;
-    private readonly ExplainPart _explain;
     private readonly double _scale;
     private readonly string _languages;
     private readonly IReadOnlyList<Target> _windows;
@@ -48,7 +47,7 @@ public partial class SnapshotView : UserControl
     /// <param name="windows">Windows to choose with one click, from the top one. Relative to the picture.</param>
     /// <param name="isForLive">Only choose what to translate live, without showing a result here.</param>
     /// <param name="translate">Translates the marked area.</param>
-    /// <param name="explain">Explains a word of a translated text.</param>
+    /// <param name="help">Helps with the words of a translated text.</param>
     public SnapshotView(
         ImageFrame picture,
         double scale,
@@ -56,7 +55,7 @@ public partial class SnapshotView : UserControl
         IReadOnlyList<Target> windows,
         bool isForLive,
         TranslatePicture translate,
-        ExplainPart explain)
+        IWordHelp help)
     {
         InitializeComponent();
         _picture = picture;
@@ -65,7 +64,7 @@ public partial class SnapshotView : UserControl
         _windows = windows;
         _isForLive = isForLive;
         _translate = translate;
-        _explain = explain;
+        Meaning.Help = help;
 
         HintText.Text = isForLive ? Strings.LiveHint : Strings.SelectHint;
         Picture.Source = picture.ToBitmap();
@@ -299,7 +298,7 @@ public partial class SnapshotView : UserControl
         _edited = block;
         OutlineBlock(block);
         EditorSource.Text = block.Source.Text;
-        Meaning.Reset(Strings.ClickWord);
+        _ = Meaning.StartAsync(block.Source.Text);
         EditorBox.Text = block.Translation;
         Editor.Visibility = Visibility.Visible;
         Editor.UpdateLayout();
@@ -310,7 +309,7 @@ public partial class SnapshotView : UserControl
 
     private void CloseEditor()
     {
-        Meaning.Reset("");
+        Meaning.Stop();
         _edited = null;
         OutlineBlock(null);
         Editor.Visibility = Visibility.Hidden;
@@ -330,7 +329,7 @@ public partial class SnapshotView : UserControl
     internal async Task ExplainAsync(string text, int start, int length)
     {
         EditorSource.Select(start, length);
-        if (await Meaning.ExplainAsync(_explain, text, start, length) is not { } meaning) return;
+        if (await Meaning.ExplainAsync(text, start, length) is not { } meaning) return;
 
         // The same words in the translation, ready to be replaced. The user may have changed it already.
         var translation = EditorBox.Text;

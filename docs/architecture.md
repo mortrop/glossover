@@ -23,6 +23,9 @@ would need its own. The model puts a tag around the same words in the translatio
 which also shows the meaning that fits the sentence. ICU, a part of both systems,
 finds words in languages without spaces.
 
+The original is read aloud by the voices of the system: SAPI on Windows and Speech
+Dispatcher on Linux. Good voices of our own would add tens of megabytes for every language.
+
 ## Live mode
 
 ```mermaid
@@ -78,9 +81,9 @@ fractions of the window, so it survives a change of resolution.
 | `Glossover.Core` | Pipeline, text blocks, phrase book, cache, colours and font sizes. No system APIs. |
 | `Glossover.Engines` | OCR and translation engines, model downloads |
 | `Glossover.Services` | Settings, languages of the app, glossaries, remembered apps and updates, the same on both systems |
-| `Glossover.Windows` | Screen capture, hotkeys, window placement |
+| `Glossover.Windows` | Screen capture, hotkeys, window placement, voices |
 | `Glossover.App` | WPF tray app, selection, overlay and settings |
-| `Glossover.Linux` | Capture on each kind of desktop, X11 windows, shortcuts of the desktop, commands from outside |
+| `Glossover.Linux` | Capture on each kind of desktop, X11 windows, shortcuts of the desktop, voices, commands from outside |
 | `Glossover.Linux.App` | The same app for Linux, made with Avalonia |
 | `Glossover.Linux.Launcher` | The small program that starts first and passes commands on |
 

@@ -43,6 +43,16 @@ dodać do [słownika](/glossover/pl/guide/glossary/). Można też użyć modelu 
 Zaznacz mniejsze miejsce i wyłącz **Dokładniejszy odczyt**. Tekst jest tłumaczony dopiero, gdy
 przestaje się zmieniać, więc dialogi pisane litera po literze pojawiają się, gdy są całe.
 
+## Nie ma przycisku z głośnikiem
+
+System nie ma głosu dla języka oryginału. Dodaj go i uruchom Glossover ponownie.
+
+- **Windows:** w ustawieniach systemu otwórz **Czas i język**, a potem **Mowa**, i kliknij
+  **Dodaj głosy**.
+- **Linux:** zainstaluj `speech-dispatcher` i jego moduł eSpeak NG. W wielu środowiskach oba już są.
+  eSpeak zbyt słabo czyta japoński i hebrajski, więc dla nich przycisku nie widać. Do japońskiego dodaj
+  moduł Open JTalk.
+
 ## „Brak połączenia”
 
 Nie udało się pobrać modeli dla nowej pary języków. Wcześniej pobrane języki nadal działają.

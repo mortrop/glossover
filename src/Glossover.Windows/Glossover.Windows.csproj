@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Glossover.Core\Glossover.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Glossover.App.Tests" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,14 @@
+<UserControl x:Class="Glossover.Linux.App.Controls.MeaningLine"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="using:Glossover.Services"
+             MinHeight="32">
+  <DockPanel>
+    <Button x:Name="SpeakButton" DockPanel.Dock="Right" Classes="icon" Focusable="False" VerticalAlignment="Center"
+            IsVisible="False" Click="OnSpeakClick" ToolTip.Tip="{x:Static services:Strings.ReadAloud}"
+            AutomationProperties.Name="{x:Static services:Strings.ReadAloud}">
+      <PathIcon Data="{StaticResource SpeakerIcon}" />
+    </Button>
+    <TextBlock x:Name="Line" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+  </DockPanel>
+</UserControl>
