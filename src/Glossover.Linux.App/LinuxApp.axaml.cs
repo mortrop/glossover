@@ -348,7 +348,8 @@ public sealed partial class LinuxApp : Application
                     Remember(result);
                     if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                     return result;
-                });
+                },
+                (text, start, length, token) => _translation.ExplainAsync(text, start, length, from, to, token));
             snapshot.Chosen += target =>
             {
                 _lastPlace = target;

@@ -25,6 +25,7 @@ public sealed class SnapshotWindow : OverlayWindow
     /// <param name="isForLive">Only choose what to translate live.</param>
     /// <param name="look">How the translations look.</param>
     /// <param name="translate">Translates the marked area.</param>
+    /// <param name="explain">Explains a word of a translated text.</param>
     public SnapshotWindow(
         IDesktop desktop,
         PixelRect monitor,
@@ -33,7 +34,8 @@ public sealed class SnapshotWindow : OverlayWindow
         IReadOnlyList<IAppWindow> windows,
         bool isForLive,
         TextLook look,
-        TranslatePicture translate)
+        TranslatePicture translate,
+        ExplainPart explain)
     {
         _desktop = desktop;
         _monitor = monitor;
@@ -44,7 +46,7 @@ public sealed class SnapshotWindow : OverlayWindow
         var targets = windows
             .Select(window => ToPicture(new Target(window.Bounds, window)))
             .Where(target => !target.Area.IsEmpty);
-        Content = _view = new SnapshotView(picture, Scale, languages, [.. targets], isForLive, translate) { Look = look };
+        Content = _view = new SnapshotView(picture, Scale, languages, [.. targets], isForLive, translate, explain) { Look = look };
         _view.CloseRequested += Close;
         _view.Corrected += term => Corrected?.Invoke(term);
         _view.LiveRequested += target =>

@@ -74,6 +74,8 @@
   "NoTerms": "아직 항목이 없습니다",
   "Save": "저장",
   "AddedToGlossary": "용어집에 추가됨",
+  "ClickWord": "단어를 클릭하면 뜻이 표시됩니다",
+  "NoMeaning": "뜻을 찾을 수 없음",
   "Add": "추가",
   "Import": "가져오기",
   "Export": "내보내기",

@@ -74,6 +74,8 @@
   "NoTerms": "Aún no hay entradas",
   "Save": "Guardar",
   "AddedToGlossary": "Añadido al glosario",
+  "ClickWord": "Haz clic en una palabra para ver su significado",
+  "NoMeaning": "No se encontró el significado",
   "Add": "Añadir",
   "Import": "Importar",
   "Export": "Exportar",

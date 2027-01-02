@@ -74,6 +74,8 @@
   "NoTerms": "Henüz girdi yok",
   "Save": "Kaydet",
   "AddedToGlossary": "Sözlüğe eklendi",
+  "ClickWord": "Anlamını görmek için bir sözcüğe tıklayın",
+  "NoMeaning": "Anlam bulunamadı",
   "Add": "Ekle",
   "Import": "İçe aktar",
   "Export": "Dışa aktar",

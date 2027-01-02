@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -9,12 +10,17 @@ using Glossover.App.Controls;
 using Glossover.Core.Imaging;
 using Glossover.Core.Overlay;
 using Glossover.Core.Translation;
+using Glossover.Engines.Text;
 using Glossover.Services;
 
 namespace Glossover.App.Snapshot;
 
 public delegate Task<IReadOnlyList<TranslatedBlock>> TranslatePicture(
     ImageFrame picture, CancellationToken cancellationToken);
+
+/// <summary>Finds what a part of a translated text means. Null when there is nothing to say.</summary>
+public delegate Task<WordMeaning?> ExplainPart(
+    string text, int start, int length, CancellationToken cancellationToken);
 
 /// <summary>A frozen picture of the screen where the user marks an area and sees it translated.</summary>
 public partial class SnapshotView : UserControl
@@ -26,12 +32,14 @@ public partial class SnapshotView : UserControl
 
     private readonly ImageFrame _picture;
     private readonly TranslatePicture _translate;
+    private readonly ExplainPart _explain;
     private readonly double _scale;
     private readonly string _languages;
     private readonly IReadOnlyList<Target> _windows;
     private readonly bool _isForLive;
 
     private CancellationTokenSource _work = new();
+    private CancellationTokenSource _explaining = new();
     private IReadOnlyList<TranslatedBlock> _result = [];
     private Point? _dragStart;
     private Rect _selection;
@@ -46,13 +54,15 @@ public partial class SnapshotView : UserControl
     /// <param name="windows">Windows to choose with one click, from the top one. Relative to the picture.</param>
     /// <param name="isForLive">Only choose what to translate live, without showing a result here.</param>
     /// <param name="translate">Translates the marked area.</param>
+    /// <param name="explain">Explains a word of a translated text.</param>
     public SnapshotView(
         ImageFrame picture,
         double scale,
         string languages,
         IReadOnlyList<Target> windows,
         bool isForLive,
-        TranslatePicture translate)
+        TranslatePicture translate,
+        ExplainPart explain)
     {
         InitializeComponent();
         _picture = picture;
@@ -61,11 +71,13 @@ public partial class SnapshotView : UserControl
         _windows = windows;
         _isForLive = isForLive;
         _translate = translate;
+        _explain = explain;
 
         HintText.Text = isForLive ? Strings.LiveHint : Strings.SelectHint;
         Picture.Source = picture.ToBitmap();
         HintGlass.Backdrop = ToolbarGlass.Backdrop = EditorGlass.Backdrop =
             Blur.Shrink(picture, BlurFactor, radius: 3).ToBitmap();
+        EditorSource.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnSourceReleased), handledEventsToo: true);
         SizeChanged += (_, _) => UpdateSelection(_selection);
         LayoutUpdated += (_, _) =>
         {
@@ -293,6 +305,7 @@ public partial class SnapshotView : UserControl
         _edited = block;
         OutlineBlock(block);
         EditorSource.Text = block.Source.Text;
+        Meaning.Text = Strings.ClickWord;
         EditorBox.Text = block.Translation;
         Editor.Visibility = Visibility.Visible;
         Editor.UpdateLayout();
@@ -303,10 +316,62 @@ public partial class SnapshotView : UserControl
 
     private void CloseEditor()
     {
+        _explaining.Cancel();
         _edited = null;
         OutlineBlock(null);
         Editor.Visibility = Visibility.Hidden;
         Focus();
+    }
+
+    // A click chooses a word, and dragging chooses a few
+    private async void OnSourceReleased(object sender, MouseButtonEventArgs e)
+    {
+        var text = EditorSource.Text;
+        var words = EditorSource.SelectionLength > 0
+            ? WordFinder.FindAll(text, EditorSource.SelectionStart, EditorSource.SelectionLength)
+            : WordFinder.Find(text, EditorSource.GetCharacterIndexFromPoint(e.GetPosition(EditorSource), snapToText: false));
+        if (words is { } found) await ExplainAsync(text, found.Start, found.Length);
+    }
+
+    private async Task ExplainAsync(string text, int start, int length)
+    {
+        _explaining.Cancel();
+        _explaining = new CancellationTokenSource();
+        var token = _explaining.Token;
+        EditorSource.Select(start, length);
+        try
+        {
+            var meaning = await _explain(text, start, length, token);
+            if (!token.IsCancellationRequested) ShowMeaning(text.Substring(start, length), meaning);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception)
+        {
+            if (!token.IsCancellationRequested) Meaning.Text = Strings.Failed;
+        }
+    }
+
+    private void ShowMeaning(string word, WordMeaning? meaning)
+    {
+        if (meaning is null)
+        {
+            Meaning.Text = Strings.NoMeaning;
+            return;
+        }
+
+        Meaning.Inlines.Clear();
+        Meaning.Inlines.Add(new Run(word + "  →  "));
+        Meaning.Inlines.Add(new Run(meaning.InText ?? meaning.Alone) { Foreground = EditorBox.Foreground });
+        if (meaning is { InText: not null, Alone: not null }) Meaning.Inlines.Add(new Run("  ·  " + meaning.Alone));
+
+        // The same words in the translation, ready to be replaced. The user may have changed it already.
+        var translation = EditorBox.Text;
+        var isThere = meaning is { InText: not null, Place: >= 0 }
+            && string.CompareOrdinal(translation, meaning.Place, meaning.InText, 0, meaning.InText.Length) == 0;
+        EditorBox.Focus();
+        EditorBox.Select(isThere ? meaning.Place : translation.Length, isThere ? meaning.InText!.Length : 0);
     }
 
     private void SaveCorrection()

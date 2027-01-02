@@ -60,7 +60,7 @@ public sealed class CachedTranslator(ITranslator engine, PhraseBook phrases, int
 
     // Models trained on normal sentences handle capitals badly, so "NEW GAME" is sent
     // as "New game". One word may be an abbreviation and stays as it is.
-    private static string PrepareCase(string text) =>
+    internal static string PrepareCase(string text) =>
         IsUpperCase(text) && text.Contains(' ')
             ? text[..1] + text[1..].ToLowerInvariant()
             : text;

@@ -74,6 +74,8 @@
   "NoTerms": "还没有条目",
   "Save": "保存",
   "AddedToGlossary": "已添加到术语表",
+  "ClickWord": "点击单词查看含义",
+  "NoMeaning": "未找到含义",
   "Add": "添加",
   "Import": "导入",
   "Export": "导出",

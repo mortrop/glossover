@@ -74,6 +74,8 @@
   "NoTerms": "まだ項目がありません",
   "Save": "保存",
   "AddedToGlossary": "用語集に追加しました",
+  "ClickWord": "単語をクリックすると意味が表示されます",
+  "NoMeaning": "意味が見つかりません",
   "Add": "追加",
   "Import": "インポート",
   "Export": "エクスポート",
