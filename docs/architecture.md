@@ -17,6 +17,12 @@ text cannot change or disappear while the user is selecting, and the app never
 captures its own window. Models are loaded when the key is pressed, so they are
 usually ready before the selection is, and freed after two idle minutes.
 
+The meaning of a word comes from the translation model, not from a dictionary. The
+free dictionaries have few words and no inflected forms, and each pair of languages
+would need its own. The model puts a tag around the same words in the translation,
+which also shows the meaning that fits the sentence. ICU, a part of both systems,
+finds words in languages without spaces.
+
 ## Live mode
 
 ```mermaid
