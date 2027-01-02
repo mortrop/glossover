@@ -65,7 +65,8 @@
                         <TextBlock x:Name="ShortcutMessage" Text="{x:Static services:Strings.ShortcutHelp}"
                                    Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap" MinHeight="32" Margin="12,8,12,0" />
 
-                        <TextBlock Text="{x:Static services:Strings.Gamepad}" Style="{StaticResource GroupTitle}" />
+                        <TextBlock Text="{x:Static services:Strings.Gamepad}" Style="{StaticResource GroupTitle}"
+                                   Margin="12,8,12,8" />
                         <Border Style="{StaticResource Group}">
                             <DockPanel Style="{StaticResource Row}">
                                 <ComboBox x:Name="GamepadList" DockPanel.Dock="Right" Width="192"
@@ -77,8 +78,7 @@
                         <TextBlock Text="{x:Static services:Strings.GamepadHelp}" Style="{StaticResource SecondaryLabel}"
                                    TextWrapping="Wrap" Margin="12,8,12,0" />
 
-                        <TextBlock Text="{x:Static services:Strings.Reading}" Style="{StaticResource GroupTitle}"
-                                   Margin="12,8,12,8" />
+                        <TextBlock Text="{x:Static services:Strings.Reading}" Style="{StaticResource GroupTitle}" />
                         <Border Style="{StaticResource Group}">
                             <DockPanel Style="{StaticResource Row}">
                                 <CheckBox x:Name="AccurateSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
