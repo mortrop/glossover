@@ -3,9 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
-using Glossover.Core.Translation
-;
+using Avalonia.VisualTree;
+using Glossover.Core.Overlay;
+using Glossover.Core.Text;
+using Glossover.Core.Translation;
 using Glossover.Linux.App;
+using Glossover.Linux.App.Controls;
 using Glossover.Linux.App.Live;
 using Glossover.Linux.App.Preferences;
 using Glossover.Linux.App.Snapshot;
@@ -14,6 +17,7 @@ using Glossover.Linux.App.Tutorial;
 using Glossover.Linux.Shortcuts;
 using Glossover.Services;
 using PixelRect = Glossover.Core.Imaging.PixelRect;
+using TextBlock = Avalonia.Controls.TextBlock;
 
 namespace Glossover.Linux.Tests;
 
@@ -46,7 +50,7 @@ public sealed class WindowTests : IDisposable
             "history" => new HistoryWindow(new TranslationHistory(TimeProvider.System)),
             "online" => new OnlineWindow(new OnlineEngine(TimeProvider.System, _folder)),
             "tutorial" => new TutorialWindow(new Settings(), usesShortcuts: false, "Ready"),
-            "text" => new TextWindow(last: null, new PixelRect(0, 0, 400, 100)),
+            "text" => new TextWindow(last: null, new PixelRect(0, 0, 400, 100), NoMeaning),
             _ => new LiveBar(),
         };
         window.Show();
@@ -73,6 +77,36 @@ public sealed class WindowTests : IDisposable
     });
 
     [Fact]
+    public Task A_click_on_a_word_in_the_separate_window_explains_it() => Run(() =>
+    {
+        var asked = new List<string>();
+        var window = new TextWindow(last: null, new PixelRect(0, 0, 400, 100), (text, start, length, _) =>
+        {
+            asked.Add(text.Substring(start, length));
+            return Task.FromResult<WordMeaning?>(new WordMeaning("bramie", 0, "brama"));
+        });
+        var place = new PixelRect(0, 0, 200, 20);
+        var original = LineGrouper.Group([new TextLine("The guard at the gate", place)]).Single();
+        window.Show();
+        window.Update([new TranslatedBlock(original, "Strażnik przy bramie", place, 14, default, IsPlain: false)]);
+        window.UpdateLayout();
+        var source = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == original.Text);
+        var start = window.Position;
+
+        foreach (var letter in new[] { 17, 20 })
+        {
+            var bounds = source.TextLayout.HitTestTextPosition(letter);
+            window.MouseDown(source.TranslatePoint(bounds.Center, window)!.Value, MouseButton.Left);
+            window.MouseUp(source.TranslatePoint(bounds.Center, window)!.Value, MouseButton.Left);
+        }
+
+        Assert.Equal(["gate", "gate"], asked);
+        Assert.Equal(start, window.Position);
+        Assert.Contains(window.GetVisualDescendants().OfType<MeaningText>(), text => text is { IsVisible: true, Inlines.Count: 3 });
+        window.Close();
+    });
+
+    [Fact]
     public Task A_pinned_translation_goes_where_the_user_drags_it() => Run(() =>
     {
         var picture = new WriteableBitmap(new PixelSize(200, 100), new Vector(96, 96));
@@ -90,6 +124,9 @@ public sealed class WindowTests : IDisposable
         Assert.Equal(1, window.Opacity);
         window.Close();
     });
+
+    private static Task<WordMeaning?> NoMeaning(string text, int start, int length, CancellationToken token) =>
+        Task.FromResult<WordMeaning?>(null);
 
     private static Task Run(Action test) => Session.Dispatch(test, TestContext.Current.CancellationToken);
 

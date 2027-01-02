@@ -518,7 +518,11 @@ public sealed partial class LinuxApp : Application
             return;
         }
 
-        var window = _textWindow = new TextWindow(_settings.LiveWindow, _live!.Places[0].CurrentArea)
+        var window = _textWindow = new TextWindow(
+            _settings.LiveWindow,
+            _live!.Places[0].CurrentArea,
+            (text, start, length, token) => _translation.ExplainAsync(
+                text, start, length, _liveLanguages.From, _liveLanguages.To, token))
         {
             Look = _settings.Look,
         };

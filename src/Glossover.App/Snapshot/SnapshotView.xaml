@@ -60,8 +60,8 @@
                         <TextBox x:Name="EditorSource" Style="{StaticResource WordsBox}" MaxHeight="88"
                                  FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
                                  AutomationProperties.Name="{x:Static services:Strings.Original}" />
-                        <TextBlock x:Name="Meaning" Style="{StaticResource SecondaryLabel}" TextWrapping="Wrap"
-                                   Margin="12,0,12,12" />
+                        <controls:MeaningText x:Name="Meaning" Style="{StaticResource SecondaryLabel}"
+                                              Accent="{StaticResource Text}" TextWrapping="Wrap" Margin="12,0,12,12" />
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="32"
                                     VerticalAlignment="Bottom" Margin="8,0,0,0"

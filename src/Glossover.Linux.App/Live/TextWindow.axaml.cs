@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Glossover.Core.Live;
 using Glossover.Core.Overlay;
+using Glossover.Engines.Text;
 using Glossover.Linux.App.Controls;
 using Glossover.Services;
 
@@ -17,15 +18,18 @@ public sealed partial class TextWindow : FloatingWindow
     private const double LetterSize = 17;
 
     private readonly Transcript _transcript = new(TimeProvider.System);
+    private readonly ExplainPart _explain;
 
     // Unless the user has scrolled up to read something again
     private bool _followsEnd = true;
 
     /// <param name="last">Where the user has left the window before.</param>
     /// <param name="translated">The translated place, which should not be covered.</param>
-    public TextWindow(WindowPlace? last, PixelRect translated)
+    /// <param name="explain">Explains a word of an original.</param>
+    public TextWindow(WindowPlace? last, PixelRect translated, ExplainPart explain)
     {
         InitializeComponent();
+        _explain = explain;
         var monitors = Screens.All.Select(screen => screen.Bounds)
             .Select(monitor => new PixelRect(monitor.X, monitor.Y, monitor.Width, monitor.Height));
         var place = WindowPlace.Choose(last, translated, [.. monitors], Scale);
@@ -57,6 +61,17 @@ public sealed partial class TextWindow : FloatingWindow
     {
         if (e.ExtentDelta.Y == 0 && e.ViewportDelta.Y == 0) _followsEnd = Scroll.Offset.Y >= Scroll.ScrollBarMaximum.Y - 1;
         else if (_followsEnd) Scroll.ScrollToEnd();
+    }
+
+    // Any other place, also between the words, moves the window
+    private async void OnSourcePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not TextBlock { Text: { } text } source) return;
+        if (!e.GetCurrentPoint(source).Properties.IsLeftButtonPressed) return;
+        if (WordFinder.Find(text, MeaningText.LetterAt(source.TextLayout, e.GetPosition(source))) is not { } word) return;
+        e.Handled = true;
+        Meaning.IsVisible = true;
+        await Meaning.ExplainAsync(_explain, text, word.Start, word.Length);
     }
 
     private void OnResize(object? sender, VectorEventArgs e)
