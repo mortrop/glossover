@@ -35,6 +35,9 @@ public sealed record Settings
 
     public Shortcut? ReplyShortcut { get; init; } = new(HotkeyModifiers.Alt, HotkeyKey.E);
 
+    /// <summary>What to do when both sticks on a controller are pressed.</summary>
+    public GamepadAction GamepadAction { get; init; }
+
     /// <summary>Use the larger text recognition model.</summary>
     public bool IsAccurate { get; init; }
 

@@ -34,6 +34,9 @@ public partial class SettingsWindow : GlassWindow
         SetUp(LiveBox, settings.LiveShortcut, shortcut => _settings with { LiveShortcut = shortcut });
         SetUp(OriginalBox, settings.OriginalShortcut, shortcut => _settings with { OriginalShortcut = shortcut });
         SetUp(ReplyBox, settings.ReplyShortcut, shortcut => _settings with { ReplyShortcut = shortcut });
+        SetUp(GamepadList, settings.GamepadAction, action => _settings with { GamepadAction = action },
+            (Strings.GamepadOff, GamepadAction.Off), (Strings.GamepadAgain, GamepadAction.Again),
+            (Strings.TranslateLive, GamepadAction.Live));
 
         AccurateSwitch.IsChecked = settings.IsAccurate;
         AccurateSwitch.Click += (_, _) => Change(_settings with { IsAccurate = AccurateSwitch.IsChecked == true });
