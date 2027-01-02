@@ -31,6 +31,16 @@ Google, for example, may use those from its free plan to improve its products.
 
 An address has to start with `https`. Only programs on this computer can use `http`.
 
+## Explain an idiom or a joke
+
+While online translation is on, there is a question mark next to
+[the meaning of a word](/glossover/guide/translate/#see-what-a-word-means). Press it, and the model
+explains in your language what the chosen words mean in this text. Drag over a whole idiom to ask about
+all of it. If you have not chosen any word, it explains the whole text.
+
+Only this text is sent, and only when you press the button. A model can be wrong, above all a small
+one.
+
 ## Cost
 
 The service charges your account. The window shows how many tokens you have used this

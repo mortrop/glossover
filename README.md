@@ -49,7 +49,7 @@ also [in Polish](https://mortrop.github.io/glossover/pl/).
 - **Offline.** Text recognition and translation run on your processor. No
   graphics card, account or subscription is needed.
 - **Online if you want.** With your own key it can use OpenAI, Gemini, OpenRouter or a
-  language model on your own computer instead.
+  language model on your own computer instead. It can also explain idioms and jokes.
 - **Many languages.** It reads about 45 languages, also Japanese in columns as in manga, and
   translates into almost 60.
 - **Detects the language.** Leave the choice to the app and read everything in your own

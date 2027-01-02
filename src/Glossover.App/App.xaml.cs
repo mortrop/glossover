@@ -281,7 +281,7 @@ public partial class App : Application
                 if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                 return result;
             },
-            new WordHelp(_translation, _speaker, () => (from, to)),
+            new WordHelp(_translation, _online, _speaker, () => (from, to)),
             place)
         {
             Look = _settings.Look,
@@ -432,7 +432,7 @@ public partial class App : Application
         var window = _textWindow = new TextWindow(
             _settings.LiveWindow,
             _live!.Places[0].CurrentArea,
-            new WordHelp(_translation, _speaker, () => _liveLanguages))
+            new WordHelp(_translation, _online, _speaker, () => _liveLanguages))
         {
             Look = _settings.Look,
         };

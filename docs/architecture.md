@@ -157,6 +157,7 @@ is missing is asked for again. Thinking is turned off, because it makes a transl
 subtitle take seconds. The last four short exchanges are sent along with a new text, because
 the gender of the speaker decides about many endings. When the service fails, the offline models translate and the
 service is tried again after half a minute.
+The same service explains idioms, but only when the user asks. The offline models can only translate.
 
 **Language detection on Windows: its own service.** It answers in a fraction of a millisecond and adds nothing
 to the size of the app. It needs a sentence, so shorter texts keep the last language, and similar
