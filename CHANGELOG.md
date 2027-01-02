@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+New:
+
+- **Live translations in a separate window**, for example on another monitor. Press **Window** on the
+  bar. Nothing covers the game then, the original is below each translation, and you can scroll back to
+  a dialogue that you have missed. On Windows, recordings show this window.
+- **A shortcut on the controller.** L3 + R3 can translate the last area again or switch the live
+  translation. Turn it on in the settings.
+- **Export the history** to a spreadsheet or to cards for Anki.
+
 ## 1.3.0
 
 New:
