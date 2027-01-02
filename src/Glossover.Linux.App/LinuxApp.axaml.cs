@@ -41,6 +41,7 @@ public sealed partial class LinuxApp : Application
     private IDesktop? _desktop;
     private OnlineEngine _online = null!;
     private TranslationService _translation = null!;
+    private readonly SpeechDispatcher _speaker = new();
     private ReplyTranslator _replies = null!;
     private AppProfiles _profiles = null!;
     private UpdateService _updates = null!;
@@ -349,7 +350,7 @@ public sealed partial class LinuxApp : Application
                     if (result.Count > 0) _tutorial?.Complete(TutorialStep.Area);
                     return result;
                 },
-                (text, start, length, token) => _translation.ExplainAsync(text, start, length, from, to, token));
+                new WordHelp(_translation, _speaker, () => (from, to)));
             snapshot.Chosen += target =>
             {
                 _lastPlace = target;
@@ -521,8 +522,7 @@ public sealed partial class LinuxApp : Application
         var window = _textWindow = new TextWindow(
             _settings.LiveWindow,
             _live!.Places[0].CurrentArea,
-            (text, start, length, token) => _translation.ExplainAsync(
-                text, start, length, _liveLanguages.From, _liveLanguages.To, token))
+            new WordHelp(_translation, _speaker, () => _liveLanguages))
         {
             Look = _settings.Look,
         };

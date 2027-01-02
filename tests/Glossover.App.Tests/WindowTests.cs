@@ -59,7 +59,7 @@ public sealed class WindowTests : IDisposable
     [Fact]
     public Task The_separate_window_explains_a_word() => Run(async () =>
     {
-        var window = new TextWindow(last: null, new PixelRect(0, 0, 400, 100), Explain);
+        var window = new TextWindow(last: null, new PixelRect(0, 0, 400, 100), new FakeHelp());
         window.Show();
         window.Update([CreateBlock()], []);
         window.UpdateLayout();
@@ -68,9 +68,9 @@ public sealed class WindowTests : IDisposable
         await window.ExplainAsync(source, CenterOf(source, Original.IndexOf("gate", StringComparison.Ordinal) + 3))!;
         await SaveAsync(window, "text");
 
-        var meaning = Find<MeaningText>(window).Single();
-        Assert.True(meaning.IsVisible);
-        Assert.Equal("gate  →  bramie  ·  brama", new TextRange(meaning.ContentStart, meaning.ContentEnd).Text);
+        var meaning = Find<MeaningLine>(window).Single();
+        Assert.True(meaning.SpeakButton.IsVisible);
+        Assert.Equal("gate  →  bramie  ·  brama", new TextRange(meaning.Line.ContentStart, meaning.Line.ContentEnd).Text);
         window.Close();
     });
 
@@ -79,7 +79,7 @@ public sealed class WindowTests : IDisposable
     {
         var view = new SnapshotView(
             CreatePicture(800, 400), 1, "EN → PL", [], isForLive: false,
-            (_, _) => Task.FromResult<IReadOnlyList<TranslatedBlock>>([CreateBlock()]), Explain);
+            (_, _) => Task.FromResult<IReadOnlyList<TranslatedBlock>>([CreateBlock()]), new FakeHelp());
         var window = new Window
         {
             Content = view,
@@ -116,16 +116,12 @@ public sealed class WindowTests : IDisposable
             if (original[i] == ' ') continue;
             var place = PlaceOf(text, i);
             var y = place.Top + place.Height / 2;
-            Assert.Equal(i, MeaningText.LetterAt(text, new Point(place.Left + place.Width * 0.2, y)));
-            Assert.Equal(i, MeaningText.LetterAt(text, new Point(place.Left + place.Width * 0.8, y)));
+            Assert.Equal(i, MeaningLine.LetterAt(text, new Point(place.Left + place.Width * 0.2, y)));
+            Assert.Equal(i, MeaningLine.LetterAt(text, new Point(place.Left + place.Width * 0.8, y)));
         }
 
         return Task.CompletedTask;
     });
-
-    private static Task<WordMeaning?> Explain(string text, int start, int length, CancellationToken token) =>
-        Task.FromResult<WordMeaning?>(new WordMeaning(
-            "bramie", Translation.IndexOf("bramie", StringComparison.Ordinal), "brama"));
 
     private static TranslatedBlock CreateBlock()
     {
@@ -212,5 +208,22 @@ public sealed class WindowTests : IDisposable
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return ready.Task.GetAwaiter().GetResult();
+    }
+
+    private sealed class FakeHelp : IWordHelp
+    {
+        public Task<WordMeaning?> ExplainAsync(string text, int start, int length, CancellationToken cancellationToken) =>
+            Task.FromResult<WordMeaning?>(new WordMeaning(
+                "bramie", Translation.IndexOf("bramie", StringComparison.Ordinal), "brama"));
+
+        public Task<bool> CanSpeakAsync() => Task.FromResult(true);
+
+        public void Speak(string text)
+        {
+        }
+
+        public void Stop()
+        {
+        }
     }
 }

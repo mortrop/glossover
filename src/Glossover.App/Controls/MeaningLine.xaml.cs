@@ -7,19 +7,17 @@ using Glossover.Services;
 
 namespace Glossover.App.Controls;
 
-/// <summary>Finds what a part of a translated text means. Null when there is nothing to say.</summary>
-public delegate Task<WordMeaning?> ExplainPart(
-    string text, int start, int length, CancellationToken cancellationToken);
-
-/// <summary>A line with a word and its meanings.</summary>
-public sealed class MeaningText : TextBlock
+/// <summary>A line with a word, its meanings and a button that reads it aloud.</summary>
+public sealed partial class MeaningLine : UserControl
 {
     private const string Arrow = "  →  ";
 
     private CancellationTokenSource _work = new();
+    private string _original = "";
 
-    /// <summary>The colour of the meaning that fits the text.</summary>
-    public Brush? Accent { get; set; }
+    public MeaningLine() => InitializeComponent();
+
+    public IWordHelp? Help { get; set; }
 
     /// <summary>Returns the place of the letter at a point of a text, or -1.</summary>
     public static int LetterAt(TextBlock text, Point point)
@@ -33,25 +31,28 @@ public sealed class MeaningText : TextBlock
         return isBefore ? index - 1 : index;
     }
 
-    /// <summary>Shows something else, also when a meaning is still being looked for.</summary>
-    public void Reset(string text)
+    /// <summary>Gets ready for a text, of which no word has been chosen yet.</summary>
+    public async Task StartAsync(string text)
     {
-        _work.Cancel();
-        Show(text);
+        Stop();
+        Show(Strings.ClickWord);
+        await OfferSpeechAsync(text);
     }
 
     /// <summary>Shows what a part of a text means.</summary>
     /// <returns>Null when nothing was found, or when the user has already asked about something else.</returns>
-    public async Task<WordMeaning?> ExplainAsync(ExplainPart explain, string text, int start, int length)
+    public async Task<WordMeaning?> ExplainAsync(string text, int start, int length)
     {
+        if (Help is null) return null;
         _work.Cancel();
         _work = new CancellationTokenSource();
         var token = _work.Token;
         var word = text.Substring(start, length);
         Show(word + Arrow);
+        await OfferSpeechAsync(word);
         try
         {
-            var meaning = await explain(text, start, length, token);
+            var meaning = await Help.ExplainAsync(text, start, length, token);
             if (token.IsCancellationRequested) return null;
             if (meaning is null) Show(Strings.NoMeaning);
             else Show(word + Arrow, meaning);
@@ -68,12 +69,29 @@ public sealed class MeaningText : TextBlock
         return null;
     }
 
+    /// <summary>Stops reading aloud and looking for a meaning.</summary>
+    public void Stop()
+    {
+        _work.Cancel();
+        Help?.Stop();
+    }
+
+    // The button reads what the user has chosen last
+    private async Task OfferSpeechAsync(string original)
+    {
+        _original = original;
+        SpeakButton.Visibility =
+            Help is not null && await Help.CanSpeakAsync() ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void Show(string text, WordMeaning? meaning = null)
     {
-        Inlines.Clear();
-        Inlines.Add(new Run(text));
+        Line.Inlines.Clear();
+        Line.Inlines.Add(new Run(text));
         if (meaning is null) return;
-        Inlines.Add(new Run(meaning.InText ?? meaning.Alone) { Foreground = Accent });
-        if (meaning is { InText: not null, Alone: not null }) Inlines.Add(new Run("  ·  " + meaning.Alone));
+        Line.Inlines.Add(new Run(meaning.InText ?? meaning.Alone) { Foreground = (Brush)FindResource("Text") });
+        if (meaning is { InText: not null, Alone: not null }) Line.Inlines.Add(new Run("  ·  " + meaning.Alone));
     }
+
+    private void OnSpeakClick(object sender, RoutedEventArgs e) => Help?.Speak(_original);
 }

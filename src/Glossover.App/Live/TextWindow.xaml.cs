@@ -23,7 +23,6 @@ public partial class TextWindow : Window
     private const double LetterSize = 17;
 
     private readonly Transcript _transcript = new(TimeProvider.System);
-    private readonly ExplainPart _explain;
     private readonly WindowPlace? _last;
     private IReadOnlyList<PixelRect> _translated;
 
@@ -33,14 +32,15 @@ public partial class TextWindow : Window
 
     /// <param name="last">Where the user has left the window before.</param>
     /// <param name="translated">The translated place, which should not be covered.</param>
-    /// <param name="explain">Explains a word of an original.</param>
-    public TextWindow(WindowPlace? last, PixelRect translated, ExplainPart explain)
+    /// <param name="help">Helps with the words of the originals.</param>
+    public TextWindow(WindowPlace? last, PixelRect translated, IWordHelp help)
     {
         InitializeComponent();
-        _explain = explain;
+        Meaning.Help = help;
         _last = last;
         _translated = [translated];
         Lines.ItemsSource = _transcript.Lines;
+        Closed += (_, _) => Meaning.Stop();
     }
 
     /// <summary>The user has moved the window or changed its size.</summary>
@@ -117,9 +117,9 @@ public partial class TextWindow : Window
     /// <returns>Null when there is no word at this point.</returns>
     internal Task? ExplainAsync(TextBlock source, Point point)
     {
-        if (WordFinder.Find(source.Text, MeaningText.LetterAt(source, point)) is not { } word) return null;
+        if (WordFinder.Find(source.Text, MeaningLine.LetterAt(source, point)) is not { } word) return null;
         Meaning.Visibility = Visibility.Visible;
-        return Meaning.ExplainAsync(_explain, source.Text, word.Start, word.Length);
+        return Meaning.ExplainAsync(source.Text, word.Start, word.Length);
     }
 
     // Any other place, also between the words, moves the window

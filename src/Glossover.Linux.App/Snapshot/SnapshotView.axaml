@@ -74,8 +74,7 @@
                      ClearSelectionOnLostFocus="False"
                      FlowDirection="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static controls:TextDirection.Converter}}"
                      AutomationProperties.Name="{x:Static services:Strings.Original}" />
-            <controls:MeaningText x:Name="Meaning" Classes="secondary" Accent="{StaticResource Text}" TextWrapping="Wrap"
-                                  Margin="12,0,12,12" />
+            <controls:MeaningLine x:Name="Meaning" Margin="12,0,0,4" />
             <DockPanel>
               <Button DockPanel.Dock="Right" Classes="primary" VerticalAlignment="Bottom" Margin="8,0,0,0"
                       Content="{x:Static services:Strings.Save}" Click="OnSaveClick" />
