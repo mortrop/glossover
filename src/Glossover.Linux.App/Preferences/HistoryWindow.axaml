@@ -37,6 +37,9 @@
       </Border>
 
       <DockPanel Margin="0,16,0,0">
+        <Button x:Name="ExportButton" DockPanel.Dock="Right" Classes="value" Margin="8,0,0,0"
+                Content="{x:Static services:Strings.Export}" ToolTip.Tip="{x:Static services:Strings.ExportHelp}"
+                Click="OnExportClick" />
         <Button x:Name="ClearButton" DockPanel.Dock="Right" Classes="value" Margin="16,0,0,0"
                 Content="{x:Static services:Strings.Clear}" Click="OnClearClick" />
         <TextBlock x:Name="Message" Text="{x:Static services:Strings.HistoryHelp}" Classes="secondary" Margin="12,0,0,0"

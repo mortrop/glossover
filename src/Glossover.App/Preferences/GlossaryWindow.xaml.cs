@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Glossover.App.Controls;
@@ -99,9 +98,6 @@ public partial class GlossaryWindow : GlassWindow
     {
         var dialog = new SaveFileDialog { Filter = FileFilter, FileName = $"glossover-{From}-{To}.csv" };
         if (dialog.ShowDialog(this) != true) return;
-
-        // Spreadsheets expect the separator of the system
-        var separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator is ";" ? ';' : ',';
-        TryWithFile(() => GlossaryStore.Write(dialog.FileName, _glossary, separator));
+        TryWithFile(() => GlossaryStore.Write(dialog.FileName, _glossary, HistoryFile.SystemSeparator));
     }
 }

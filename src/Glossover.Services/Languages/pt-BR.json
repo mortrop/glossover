@@ -78,6 +78,8 @@
   "Import": "Importar",
   "Export": "Exportar",
   "FileFailed": "Não foi possível abrir ou salvar o arquivo",
+  "ExportHelp": "Salvar como tabela ou como cartões para o Anki",
+  "Exported": "Salvo: {0}",
   "History": "Histórico",
   "HistoryHelp": "Some quando você sai do aplicativo. Nada é salvo no disco.",
   "NoHistory": "Suas traduções aparecerão aqui",

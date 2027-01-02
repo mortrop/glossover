@@ -120,6 +120,8 @@ public static class Strings
     public static string Import => Get();
     public static string Export => Get();
     public static string FileFailed => Get();
+    public static string ExportHelp => Get();
+    public static string Exported(string file) => Format(file);
     public static string History => Get();
     public static string HistoryHelp => Get();
     public static string NoHistory => Get();

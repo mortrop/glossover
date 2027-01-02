@@ -78,6 +78,8 @@
   "Import": "İçe aktar",
   "Export": "Dışa aktar",
   "FileFailed": "Dosya açılamadı veya kaydedilemedi",
+  "ExportHelp": "Tablo veya Anki kartları olarak kaydet",
+  "Exported": "Kaydedildi: {0}",
   "History": "Geçmiş",
   "HistoryHelp": "Uygulamadan çıkınca silinir. Diske hiçbir şey kaydedilmez.",
   "NoHistory": "Çevirilerin burada görünecek",
