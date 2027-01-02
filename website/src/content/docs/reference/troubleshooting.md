@@ -47,6 +47,16 @@ Mark a smaller place, and turn off **More
 accurate**. Text is translated only when it stops changing, so dialogues that
 appear letter by letter are translated when they are complete.
 
+## There is no speaker button
+
+Your system has no voice for the language of the original. Add one and open Glossover again.
+
+- **Windows:** open **Time & language** and **Speech** in the settings of Windows, and press
+  **Add voices**.
+- **Linux:** install `speech-dispatcher` and its eSpeak NG module. Many desktops already have both.
+  eSpeak cannot read Japanese and Hebrew well enough, so the button is hidden for them. For Japanese, add the
+  Open JTalk module.
+
 ## No connection
 
 The models for a new pair of languages could not be

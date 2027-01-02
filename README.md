@@ -38,7 +38,8 @@ also [in Polish](https://mortrop.github.io/glossover/pl/).
   change, in a window, on the full screen or in several chosen places at the same time.
 - **Read on another monitor.** Live translations can go to a separate window, with the
   original below each of them.
-- **Learn the words.** Click a word of the original to see what it means in this sentence.
+- **Learn the words.** Click a word of the original to see what it means in this sentence and to
+  hear it.
 - **Remembers your games.** The translation can start by itself in chosen apps, with
   their own languages and places on the screen.
 - **Write back.** Write a reply in your own language and paste the translation into a
